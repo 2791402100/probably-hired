@@ -1,0 +1,972 @@
+# Human Resources (wilde_human_mod) Official English Baseline (en.csv)
+# 100% key-aligned with zh.csv (258 dialogue corpus + B1 items + vanilla-style tooltip templates)
+# Format: UTF-8; first comma splits key/value; quote commas/quotes; \n newline; | page break; {0} indexed placeholders
+
+# === 槽位拼凑对话语料库（258 键：Tag名 / 首句池 / 三主语锚 / 尾刺 / 反应 / 四阵营通用 / 六档 Persona） ===
+wilde_tag_strong,Sturdy Build
+wilde_tag_enduring,Hard-Working
+wilde_tag_presentable,Presentable
+wilde_tag_polite,Courteous
+wilde_tag_efficient,Efficient
+wilde_tag_tidy,Meticulous
+wilde_tag_tech_handy,Tech-Handy
+wilde_tag_discreet,Tight-Lipped
+wilde_tag_gentle,Patient
+wilde_tag_punctual,Punctual
+wilde_tag_talkative,Loudmouth
+wilde_tag_clumsy,Butterfingers
+wilde_tag_sluggish,Sluggish
+wilde_tag_strong_op_ll_1,Damn Security sweep hauled off all my off-book hands—
+wilde_tag_strong_op_ll_2,"*profanity*, two more scrap barges docked and my whole crew threw their backs out—"
+wilde_tag_strong_op_bm_1,"Heavy crates, narrow corridor, lights stay off—"
+wilde_tag_strong_op_bm_2,"Got iron moving through the dead-drop bay, forklifts are too loud—"
+wilde_tag_strong_op_ul_1,"The fools Property sent can barely lift a crate corner, simply unbelievable—"
+wilde_tag_strong_op_ul_2,My statues are worth more than the people carrying them—
+wilde_tag_strong_op_rev_1,"Breaking chains takes muscle!|And chains are heavy, we all know that—"
+wilde_tag_strong_op_rev_2,For freedom!|Turns out freedom still needs lifting—
+wilde_tag_enduring_op_ll_1,"Foreman swears no overtime, then plasters the board with double shifts—"
+wilde_tag_enduring_op_ll_2,"Air shafts are under overhaul this week, last temps walked off by noon—"
+wilde_tag_enduring_op_bm_1,Night-watch duty runs on pure stamina—
+wilde_tag_enduring_op_bm_2,"*profanity*, held watch till three in the morning and my relief never showed—"
+wilde_tag_enduring_op_ul_1,"The estate's pipes are on a tight schedule, I have no patience for whining—"
+wilde_tag_enduring_op_ul_2,My gardener took extended leave—claims his spirit needs rest—
+wilde_tag_enduring_op_rev_1,"Revolution is a marathon, not a sprint—|Someone still has to watch the stove—"
+wilde_tag_enduring_op_rev_2,"Comrades rotate night watch, and of course my whole shift fell ill—"
+wilde_tag_presentable_op_ll_1,"Foremen's union meets in two days, and we're all soaked in hydraulic oil—"
+wilde_tag_presentable_op_ll_2,"Father-in-law visits next month, can't have him seeing my usual crew at the door—"
+wilde_tag_presentable_op_bm_1,"Private auction down-alley tomorrow night, short a front-door face—"
+wilde_tag_presentable_op_bm_2,"Got a deal to close, and the other side judges the coat before the man—"
+wilde_tag_presentable_op_ul_1,"Small reception on the Observation Terrace tomorrow, and my regular attendant called in sick—"
+wilde_tag_presentable_op_ul_2,Outer-rim partners are inspecting our wing—appearances set the price—
+wilde_tag_presentable_op_rev_1,"Delegation meets foreign guests, and every uniform we own is half patches—"
+wilde_tag_presentable_op_rev_2,We need presentable comrades at the table too—|Tea gets served before bullets—
+wilde_tag_polite_op_ll_1,"Platform noodle stall's swamped all week, and my temper's one rude regular from a brawl—"
+wilde_tag_polite_op_ll_2,Wife says I talk like a debt collector—can't say she's wrong—
+wilde_tag_polite_op_bm_1,"Upper-deck bigwigs are visiting the backroom lounge, and my boys all look like muggers—"
+wilde_tag_polite_op_bm_2,"Business takes a smile, and my face doesn't bend that way—"
+wilde_tag_polite_op_ul_1,My mother says the servants' voices remind her of air-raid sirens—
+wilde_tag_polite_op_ul_2,I'm hosting senior directors—anyone weak on honorifics gets shown the door—
+wilde_tag_polite_op_rev_1,"Flyers have to be handed out with a smile, or they look like wanted posters—"
+wilde_tag_polite_op_rev_2,The spring breeze of revolution belongs at the front desk too—|Manners first—
+wilde_tag_efficient_op_ll_1,"Transfer bay crates are piled sky-high, manifests are a mess, and late fees hit tonight—"
+wilde_tag_efficient_op_ll_2,"Dock Control's breathing down my neck, I'm not paying for their sluggishness—"
+wilde_tag_efficient_op_bm_1,Forty-eight hours to balance three shipments of books—
+wilde_tag_efficient_op_bm_2,Slow hands don't last long in my line of work—
+wilde_tag_efficient_op_ul_1,"My time is valuable, I have no intention of teaching anyone how to file—"
+wilde_tag_efficient_op_ul_2,"My schedule runs to the minute, zero tolerance for dawdling—"
+wilde_tag_efficient_op_rev_1,For freedom!|Freedom's hungry—the mess hall needs to move first—
+wilde_tag_efficient_op_rev_2,Uprising dispatches have to be copied before dawn—
+wilde_tag_tidy_op_ll_1,"Clinic storeroom's got six months of old boxes, nowhere left to step—"
+wilde_tag_tidy_op_ll_2,Last temp left my shop looking like it got burgled—
+wilde_tag_tidy_op_bm_1,Precision salvage covered in dust—heavy hands scratch the serials—
+wilde_tag_tidy_op_bm_2,"*profanity*, my stash compartment's so messy I can't find my own stock—"
+wilde_tag_tidy_op_ul_1,"My private display cases need quarterly dust-free care, the last fool nearly tipped a porcelain urn—"
+wilde_tag_tidy_op_ul_2,Brand-new white velvet carpets and glassware—not a single smudge tolerated—
+wilde_tag_tidy_op_rev_1,Comrades' supplies must be stacked neatly—revolution starts with hygiene—
+wilde_tag_tidy_op_rev_2,Someone needs to wipe the press room ink every single day—
+wilde_tag_tech_handy_op_ll_1,"Water pump dies every other day, work orders are booked till next month—we'll die of thirst first—"
+wilde_tag_tech_handy_op_ll_2,"Stripping harnesses off scrap cabinets, rookies can't tell live from ground—"
+wilde_tag_tech_handy_op_bm_1,"Picked up half-fried machines to strip for parts, don't ask where from—"
+wilde_tag_tech_handy_op_bm_2,"Loader's acting up, and my mechanic's busy tending to other tempers—"
+wilde_tag_tech_handy_op_ul_1,"The house climate system's acting up, and station maintenance is booked out a month—"
+wilde_tag_tech_handy_op_ul_2,"Fountain pump needs swapping, and the engineer's quote is scarier than the pump—"
+wilde_tag_tech_handy_op_rev_1,Our broadcast tower needs repairs—|The voice of freedom can't have static—
+wilde_tag_tech_handy_op_rev_2,Rifle maintenance day—Commissar says dirty barrels show weak consciousness—
+wilde_tag_discreet_op_ll_1,"Got a quiet quota swap on the floor, trouble if it reaches the foreman's ears—"
+wilde_tag_discreet_op_ll_2,Some family business doesn't belong in the hallway gossip by morning—
+wilde_tag_discreet_op_bm_1,"Books moving through the dead-drop bay, don't need curious eyes—"
+wilde_tag_discreet_op_bm_2,Talkers don't live long down-alley—and that's not my rule—
+wilde_tag_discreet_op_ul_1,"Private family estate audit, I'd rather not see a whisper in the tabloids—"
+wilde_tag_discreet_op_ul_2,"Several directors' old ledgers need sorting, and the clerk needs to stay silent—"
+wilde_tag_discreet_op_rev_1,"Underground press is relocating, movers have to keep their mouths shut—"
+wilde_tag_discreet_op_rev_2,"Intel cell rule: the less you know, the longer you live—"
+wilde_tag_gentle_op_ll_1,"My old man busted his leg, and I still have dock shifts to pull all day—"
+wilde_tag_gentle_op_ll_2,"Kid's terrified of strangers at night, three sitters already ran off crying—"
+wilde_tag_gentle_op_bm_1,Smuggled critter in the back room's vicious—rough hands will scare it dead—
+wilde_tag_gentle_op_bm_2,"An old regular's sick, and his temper's worse than the illness—"
+wilde_tag_gentle_op_ul_1,"A shaken distant relative just arrived, needs someone gentle to keep them company—"
+wilde_tag_gentle_op_ul_2,My mother complains every caretaker is far too noisy—
+wilde_tag_gentle_op_rev_1,"Infirmary needs a steady hand—|We've got guns aplenty, it's kindness we're short on—"
+wilde_tag_gentle_op_rev_2,"A comrade came back from interrogation, shakes at every footstep now—"
+wilde_tag_punctual_op_ll_1,Cargo rail leaves on the dot every day—one minute late and the perishables rot—
+wilde_tag_punctual_op_ll_2,"Shift relief stood me up, one more delay and I pay triple fines—"
+wilde_tag_punctual_op_bm_1,"Patrol gap is twelve minutes flat, miss a second and the deal's dead—"
+wilde_tag_punctual_op_bm_2,"Drop time's written on the buyer's face, not on a contract—"
+wilde_tag_punctual_op_ul_1,"I detest two things in life: cheap perfume, and tardy people—"
+wilde_tag_punctual_op_ul_2,Someone timed to the minute shouldn't have to explain punctuality—
+wilde_tag_punctual_op_rev_1,Muster time is an order—|Three minutes late means three extra hours—
+wilde_tag_punctual_op_rev_2,Couriers keep better time than the PA—especially now the PA's broken—
+wilde_tag_strong_anchor_1,Need someone built tough for {0} days of hauling.
+wilde_tag_strong_anchor_2,Pick me someone sturdy for {0} days of hauling.
+wilde_tag_strong_anchor_3,"I need someone with muscle, they'll be hauling heavy loads for {0} days."
+wilde_tag_enduring_anchor_1,Need someone who can endure {0} days of double shifts.
+wilde_tag_enduring_anchor_2,Get me a workhorse for {0} days of straight shifts.
+wilde_tag_enduring_anchor_3,"I need someone tireless, they'll have to last {0} days back-to-back."
+wilde_tag_presentable_anchor_1,Need someone presentable to hold the front for {0} days.
+wilde_tag_presentable_anchor_2,Pick me someone clean-cut to keep up appearances for {0} days.
+wilde_tag_presentable_anchor_3,"I need someone presentable, they'll represent me for {0} days."
+wilde_tag_polite_anchor_1,Need someone courteous to greet guests for {0} days.
+wilde_tag_polite_anchor_2,Get me someone with real manners for {0} days.
+wilde_tag_polite_anchor_3,"I need someone polite, they'll have to host for {0} full days."
+wilde_tag_efficient_anchor_1,Need someone sharp to sort accounts for {0} days.
+wilde_tag_efficient_anchor_2,Get me someone efficient to clear ledgers for {0} days.
+wilde_tag_efficient_anchor_3,"I need someone fast, they'll have to untangle {0} days of manifests."
+wilde_tag_tidy_anchor_1,"Need steady, neat hands to tidy up for {0} days."
+wilde_tag_tidy_anchor_2,Pick me someone meticulous to clean up for {0} days.
+wilde_tag_tidy_anchor_3,"I need someone tidy, they'll have to maintain the place for {0} days."
+wilde_tag_tech_handy_anchor_1,Need someone tech-handy to help out for {0} days.
+wilde_tag_tech_handy_anchor_2,Get me someone who knows tools for {0} days.
+wilde_tag_tech_handy_anchor_3,"I need someone tech-handy, they'll assist my technician for {0} days."
+wilde_tag_discreet_anchor_1,Need someone tight-lipped to run errands for {0} days.
+wilde_tag_discreet_anchor_2,Pick me someone discreet for {0} days of legwork.
+wilde_tag_discreet_anchor_3,"I need someone tight-lipped, they'll handle {0} days of no-questions work."
+wilde_tag_gentle_anchor_1,Need someone gentle to look after things for {0} days.
+wilde_tag_gentle_anchor_2,Get me someone soft-spoken to tend care for {0} days.
+wilde_tag_gentle_anchor_3,"I need someone patient, they'll have to keep watch for {0} days."
+wilde_tag_punctual_anchor_1,Need someone punctual to ride cargo for {0} days.
+wilde_tag_punctual_anchor_2,Get me someone dead on time for {0} days.
+wilde_tag_punctual_anchor_3,"I need someone strictly punctual, they'll run {0} full days on schedule."
+wilde_tail_ll_1,Don't stick me with a slacker.
+wilde_tail_ll_2,"If they bolt, it's on you—kidding."
+wilde_tail_ll_3,"Pay's on the tablet, survival's on them."
+wilde_tail_bm_1,You know the rules.
+wilde_tail_bm_2,Don't send back anyone who asks questions.
+wilde_tail_bm_3,"Clean cash, clean mouth."
+wilde_tail_ul_1,"If my floor gets scuffed, I'll remember who sent them."
+wilde_tail_ul_2,Don't waste my time.
+wilde_tail_ul_3,The pay fits my station—the help better fit the pay.
+wilde_tail_rev_1,"If they do well, they earn a little red star."
+wilde_tail_rev_2,"One minute late, one extra day—just joking."
+wilde_tail_rev_3,"For freedom, and for eating on time."
+wilde_tag_strong_tail_1,"Crate gets wet, that's on you; worker gets wet, that's on me."
+wilde_tag_enduring_tail_1,"One walks out, my bad luck; two walk out, yours."
+wilde_tag_presentable_tail_1,Don't try fobbing off someone covered in soot.
+wilde_tag_polite_tail_1,No loudmouths.
+wilde_tag_efficient_tail_1,Lag behind and I dock a day—mostly kidding.
+wilde_tag_tidy_tail_1,One heavy hand and I return them on the spot.
+wilde_tag_tech_handy_tail_1,"Fix it, it's on them; wreck it, still on them."
+wilde_tag_discreet_tail_1,"Whatever they see, they saw nothing."
+wilde_tag_gentle_tail_1,Rough voices stay outside.
+wilde_tag_punctual_tail_1,One minute late and the whole shipment's on your tab.
+wilde_tag_strong_liked_1,Built for hauling—just what I wanted! Quote's on the tablet.
+wilde_tag_strong_disliked_1,"This is fine work, muscle like that crushes things—cutting the offer."
+wilde_tag_enduring_liked_1,Looks like someone who can actually last a double shift. Paying full bonus.
+wilde_tag_enduring_disliked_1,"Looks worn to the bone—wrong vibe for this gig, lowering the bid."
+wilde_tag_presentable_liked_1,Now that's presentable! Premium's on the tablet.
+wilde_tag_presentable_disliked_1,Too flashy—draws eyes on this job. Cutting the price.
+wilde_tag_polite_liked_1,Polite and measured—rare on this rust bucket. Raising the offer.
+wilde_tag_polite_disliked_1,Too stiff—we speak plain here. Low rate only.
+wilde_tag_efficient_liked_1,"Sharp eyes, zero wasted motion. Bonus added!"
+wilde_tag_efficient_disliked_1,Too calculating for comfort—base rate only.
+wilde_tag_tidy_liked_1,"Spotless cuffs, clearly organized—just who I need."
+wilde_tag_tidy_disliked_1,Neat-freak won't survive dock dust—docking the quote.
+wilde_tag_tech_handy_liked_1,"Calloused hands, knows tools—saves me headaches. Worth the bonus!"
+wilde_tag_tech_handy_disliked_1,"Reeks of machine oil, didn't ask for a mechanic—cutting pay."
+wilde_tag_discreet_liked_1,"Steady eyes, quiet mouth—that's how you last up here. Check the tablet."
+wilde_tag_discreet_disliked_1,Total clam—won't liven up the room. Paying less.
+wilde_tag_gentle_liked_1,Calm and reassuring—bumping the budget a bit.
+wilde_tag_gentle_disliked_1,Too soft—my crew needs someone who holds the room. Lowering the bid.
+wilde_tag_punctual_liked_1,"Punctual help is rare—easy deal, raising the pay."
+wilde_tag_punctual_disliked_1,Can't stand clock-watchers—taking a chunk off.
+wilde_tag_talkative_disliked_1,"Louder than the cargo-bay PA—pricing them as an unlicensed radio, half off."
+wilde_tag_clumsy_disliked_1,Butterfingers like that will break half my gear before finishing—discounting.
+wilde_tag_sluggish_disliked_1,Moves like a dry pulley—that's all I'm paying.
+wilde_line_buyer_req_generic_ll_1,"Rush job, short on hands—usual deal, reliable temp for {0} days.|Terms on the tablet, no duds."
+wilde_line_buyer_req_generic_ll_2,"Got a job needing hands, {0} days.|Pay's on the tablet."
+wilde_line_buyer_req_generic_bm_1,"Off-book job, need hands for {0} days, you know the rules.|Specs are on the tablet—put someone up."
+wilde_line_buyer_req_generic_bm_2,"Got work needing a body, {0} days.|I bring the cargo, you pick the help."
+wilde_line_buyer_req_generic_ul_1,A rare trip down to a lower-deck pawnshop—|I require an employee for {0} days. Terms are on the tablet—don't waste my time.
+wilde_line_buyer_req_generic_ul_2,"An exceptional requisition: one employee, {0} days.|Requirements on the tablet."
+wilde_line_buyer_req_generic_rev_1,"For freedom!|And for shift coverage—need someone reliable, {0} days."
+wilde_line_buyer_req_generic_rev_2,"Comrade, loan us a pair of hands for {0} days.|The revolution pays its debts."
+wilde_line_buyer_liked_ll_1,"Ha, you know your stock, boss! Right on the money—bumped the offer."
+wilde_line_buyer_liked_ll_2,Spot on! Finish this job and I'll be back.
+wilde_line_buyer_liked_bm_1,Good fit for this gig—bonus is on the tablet.
+wilde_line_buyer_liked_bm_2,"Sharp eye, right match—take the cash."
+wilde_line_buyer_liked_ul_1,*He signs the ledger.*|Let us hope they live up to it. My circle remembers everything—good and bad.
+wilde_line_buyer_liked_ul_2,Hmm… passably impressive. Premium approved.
+wilde_line_buyer_liked_rev_1,"Good eye, comrade! The revolution remembers this favor."
+wilde_line_buyer_liked_rev_2,"Splendid! If they perform well, they'll come back with a red star."
+wilde_line_buyer_disliked_ll_1,"Whoa, tablet clearly says I can't stand that type—bargain-bin pay, deal?"
+wilde_line_buyer_disliked_ll_2,"Wrong fit, boss—can't offer much for this one."
+wilde_line_buyer_disliked_bm_1,"Not my type, liable to ruin the job—take the cut rate if you want to close."
+wilde_line_buyer_disliked_bm_2,"Wrong vibe—barely usable, don't expect full credits."
+wilde_line_buyer_disliked_ul_1,"You intend to fob this off on me?|Since I made the trip, a token offer only."
+wilde_line_buyer_disliked_ul_2,"Entirely beneath my standards—if I weren't in a hurry, I'd walk out."
+wilde_line_buyer_disliked_rev_1,"*profanity*, this one clashes with revolutionary spirit—discounted."
+wilde_line_buyer_disliked_rev_2,"Weak consciousness, comrade—low rate, call it tuition."
+wilde_line_buyer_neutral_ll_1,"Fair enough, solid pick—quote's on the tablet."
+wilde_line_buyer_neutral_ll_2,"Looks decent, standard rate."
+wilde_line_buyer_neutral_bm_1,"Usable—price is on the tablet, sign and let's move."
+wilde_line_buyer_neutral_bm_2,"No issues, we settle at the tablet number."
+wilde_line_buyer_neutral_ul_1,"Adequate—unremarkable, yet presentable. Quote is listed."
+wilde_line_buyer_neutral_ul_2,"Passable. Standard rate, be quick."
+wilde_line_buyer_neutral_rev_1,"Passable spirit, usable—standard comrade rate."
+wilde_line_buyer_neutral_rev_2,"Qualified. For freedom, and for efficiency."
+wilde_line_buyer_wrong_ll_1,"Boss, they're in no shape for work—swap them out."
+wilde_line_buyer_wrong_ll_2,Can't take this one—bad condition or over my budget.
+wilde_line_buyer_wrong_bm_1,Don't pass me damaged goods or over-limit picks—swap them.
+wilde_line_buyer_wrong_bm_2,"Wrong condition, can't take them—pick another."
+wilde_line_buyer_wrong_ul_1,Absurd—you expect me to bring that upstairs? Remove them at once.
+wilde_line_buyer_wrong_ul_2,Clearly you ignored the tablet terms—rejected.
+wilde_line_buyer_wrong_rev_1,"Comrade, both spirit and body fail inspection—swap them!"
+wilde_line_buyer_wrong_rev_2,Can't bring that into the ranks—pick another.
+wilde_line_buyer_accept_ll_1,"Deal! I'll bring them back in one piece—see you around, boss!"
+wilde_line_buyer_accept_ll_2,"Pleasure—good work earns a tip, catch you in a few!"
+wilde_line_buyer_accept_bm_1,Paid in full. Back on schedule.
+wilde_line_buyer_accept_bm_2,"Done. Keep quiet, see you when time's up."
+wilde_line_buyer_accept_ul_1,"*He signs the ledger.*|Pleasure. Should they satisfy me, there will be a gratuity upon return."
+wilde_line_buyer_accept_ul_2,"Very well, settled. Returned on the dot—not a minute off."
+wilde_line_buyer_accept_rev_1,"Pleasure, comrade! For freedom—and a timely return."
+wilde_line_buyer_accept_rev_2,"Deal, see you in {0} days—revolutionaries keep their word."
+wilde_persona_chatty_opener_1,Boss! You again! Told 'em this shop was still open.
+wilde_persona_chatty_opener_2,"Hey boss, hold on—ran all the way from the airlock."
+wilde_persona_chatty_aside_1,Streetlights here are brighter than my deck—who's paying that power bill?
+wilde_persona_chatty_aside_2,"—Anyway, down to business."
+wilde_persona_chatty_catch_1,"Boss, I'm back—bet you can't guess what it is this time."
+wilde_persona_chatty_likpre_1,"Oh, nice pick!"
+wilde_persona_chatty_dispre_1,"Tch, well about this one…"
+wilde_persona_hasty_burst_strong,"Someone strong! Quick, {0} days!"
+wilde_persona_hasty_burst_enduring,"Someone who can pull all-nighters! Now, {0} days!"
+wilde_persona_hasty_burst_presentable,"Someone presentable! Hurry, {0} days!"
+wilde_persona_hasty_burst_polite,"Someone polite! Right now, {0} days!"
+wilde_persona_hasty_burst_efficient,"Fast hands! One body, tonight!"
+wilde_persona_hasty_burst_tidy,"Steady, neat hands! Quick, {0} days!"
+wilde_persona_hasty_burst_tech_handy,"Knows machines? Now, {0} days!"
+wilde_persona_hasty_burst_discreet,"Tight-lipped! Right now, {0} days!"
+wilde_persona_hasty_burst_gentle,"Soft-spoken! Quick, {0} days!"
+wilde_persona_hasty_burst_punctual,"Dead on time! Immediately, {0} days!"
+wilde_persona_hasty_likpre_1,That one!
+wilde_persona_hasty_dispre_1,Swap.
+wilde_persona_hasty_accept_1,Taking 'em.
+wilde_persona_hasty_wrong_1,Swap!
+wilde_persona_jaded_opener_1,"Boss, usual drill."
+wilde_persona_jaded_opener_2,"Same old deal, you know the ropes."
+wilde_persona_jaded_catch_1,Back again—that's the trade.
+wilde_persona_jaded_likpre_1,"Yeah, looks like a worker."
+wilde_persona_jaded_dispre_1,Seen plenty of this type—cutting pay.
+wilde_persona_picky_opener_1,Tch.
+wilde_persona_picky_opener_2,"Shopkeeper, fair warning—my requirements are extensive."
+wilde_persona_picky_catch_1,"Shopkeeper, I still have notes about last time."
+wilde_persona_picky_likpre_1,Hmm… passable.
+wilde_persona_picky_dispre_1,You actually put that on the counter?
+wilde_persona_storyteller_opener_1,"Long story—never mind, I'll cut it short."
+wilde_persona_storyteller_opener_2,My father hired someone just like this back on Deck 3—
+wilde_persona_storyteller_catch_1,"Boss, remember that story from last time? I'll finish it next visit."
+wilde_persona_storyteller_likpre_1,Got the face of someone with a story.
+wilde_persona_storyteller_dispre_1,Not a story I care to hear.
+wilde_persona_poser_opener_1,"Greetings, Station Trade Promotion Council—authorization is on file."
+wilde_persona_poser_opener_2,"Shopkeeper, External Affairs for the Leisure Club—don't check, the badge is real."
+wilde_persona_poser_catch_1,Me again—I trust I needn't recite the title?
+wilde_persona_poser_likpre_1,Meets Council standards. Approved.
+wilde_persona_poser_dispre_1,Below standards. Rejected.
+wilde_persona_poser_close_1,That is all.
+
+# === B1 物品语料（五件冻结定稿 v3 + 四件 L1 补齐；灯牌对齐原版无 flavor 键） ===
+wilde_item_nutrient_dispenser_name,Nutrient Dispenser
+wilde_item_nutrient_dispenser_desc,A powered employee feeder that automatically dispenses nightly rations to roster staff.
+wilde_item_nutrient_dispenser_flavor,"Does the work of three cooks. Cooks get tired, cooks run off, and cooks ask for raises."
+wilde_item_high_energy_pack_name,High-Energy Nutrient Pack
+wilde_item_high_energy_pack_desc,"Concentrated 3,000-kcal ration pack. Load into a Nutrient Dispenser to top up reserves."
+wilde_item_high_energy_pack_flavor,Pure calorie detonation—packs no less punch than the nuke on Arasaka Tower!
+wilde_item_color_sign_name,Dual-Mode Neon Sign
+wilde_item_color_sign_name_solicit,Dual-Mode Neon Sign (Solicit)
+wilde_item_color_sign_name_recruit,Dual-Mode Neon Sign (Recruit)
+wilde_item_color_sign_desc,"A dual-mode neon sign. Place it in the display case: pink light attracts hiring employers, blue light draws job seekers."
+wilde_item_employee_manual_name,Employee Handbook
+wilde_item_employee_manual_desc,"Unified ledger for roster, life support, and deployments. Double-click or activate to open."
+wilde_item_employee_manual_flavor,Page one says welcome. Every page after is rules.
+wilde_item_employee_container_name,Employee Dossier Case
+wilde_item_employee_container_unbound,Employee Dossier Case (Unbound)
+wilde_item_employee_container_desc,A registered employee's dossier and personal kit. Place on the counter to arrange dispatch.
+wilde_item_employee_container_flavor,The latch is a bit loose—press it shut by hand. HR says it doesn't affect contract validity.
+wilde_item_anti_fatigue_drug_name,Fatigue-Clear Vial
+wilde_item_anti_fatigue_drug_desc,Potent neural recovery vial that cuts post-dispatch fatigue cooldown. Overdosing causes internal injury.
+wilde_item_anti_fatigue_drug_flavor,"Twelve hours of clarity per vial, plus four of palpitations. The leaflet warns against chaining doses—nobody reads it."
+wilde_item_starter_storage_name,Makeshift Storage Crate
+wilde_item_starter_storage_desc,A 6x4 makeshift crate that holds Employee Dossier Cases and links to the life-support network.
+wilde_item_starter_storage_flavor,"Scuffed at every corner, priced to move. Most lower-deck outfits start with one of these."
+wilde_item_plastic_bag_name,Cheap Plastic Bag
+wilde_item_plastic_bag_desc,A 4x4 disposable bag holding leftover items returned after a contract ends.
+wilde_item_plastic_bag_flavor,Cuts into your fingers and stretches on sight. Standard severance packaging.
+wilde_item_sanye_clover_hairpin_name,Three-Leaf Clover Hairpin
+wilde_item_sanye_clover_hairpin_desc,Sanye's old metal hairpin. Keeping it in the shop steadies every employee's morale.
+wilde_item_sanye_clover_hairpin_flavor,"Missing one leaf and half its paint. She didn't ask for it back, and you didn't throw it out."
+
+# === 物品悬浮窗原版风格动态行模板（wilde_tip_* / wilde_tier_*） ===
+wilde_tip_sign_mode_recruit,Signaling: Job Seekers (Blue)
+wilde_tip_sign_mode_solicit,Signaling: Employers (Pink)
+wilde_tip_sign_active,Status: Active in Display Case
+wilde_tip_sign_inactive,Status: Not in Display Case (Paused)
+wilde_tip_sign_hint,Activate to switch between Solicit and Recruit modes.
+wilde_tip_dispenser_kcal,Nutrient Stock: 
+wilde_tip_dispenser_water,Water Stock: 
+wilde_tip_dispenser_level,Capacity Tier: Lv.{0}/{1}
+wilde_tip_dispenser_auto_label,Auto-Feed: 
+wilde_tip_dispenser_auto_on,ON
+wilde_tip_dispenser_auto_off,OFF
+wilde_tip_dispenser_upgrade_hint,Use Electronic Part to upgrade to Lv.{0} ({1} kcal / {2} mL)
+wilde_tip_dispenser_max_level,Maximum capacity reached
+wilde_tip_drug_effect,Clears {0}d fatigue (safe limit: {1} per cycle)
+wilde_tip_manual_hint,Activate or press F10 to open.
+wilde_tip_relic_defection,Passive: All staff daily defection -{0}%
+wilde_tip_emp_unbound,No registered employee bound.
+wilde_tip_emp_header,{0} · {1}
+wilde_tip_emp_rate_contract,Rate: {0} cr/day   Contract: {1}
+wilde_tip_emp_contract_forever,Indefinite
+wilde_tip_emp_contract_days,{0}d
+wilde_tip_emp_sat,Morale: 
+wilde_tip_emp_hunger,Hunger: 
+wilde_tip_emp_water,Water:  
+wilde_tip_emp_tags,Traits: 
+wilde_tip_emp_tags_none,None
+wilde_tip_emp_rested,Well-Rested: Dispatch quote +20%
+wilde_tip_emp_fatigue,Fatigue Cooldown: {0}d left (Vials {1}/{2})
+wilde_tip_emp_overdose,Overdose Injury: Employers reject
+wilde_tip_emp_insomnia,Insomnia: Employer quote -{0}%
+wilde_tip_emp_sentinel,Sentinel Syndrome: {0}d safe ({1} dmg)
+wilde_tip_emp_barter,Barter Contract: Trade food to enlist
+wilde_tip_emp_tier_1,Slots: Supply x1 (Network 1)
+wilde_tip_emp_tier_2,"Slots: Supply x2, Prop x1 (Network 2)"
+wilde_tip_emp_tier_3,"Slots: Supply x2, Prop x1, 6x4 Case (Network 3)"
+wilde_tip_emp_care_unlocked,Field Medic 1 active: Use from panel or drag meds onto case.
+wilde_tip_emp_care_locked,Unlock Field Medic 1 to enable quick-use panel buttons.
+wilde_tier_comfort,Rested
+wilde_tier_normal,Normal
+wilde_tier_discomfort,Unwell
+wilde_tier_dead,Deceased
+wilde_race_human,Human
+
+# === Buyer Occupation Display Names (23 keys, aligned with vanilla ClientName) ===
+wilde_occ_foreman,Foreman
+wilde_occ_maintenance_worker,Maintenance Worker
+wilde_occ_miner,Miner
+wilde_occ_ll_mechanic,Lower-Level Mechanic
+wilde_occ_scrap_collector,Scrap Collector
+wilde_occ_sick_child_carer,Sick Child Caretaker
+wilde_occ_water_hoarder,Water Hoarder
+wilde_occ_courier,Courier
+wilde_occ_scrap_dealer,Scrap Dealer
+wilde_occ_mercenary,Mercenary
+wilde_occ_salvage_pilot,Salvage Pilot
+wilde_occ_shady_farmer,Shady Farmer
+wilde_occ_cartel_handler,Cartel Handler
+wilde_occ_ll_arms_dealer,Lower-Level Arms Dealer
+wilde_occ_ul_private_chef,Upper-Level Private Chef
+wilde_occ_corpo_waste_manager,Corpo Waste Manager
+wilde_occ_station_engineer,Station Engineer
+wilde_occ_mid_nurse,Mid-Level Nurse
+wilde_occ_ul_servant,Upper-Level Servant
+wilde_occ_rev_quartermaster,Revolution Quartermaster
+wilde_occ_rev_guerrilla,Revolution Guerrilla
+wilde_occ_hydro_farmer,Hydroponic Farmer
+wilde_occ_spacer_chef,Spacer Chef
+
+# === Live Green/Red Trade Tablet Rows & Interest Chip (wilde_negot_* / wilde_nego_*) ===
+wilde_nego_interest_employee,Employee File Case
+wilde_negot_req_race,Need: {0} ({1}d Lease)
+wilde_negot_limit,Limit {0}/{1}
+wilde_negot_liked,Likes: {0}
+wilde_negot_disliked,Dislikes: {0}
+wilde_negot_safe,Clear
+wilde_negot_rested,Status: Well-Rested
+wilde_negot_insomnia,Status: Insomnia
+wilde_negot_risk,Dangerous Aura (Dispatch Risk)
+wilde_negot_risk_badge,High Risk
+wilde_negot_reject_reason,Refused: {0}
+wilde_negot_reject_badge,Refused
+
+# === Reason-Specific Rejection Lines (wilde_reject_*: matches red mandatory row) ===
+wilde_reject_dead,"They're damn well dead—and you're pitching them to me?"
+wilde_reject_dead_ul,"Did you just put a corpse on my counter?|Remove it at once."
+wilde_reject_fatigue,"Way too worn out to work!|Bring someone rested."
+wilde_reject_overdose,"Overdosed and injured!|I'm not taking that liability."
+wilde_reject_starving,"Barely standing from hunger!|Feed them first."
+wilde_reject_contract,"Contract's too short!|I need {0} days."
+wilde_reject_race,"I asked for {0}.|Wrong type."
+wilde_reject_quota,"Slot's full—can't take more."
+wilde_reject_budget,"Too steep—over my budget."
+
+# === Additional Revolution Occupations & Fatigue-Lite (VENDOR_CHANNELS v1.0) ===
+wilde_occ_rev_propagandist,Revolution Propagandist
+wilde_occ_rev_courier,Revolution Liaison
+wilde_item_anti_fatigue_lite_name,Fatigue-Lite Vial
+wilde_item_anti_fatigue_lite_desc,Diluted stimulant below street-standard purity. For resale only—cannot clear dispatch fatigue.
+wilde_item_anti_fatigue_lite_flavor,Fatigue-Lite—no promises on waking up, full commitment to the sticker price.
+
+# === Return Lines (RETURN_LINES: Solo 12 + Batch 8 + Employee Return 13) ===
+wilde_line_return_solo_ll_1,"I'm back.|Everything's here, body's whole, pay settled."
+wilde_line_return_solo_ll_2,"Job's done and I never slacked.|Brought everything back—reporting in."
+wilde_line_return_solo_ll_3,"*I haul the case onto the counter.*|Returned as received. Just a bit worn out."
+wilde_line_return_solo_bm_1,"Back in one piece.|Tab's settled. Don't ask how."
+wilde_line_return_solo_bm_2,"Returned, nothing missing—rare for me to say.|I know the rules."
+wilde_line_return_solo_bm_3,"Job's done.|I kept my mouth shut. That much sense I have."
+wilde_line_return_solo_ul_1,"*I dust off my cuffs.*|Work done decently. Repatriated on schedule, to the minute."
+wilde_line_return_solo_ul_2,"Contract fulfilled.|I keep things decent. All belongings are on your counter."
+wilde_line_return_solo_ul_3,"A mere ""return"", they call it—I proved quite diligent under that roof.|Manager—that'd be you—consider me back on the roster."
+wilde_line_return_solo_rev_1,"Mission accomplished!|We keep our word—said I'd return, and here I am."
+wilde_line_return_solo_rev_2,"For freedom!|And for punctual returns—did stellar work. Back on the counter."
+wilde_line_return_solo_rev_3,"Mission over, I can head home.|Didn't complain once. The ones who did weren't me."
+wilde_line_return_batch_ll_1,"All {0} of us are here.|Cargo's done, folks are whole, right on your counter."
+wilde_line_return_batch_ll_2,"Boss, all {0} of us back in one piece.|We earned every credit."
+wilde_line_return_batch_bm_1,"All {0} of us, right here.|Tab cleared, job cleared, hands returned."
+wilde_line_return_batch_bm_2,"Batch of {0}—count us.|All disciplined—you train us well."
+wilde_line_return_batch_ul_1,"All {0} of us, contracts expired, repatriated in full.|Not a single button missing—that is our reputation."
+wilde_line_return_batch_ul_2,"Repatriating {0} per agreement.|Acceptable work, invoice filed. Please verify at the counter."
+wilde_line_return_batch_rev_1,"All {0} comrades completed the assignment!|True to our word—we never hold anyone back."
+wilde_line_return_batch_rev_2,"Triumph! All {0} of us returned without a scratch.|Freedom needs hands, and promises get kept."
+wilde_emp_return_strong,"Work's done. Exhausted, but worth it."
+wilde_emp_return_enduring,"Made it through.|Get me a bite—details tomorrow."
+wilde_emp_return_presentable,"I'm back.|Don't make me smile again just yet."
+wilde_emp_return_polite,"Manners kept to the letter.|Now let me collapse for a bit."
+wilde_emp_return_efficient,"Checklist cleared, nothing missed.|I'm hitting the bunk."
+wilde_emp_return_tidy,"Their display cases were cleaner than ours."
+wilde_emp_return_tech_handy,"Pump's fixed.|Pay better fix me too."
+wilde_emp_return_discreet,"Did I see anything? Nope.|Exactly."
+wilde_emp_return_gentle,"The old man was in a good mood today.|I'm fine too, just beat."
+wilde_emp_return_punctual,"Not a single minute late.|Pretty proud of myself."
+wilde_emp_return_talkative,"Barely spoke a word for three days, thought I'd burst—boss, you gotta hear about the food over there..."
+wilde_emp_return_clumsy,"Didn't break a thing.|Swear.|Not this time."
+wilde_emp_return_sluggish,"Back...|Give me a minute..."
+
+# === Blind-Spot Cleanup Corpus (BLIND_SPOT_CORPUS: 43 Keys) ===
+wilde_line_peer_accept_1,"Keep that stock safe.|Next Monday, same time."
+wilde_line_peer_accept_2,"Pleasure doing business.|Check your count—I never run short on hands."
+wilde_notify_deal_done,"Dispatched: {0}, {1}d, +{2} cr."
+wilde_ui_renew_prompt,"Pick a renewal term, or let them go.|Peaceful end costs no rep; leftover items return to counter."
+wilde_ui_renew_7,"Renew 7d (-{0})"
+wilde_ui_renew_14,"Renew 14d (-{0})"
+wilde_ui_renew_life,"Indefinite (-{0})"
+wilde_ui_renew_peace,"Peaceful End (0 Rep)"
+wilde_story_sanye_preview,"After opening today, your first visitor isn't here to shop.|Her name is Sanye, looking for shelter."
+wilde_story_sanye_accept,"Take Sanye In (Indefinite Contract)"
+wilde_feedback_invalid,"Not something you can use here."
+wilde_feedback_doctor_locked,"No Barefoot Doctor yet—can't administer meds at the counter."
+wilde_feedback_dead,"They're gone. Meds won't fix this."
+wilde_feedback_lite_block,"Fatigue-Lite—right in the name, too weak to clear fatigue."
+wilde_feedback_injured_block,"Drug-injured already.|Keep that bottle stowed until they heal."
+wilde_feedback_no_fatigue,"Not fatigued.|Saved yourself a bottle."
+wilde_feedback_overdose,"Overdosed.|Cycle safety cap blown—they hurt themselves by the mouthful."
+wilde_feedback_med_taken,"Anti-Fatigue taken: fatigue -{0}, {1}d left.|Cycle {2}/{3}."
+wilde_feedback_no_sentinel,"No Sentinel Syndrome here.|Save the needle for an emergency."
+wilde_feedback_sentinel_max,"Safe window already maxed at {0}d—no need for another shot."
+wilde_feedback_sentinel_shot,"Immunivax injected: safe window {0} → {1}.|Discomfort cleared; old damage stays ({2} irreversible)."
+wilde_feedback_no_injury,"No injuries.|Don't treat meds like snacks."
+wilde_feedback_healed,"Medical supplies applied: external and overdose injuries cured."
+wilde_feedback_care_max,"Daily care cap reached ({0}/{1}).|Try again tomorrow."
+wilde_feedback_care_lux,"Luxury care: satisfaction +{0}, now {1}.|Today {2}/{3}."
+wilde_feedback_care_basic,"Basic care: satisfaction +{0}, now {1}.|Today {2}/{3}."
+wilde_feedback_unusable,"Can't use this on an employee."
+wilde_ui_container_btn_use,"Use"
+wilde_ui_container_btn_locked,"Lock (Doc 1)"
+wilde_ui_container_unbound,"Unbound Profile"
+wilde_ui_container_pending,"Awaiting Employee Profile"
+wilde_ui_dispenser_ready,"Life-Support Ready"
+wilde_ui_loading,"Loading..."
+wilde_ui_dispenser_auto_on,"Auto-Feed: ON"
+wilde_ui_dispenser_auto_off,"Auto-Feed: OFF"
+wilde_ui_manual_tab_error,"Extension tab render error: {0}"
+wilde_cfg_section,"Debug & Development"
+wilde_cfg_verbose,"Enable Verbose Debug Logs"
+wilde_cfg_verbose_tip,"Log L1 Human Resources framework and sub-mod hook details to Player.log."
+
+
+# === Tech Tree (FINAL_TEXT_BATCH §1, Vanilla NetworkUpgrade Formal Tone, 20 Keys) ===
+wilde_tech_tab,"Human Resources"
+wilde_tech_group_ministry,"Main · Ministry Contacts"
+wilde_tech_group_dorm,"Branch I · Warehouse Reuse (Container Dorms)"
+wilde_tech_group_doctor,"Branch II · Barefoot Doctor (Meds & Mods)"
+wilde_tech_ministry1_title,"Ministry Contacts 1"
+wilde_tech_ministry1_desc,"Wilde will introduce you to the Ministry's labor dispatch network, granting steady access to temporary staff.|Unlocks 1 supply slot on employee cases and the dual-mode neon sign; starter supplies and guide employee Sanye arrive the next morning."
+wilde_tech_ministry2_title,"Ministry Contacts 2"
+wilde_tech_ministry2_desc,"Wilde will loosen your contract term limits and losslessly upgrade all employee cases (including deployed staff) to 2 supply slots and 1 utility slot."
+wilde_tech_ministry3_title,"Ministry Contacts 3"
+wilde_tech_ministry3_desc,"Wilde will authorize indefinite contracts and losslessly upgrade all employee cases to a full free-grid briefcase."
+wilde_tech_dorm1_title,"Warehouse Reuse 1"
+wilde_tech_dorm1_desc,"Wilde will lease you the adjacent shipping container, housing up to {0} staff (assigned by roster priority).|Weekly rent +{1}, merged into your landlord bill."
+wilde_tech_dorm2_title,"Warehouse Reuse 2"
+wilde_tech_dorm2_desc,"Stack another container for +{0} beds ({1} total).|Additional weekly rent +{2}, merged into your landlord bill."
+wilde_tech_dorm3_title,"Warehouse Reuse 3"
+wilde_tech_dorm3_desc,"The landlord gave up counting heads.|Removes the dorm bed cap with no extra rent."
+wilde_tech_doctor1_title,"Barefoot Doctor 1"
+wilde_tech_doctor1_desc,"Wilde will refer an unlicensed doctor who asks no questions, allowing you to administer meds and supplies directly from employee cases."
+wilde_tech_doctor2_title,"Barefoot Doctor 2"
+wilde_tech_doctor2_desc,"Unlocks physical augmentation procedures and specialized gear fittings.|Opens the surgical table interface to extension modules."
+
+# === Employee Manual UI (FINAL_TEXT_BATCH §2 + Missing Keys Completed: 55 Keys) ===
+wilde_manual_title,"Employee Manual · Human Resources"
+wilde_manual_tab_roster,"Roster"
+wilde_manual_tab_deploy,"Deployed ({0})"
+wilde_manual_tab_facility,"Life Support & Dorms"
+wilde_manual_tab_ext,"Extension"
+wilde_manual_roster_header,"Allocation Priority Roster (Food, water & beds assign from #1 downward)"
+wilde_manual_roster_empty,"No contracted employees yet.|Unlock Ministry Contacts 1 and employers & applicants will start visiting."
+wilde_manual_btn_refresh,"Refresh"
+wilde_manual_btn_top,"Top"
+wilde_manual_btn_dismiss,"Dismiss"
+wilde_manual_tier_green,"[Rested]"
+wilde_manual_tier_red,"[Unwell]"
+wilde_manual_tier_grey,"[Dead]"
+wilde_manual_tier_normal,"[Normal]"
+wilde_manual_st_returning,"[Returning Tomorrow]"
+wilde_manual_st_deployed,"[Deployed · Uses Bed, Skips Rations]"
+wilde_manual_st_dead,"[Deceased]"
+wilde_manual_st_bedfree,"[Bed-Exempt]"
+wilde_manual_st_bedok,"[Bed OK]"
+wilde_manual_st_nobed,"[No Bed {0}d!]"
+wilde_manual_contract_forever,"Indefinite"
+wilde_manual_contract_days,"{0}d"
+wilde_manual_unlimited,"Unlimited"
+wilde_manual_row_stats,"Rate {0}/d | Sat {1} | Food {2}% | Water {3}% | Fatigue {4}d | Term {5} | Care {6}"
+wilde_manual_deploy_header,"Active Dispatches & Tomorrow's Return Queue"
+wilde_manual_deploy_empty,"No active dispatches or pending returns."
+wilde_manual_deploy_row,"{0} | Faction: {1}{2}"
+wilde_manual_deploy_days,"Remaining {0}/{1}d | Paid {2} cr | Faction tips & byproducts settle on return"
+wilde_manual_deploy_badge_risk,"  [High-Risk Client]"
+wilde_manual_pending_header,"Returning at Opening Tomorrow ({0} staff, groups of 3)"
+wilde_manual_pending_row,"· {0} (Term complete, returning first at opening)"
+wilde_manual_fac_pool_header,"Central Life-Support Pool (Dispenser Lv.{0}/{1})"
+wilde_manual_fac_kcal,"· Energy Pool: {0} / {1} kcal (Daily use {2} | Runway {3})"
+wilde_manual_fac_water,"· Water Pool: {0} / {1} mL (Daily use {2} | Runway {3})"
+wilde_manual_fac_power,"· Nightly Dispenser Draw: {0} kJ/day (Loading costs 0 power; Electronics upgrade up to Lv.{1})"
+wilde_manual_fac_dorm_header,"Container Dorms & Weekly Rent"
+wilde_manual_fac_bed,"· Beds Occupied (incl. deployed): {0} / {1} (In-store {2} · Deployed {3})"
+wilde_manual_fac_rent,"· Dorm Weekly Rent Surcharge (merged into landlord bill, no nightly charge): +{0} cr/wk"
+wilde_manual_fac_bed_warn,"Insufficient beds! Exceeding cap by {0} staff—{1}+ consecutive bedless nights trigger Insomnia!"
+wilde_manual_fac_tech_header,"Global Bonuses & Tech Tiers"
+wilde_manual_fac_tech_row,"· Ministry: Lv.{0}  |  Dorm: Lv.{1}  |  Doctor 1: {2}  |  Doctor 2: {3}"
+wilde_manual_fac_relic_row,"· Sanye's Clover Hairpin Aura: {0}"
+wilde_manual_unlocked,"Unlocked"
+wilde_manual_locked,"Locked"
+wilde_manual_relic_active,"Active (All staff daily defection -{0})"
+wilde_manual_relic_none,"Not Held"
+wilde_manual_extra_overdose,"[!]Overdose Injury"
+wilde_manual_extra_insomnia,"[!]Insomnia"
+wilde_manual_extra_sentinel,"[Sentinel: {0}d safe]"
+wilde_manual_extra_tags,"Tags: {0}"
+wilde_manual_dismiss_title,"⚠ Warning: Confirm Early Dismissal"
+wilde_manual_dismiss_warn,"You are about to dismiss [{0}] early!"
+wilde_manual_dismiss_body,"· Immediate reputation penalty: {0}|· This employee's 2×3 case will be permanently removed (irreversible);|· Any leftover items in its slots will return to the front counter."
+wilde_manual_dismiss_sanye,"· Special Note: Dismissing Sanye removes her permanently and leaves behind her relic [Broken Four-Leaf Clover Hairpin]."
+wilde_manual_dismiss_cancel,"Cancel"
+wilde_manual_dismiss_confirm,"Confirm Dismiss (-{0} Rep)"
+
+# === Starting Scenario + Sanye Story + Sentinel Logs (FINAL_TEXT_BATCH §3 Revised + Missing Keys: 25 Keys) ===
+wilde_scenario_title,"Human Resources"
+wilde_scenario_desc,"You've got ties in the Ministry and decided to turn this pawn shop into the station's premier labor dispatch hub.|Starts with Ministry Contacts 1 and a full life-support kit; guide employee Sanye and Monday's peer merchant arrive right away."
+wilde_scenario_tag,"Advanced"
+wilde_scenario_start_1,"Pre-unlocked Tech: Ministry Contacts 1"
+wilde_scenario_start_2,"Nutrient Dispenser ×1 + {0} kJ Battery ×1"
+wilde_scenario_start_3,"High-Energy Pack ×3 + Water Ration ×{0}"
+wilde_scenario_start_4,"Dual-Mode Neon Sign ×1 + Employee Manual ×1"
+wilde_scenario_start_5,"Full hygiene & contraceptive supply kit"
+wilde_scenario_activated_log,"[Human Resources] Ministry Contacts 1 active and starter kit stocked.|Hang the sign in the showcase and clients will come."
+wilde_starter_repeat_block,"Starter kit already delivered.|Once per save."
+wilde_starter_summary_log,"[Human Resources] Starter kit delivered to the front counter ({0} items)."
+wilde_starter_window_title,"Ministry Contacts · Starter Kit Delivered"
+wilde_starter_window_header,"Ministry Contacts 1 Active"
+wilde_starter_window_body,"Initial supplies are on your counter:|· Nutrient Dispenser ×1, {0} kJ Battery ×1|· High-Energy Pack ×3, Water Ration ×{1}|· Employee Manual ×1 (F10 anytime), Dual-Mode Sign ×1 (place in showcase)|· Condoms ×3, Birth Control Pills ×3, Toothpaste ×2, Toilet Paper ×2"
+wilde_sanye_name,"Sanye"
+wilde_sanye_window_title,"Special Visitor · Sanye's Plea"
+wilde_sanye_window_header,"“Boss... please take me in.”"
+wilde_sanye_window_body,"A girl with a broken clover hairpin stands paler than the neon sign.|In her fist is an empty green injector wrapper.|“I have Sentinel Collapse Syndrome.|Spent every last credit on meds—only this hairpin's left.|Feed me, keep a green needle handy, and I'll sign for life.|I won't run.”"
+wilde_sanye_term_special,"· Special Contract: Indefinite / 0% Defection"
+wilde_sanye_term_sentinel,"· Sentinel Syndrome: Missed shots cause irreversible damage.|Keep an Immunivax in her case and she'll self-inject when overdue."
+wilde_sanye_accepted_log,"[Human Resources] Sanye registered (Indefinite / Never Defects)."
+wilde_sanye_auto_inject_log,"Sanye self-injected Immunivax; discomfort cleared.|Old damage stays ({0} irreversible)."
+wilde_brief_sentinel_dead,"[{0}] succumbed to untreated Sentinel Collapse Syndrome (Deceased)."
+wilde_brief_sentinel_overdue,"[{0}] missed Immunivax and fell unwell; irreversible damage now {1}/{2}."
+wilde_brief_sanye_relic,"[Relic] Sanye left behind [Broken Four-Leaf Clover Hairpin] (-1% daily defection storewide while held)."
+
+# === Recruit / Peer Merchant / Barter Cards & Rejects (FINAL_TEXT_BATCH §4-§5 Revised + Dialogues/Logs: 29 Keys) ===
+wilde_negot_recruit_name,"Applicant: {0} ({1})"
+wilde_negot_recruit_price,"Rate {0}/d"
+wilde_negot_recruit_tags,"Traits: {0}"
+wilde_negot_recruit_sat,"Satisfaction {0}"
+wilde_negot_recruit_sign,"Buy case to sign onto roster"
+wilde_negot_recruit_brand,"Human Resources"
+wilde_negot_peer_supply,"Supply Stock: Packs / Water / Anti-Fatigue"
+wilde_negot_peer_schedule,"Visits Mondays"
+wilde_negot_peer_recycle,"Buys: Deceased (Grey) Employee Cases"
+wilde_negot_peer_price,"{0}~{1} cr"
+wilde_negot_barter_option,"Flip page for 'Bondage Contract ({0}d)'"
+wilde_negot_barter_label,"Food for Labor"
+wilde_reject_dead_generic,"Regular customers don't buy deceased cases—find a peer merchant."
+wilde_reject_live_generic,"Only dispatch employers can lease registered staff."
+wilde_peer_name,"Peer Merchant"
+wilde_line_peer_greeting,"Right on time for Monday resupply. Nutrient packs, water, and Anti-Fatigue are all on the counter—take what you need.|If you've got any dead grey-name employee cases, put 'em up and I'll clear them at {0}~{1} cr."
+wilde_brief_corpse_recycled,"[Disposal] Peer merchant recycled [{0}]'s deceased case (+{1} cr); profile cleared."
+wilde_recruit_title,"{0} (Applicant)"
+wilde_recruit_term_life,"Indefinite"
+wilde_recruit_term_days,"{0}d Term"
+wilde_line_recruit_accept,"Deal! Looking forward to working for you."
+wilde_brief_recruit_done,"[Recruit] Paid {0} cr to sign [{1}] ({2}, rate {3}/d)."
+wilde_renewal_title,"{0} (Renewal)"
+wilde_line_renewal_greeting,"Boss, my contract expires today (Satisfaction {0}/100).|Want to renew, or part ways peacefully?"
+wilde_ui_renew_window_title,"Contract Renewal · {0}"
+wilde_ui_renew_header,"[{0}] Contract Expired (Rate {1}/d | Sat {2}/100)"
+wilde_brief_renew_fail,"[Renewal Failed] Not enough credits (need {0}, have {1})."
+wilde_brief_renew_done,"[Renewed] Extended [{0}] for {1} (cost {2})."
+
+# === Nightly Briefing & Ops Events (FINAL_TEXT_BATCH §6 + Dynamic Events: 13 Keys) ===
+wilde_brief_tip_return,"Return tip: {0} +{1} cr ({2})"
+wilde_brief_tip_cancelled,"{0} return tip cancelled ({1})."
+wilde_brief_sanye_inject,"Sanye self-injected Immunivax; discomfort cleared."
+wilde_brief_prefix,"[Human Resources]"
+wilde_brief_daily_empty,"No notable HR events today."
+wilde_brief_daily_header,"[Human Resources · Daily Brief] Net:{0} cr | Rep:{1} | Notes: {2}"
+wilde_brief_return_handover,"[Return] Signed in {0} returning employee case(s) at the counter."
+wilde_brief_barter_done,"[Barter Contract] Signed [{0}] via barter ({1}d term, Sat {2}, Food {3}% / Water {4}%)."
+wilde_brief_client_shot,"[Counter Incident] [{0}] was shot at the counter—converted to a deceased case with reputation loss."
+wilde_brief_defection,"[Defection] {0} fled mid-dispatch; {1} cr unfulfilled value logged as fraud."
+wilde_brief_dismiss_early,"[Dismissed] Dismissed [{0}] (-{1} Rep); slot items returned to counter."
+wilde_brief_peaceful_end,"[Contract Ended] [{0}] departed peacefully; slot items returned to counter."
+wilde_brief_phase1_summary,"Dispatch settle: {0} returned, {1} defected, {2} still out."
+wilde_brief_phase2_summary,"End-of-day: {0} starved, {1} defected in-store, +{2} renewals queued."
+
+# === Employee Case & Dispenser Panel Labels & Tips (Foundation for v0.9.16 UI Polish: 17 Keys) ===
+wilde_ui_container_panel_status,"Staff Status"
+wilde_ui_container_panel_supply1,"Supply 1"
+wilde_ui_container_panel_supply2,"Supply 2"
+wilde_ui_container_panel_toy,"Utility Slot"
+wilde_ui_container_panel_briefcase,"Briefcase"
+wilde_ui_container_slot_supply1_tip,"Med / Supply Slot 1"
+wilde_ui_container_slot_supply2_tip,"Med / Supply Slot 2 (Ministry 2)"
+wilde_ui_container_slot_toy_tip,"Utility Item Slot (Ministry 2)"
+wilde_ui_container_btn_use_tip,"Click to use the med/supply in this slot on this employee immediately."
+wilde_ui_container_btn_use_locked_tip,"Requires Barefoot Doctor 1: unlock to use the med/supply in this slot on this employee."
+wilde_ui_dispenser_panel_hopper,"Supply Hopper (Food/Water)"
+wilde_ui_dispenser_panel_control,"Life-Support Control"
+wilde_ui_dispenser_btn_convert,"Extract / Convert All"
+wilde_ui_dispenser_btn_feed_all,"Feed All Now"
+wilde_ui_dispenser_tip_auto,"While powered and ON, auto-draws food/water from the hopper at night if pools run low (preserves empty jugs)."
+wilde_ui_dispenser_tip_convert,"Loading uses 0 power: converts food and draws only what fits in water capacity (no waste, keeps empty jugs)."
+wilde_ui_dispenser_tip_feed_all,"Instantly fills all in-store living staff while powered (1 kJ per person-day, rounded up)."
+
+
+# === Rebuilt Employee Dossier UI (v0.9.16 DOSSIER_UI_AESTHETIC_REVIEW v1.0: 38 Keys) ===
+wilde_dossier_lbl_contract,"Term"
+wilde_dossier_lbl_wage,"Rate"
+wilde_dossier_lbl_care,"Care"
+wilde_dossier_val_contract_days,"{0}d left"
+wilde_dossier_val_contract_life,"Indefinite"
+wilde_dossier_val_wage,"{0} cr"
+wilde_dossier_val_care,"Today {0}/{1}"
+wilde_dossier_bar_sat,"Mood"
+wilde_dossier_bar_food,"Food"
+wilde_dossier_bar_water,"Water"
+wilde_dossier_fatigue_ready,"Fatigue 0d · Ready"
+wilde_dossier_fatigue_days,"Fatigue {0}d · Meds {1}/{2}"
+wilde_dossier_fatigue_dead,"Deceased · Inactive"
+wilde_dossier_sentinel_safe,"Sentinel safe: {0}d"
+wilde_dossier_sentinel_overdue,"Sentinel overdue · Dmg {0}"
+wilde_dossier_sentinel_dead,"Sentinel · Fatal"
+wilde_dossier_seal_active,"ACTIVE"
+wilde_dossier_seal_deployed,"OUT"
+wilde_dossier_seal_expired,"EXPIRED"
+wilde_dossier_seal_pending,"PENDING"
+wilde_dossier_seal_dead,"DEAD"
+wilde_dossier_stamp_overdose,"Overdose"
+wilde_dossier_stamp_insomnia,"Insomnia"
+wilde_dossier_stamp_sentinel,"Sentinel!"
+wilde_dossier_stamp_injured,"Injured"
+wilde_dossier_stamp_sick,"Ill"
+wilde_dossier_stamp_dead,"Deceased"
+wilde_dossier_stamp_expired,"Expired"
+wilde_dossier_tab_main,"File"
+wilde_dossier_tab_briefcase,"Case"
+wilde_dossier_briefcase_title,"Briefcase (6×4 Free Grid)"
+wilde_dossier_slot_locked_tip,"Requires Ministry Contacts 2"
+wilde_dossier_led_comfort,"Status: Rested (Dispatch +{0}%)"
+wilde_dossier_led_normal,"Status: Normal"
+wilde_dossier_led_discomfort,"Status: Unwell (Fatigue or Health Alert)"
+wilde_dossier_led_dead,"Status: Deceased (Sell to Peer Merchant)"
+wilde_dossier_btn_use_short,"Use"
+wilde_dossier_btn_lock_short,"Doc1"
+
+# === Recruit dialogue family (RECRUIT_LINES: origin-pool openers + Tag pitches + chance closers; old greeting key retired) ===
+wilde_recruit_open_scav_1,"Just back from a dig in the ruins—hands still gray.|Heard this place feeds you.|{0}."
+wilde_recruit_open_scav_2,"Six years of scavenging, and the good finds keep getting rarer.|Looking for work that doesn't depend on luck.|{0}."
+wilde_recruit_open_scav_3,"In the ruins you eat by the day.|I want a different arithmetic.|{0}."
+wilde_recruit_open_lower_1,"Hello, boss—can't make it on the streets anymore, looking for honest work.|{0}."
+wilde_recruit_open_lower_2,"Rent went up again.|I need a job, you need hands—sounds like a match.|{0}."
+wilde_recruit_open_lower_3,"I've been staring at that blue light for three days.|Today I finally walked in.|{0}."
+wilde_recruit_open_miner_1,"The mine's been shut three months.|Hands still good, strength still there—just need somewhere to use them.|{0}."
+wilde_recruit_open_miner_2,"Used to pull shifts at the mine. Not anymore.|Heard you pay by the day.|{0}."
+wilde_recruit_open_courier_1,"Courier account got locked.|Legs still work, still know the roads—looking for a new line.|{0}."
+wilde_recruit_open_courier_2,"Courier work: the faster you run, the less you make.|Thought I'd try something slower.|{0}."
+wilde_recruit_pitch_strong,"Strong back, no job too heavy."
+wilde_recruit_pitch_enduring,"I can take the long shifts."
+wilde_recruit_pitch_presentable,"Presentable enough to pour tea."
+wilde_recruit_pitch_polite,"Polite—won't rile your customers."
+wilde_recruit_pitch_efficient,"Quick hands, can sort accounts too."
+wilde_recruit_pitch_tidy,"Keep things neat, hands are steady."
+wilde_recruit_pitch_tech_handy,"Wrench and multimeter—I can use both."
+wilde_recruit_pitch_discreet,"What shouldn't be said—I don't say it."
+wilde_recruit_pitch_gentle,"Easy temper, fine with elders and kids."
+wilde_recruit_pitch_punctual,"I keep time. On the dot."
+wilde_recruit_pitch_talkative,"Er—I talk a lot. But the work gets done!"
+wilde_recruit_pitch_clumsy,"Hands... slip sometimes. Anything I break, I pay for."
+wilde_recruit_pitch_sluggish,"I'm slow.|But I'm cheap."
+wilde_recruit_close_1,"My file box is on the counter—see the tablet."
+wilde_recruit_close_2,"Terms are on the tablet."
+wilde_recruit_close_3,"*He sets the file box on the counter and rubs his hands.*"
+
+# === L1-2 Multi-Condition Orders & L1-3 Water Quality / BodyDiscomfort (v0.9.26: 11 Keys) ===
+wilde_negot_req_tag,"Req: {0}"
+wilde_negot_missing,"Missing"
+wilde_negot_extra_condition,"Also, {0} is mandatory."
+wilde_negot_extra_condition_hasty,"Plus {0}—all of 'em or swap!"
+wilde_reject_wrong_tag,"Missing a requirement! I asked for '{0}'—swap."
+wilde_reject_reason_wrong_tag,"Employer requires: {0} (missing)"
+wilde_negot_body_discomfort,"Status: Unwell (Water)"
+wilde_brief_bad_water,"Water alert: {0} drank {1}, Mood -{2}, feeling unwell."
+wilde_dossier_body_discomfort,"Unwell (Water)"
+wilde_tip_emp_body_discomfort,"Unwell (Water): employer markdown -{0}%"
+wilde_feedback_water_discomfort_healed,"Cleared {0}'s water-induced discomfort."
+
+# === L1-R Dimension Pool Standardization & L1-1 Equipment Page (v0.9.27) ===
+wilde_dim_appearance,"Looks"
+wilde_dim_physique,"Physique"
+wilde_dim_eloquence,"Speech"
+wilde_dim_dexterity,"Skill"
+wilde_dim_presentability,"Poise"
+
+wilde_tier_dim_appearance_plain,"Low"
+wilde_tier_dim_appearance_medium,"Mid"
+wilde_tier_dim_appearance_good,"High"
+wilde_tier_dim_appearance_fine,"Fine"
+wilde_tier_dim_physique_weak,"Weak"
+wilde_tier_dim_physique_medium,"Mid"
+wilde_tier_dim_physique_strong,"Strong"
+wilde_tier_dim_physique_brawny,"Brawn"
+wilde_tier_dim_eloquence_clumsy,"Blunt"
+wilde_tier_dim_eloquence_medium,"Mid"
+wilde_tier_dim_eloquence_eloquent,"Deft"
+wilde_tier_dim_eloquence_silver,"Sharp"
+wilde_tier_dim_dexterity_clumsy,"Rough"
+wilde_tier_dim_dexterity_medium,"Mid"
+wilde_tier_dim_dexterity_deft,"Deft"
+wilde_tier_dim_dexterity_master,"Ace"
+wilde_tier_dim_presentability_rough,"Coarse"
+wilde_tier_dim_presentability_medium,"Mid"
+wilde_tier_dim_presentability_graceful,"Neat"
+wilde_tier_dim_presentability_refined,"Prime"
+
+wilde_tag_dim_appearance_plain,"Looks: Plain"
+wilde_tag_dim_appearance_medium,"Looks: Average"
+wilde_tag_dim_appearance_good,"Looks: Fair"
+wilde_tag_dim_appearance_fine,"Looks: Fine"
+wilde_tag_dim_physique_weak,"Physique: Weak"
+wilde_tag_dim_physique_medium,"Physique: Mid"
+wilde_tag_dim_physique_strong,"Physique: Strong"
+wilde_tag_dim_physique_brawny,"Physique: Brawny"
+wilde_tag_dim_eloquence_clumsy,"Speech: Blunt"
+wilde_tag_dim_eloquence_medium,"Speech: Mid"
+wilde_tag_dim_eloquence_eloquent,"Speech: Eloquent"
+wilde_tag_dim_eloquence_silver,"Speech: Silver"
+wilde_tag_dim_dexterity_clumsy,"Skill: Rough"
+wilde_tag_dim_dexterity_medium,"Skill: Mid"
+wilde_tag_dim_dexterity_deft,"Skill: Deft"
+wilde_tag_dim_dexterity_master,"Skill: Master"
+wilde_tag_dim_presentability_rough,"Poise: Coarse"
+wilde_tag_dim_presentability_medium,"Poise: Mid"
+wilde_tag_dim_presentability_graceful,"Poise: Graceful"
+wilde_tag_dim_presentability_refined,"Poise: Refined"
+
+wilde_dim_appearance_plain_req_1,"Back-room errand work—just someone plain who blends in, {0}d."
+wilde_dim_appearance_medium_req_1,"Front desk needs a presentable, ordinary face for {0} days."
+wilde_dim_appearance_good_req_1,"VIP lounge work calls for someone fair on the eyes, {0}d."
+wilde_dim_appearance_fine_req_1,"Upper-tier reception tonight—must look exceptionally fine, {0}d."
+wilde_dim_physique_weak_req_1,"Light ledger copying only—a low-physique worker who eats less is fine, {0}d."
+wilde_dim_physique_medium_req_1,"Standard patrol and shelving—need steady average stamina for {0}d."
+wilde_dim_physique_strong_req_1,"Urgent dock unloading—send someone physically strong for {0}d."
+wilde_dim_physique_brawny_req_1,"Heavy rig shifting requires real brawn—no lightweight hands, {0}d."
+wilde_dim_eloquence_clumsy_req_1,"Quiet workshop shift—I prefer someone blunt who barely talks, {0}d."
+wilde_dim_eloquence_medium_req_1,"Routine inventory handoff—clear everyday speech is enough, {0}d."
+wilde_dim_eloquence_eloquent_req_1,"Debt follow-ups need an eloquent talker who handles friction well, {0}d."
+wilde_dim_eloquence_silver_req_1,"High-stakes client pitch—need a silver-tongued aide for {0}d."
+wilde_dim_dexterity_clumsy_req_1,"Coarse grinding and scrap hauling—fine craftsmanship isn't needed, {0}d."
+wilde_dim_dexterity_medium_req_1,"Regular bench station—steady average hands will do for {0}d."
+wilde_dim_dexterity_deft_req_1,"Fine component sorting—need deft fingers for {0} days."
+wilde_dim_dexterity_master_req_1,"Delicate instrument work—must be a master hand with zero slips, {0}d."
+wilde_dim_presentability_rough_req_1,"Alley labor only—coarse manners are fine out back, {0}d."
+wilde_dim_presentability_medium_req_1,"Shopfloor assist—need neat everyday poise for {0} days."
+wilde_dim_presentability_graceful_req_1,"Private salon service—graceful bearing is expected, {0}d."
+wilde_dim_presentability_refined_req_1,"Upper-estate banquet etiquette—only refined poise accepted, {0}d."
+
+wilde_dim_appearance_plain_liked_1,"Plain and unremarkable—suits quiet errands just fine."
+wilde_dim_appearance_medium_liked_1,"Clean and easy to look at—no complaints."
+wilde_dim_appearance_good_liked_1,"Good face for the storefront—worth the extra."
+wilde_dim_appearance_fine_liked_1,"Rare looks like that pay for themselves at the gate."
+wilde_dim_physique_weak_liked_1,"Light build, easy to ration for on slow shifts."
+wilde_dim_physique_medium_liked_1,"Solid baseline stamina—gets through normal shifts."
+wilde_dim_physique_strong_liked_1,"Strong back and shoulders—that freight is handled."
+wilde_dim_physique_brawny_liked_1,"Built like a bulkhead. Worth every credit."
+wilde_dim_eloquence_clumsy_liked_1,"Blunt and quiet—won't go snooping or blabbing."
+wilde_dim_eloquence_medium_liked_1,"Speaks clearly and keeps instructions straight."
+wilde_dim_eloquence_eloquent_liked_1,"Smooth talker—that will save me hours of arguing."
+wilde_dim_eloquence_silver_liked_1,"Sharp tongue and quick wit—exactly what the table needs."
+wilde_dim_dexterity_clumsy_liked_1,"Rough hands don't mind rough work."
+wilde_dim_dexterity_medium_liked_1,"Reliable everyday dexterity—steady enough."
+wilde_dim_dexterity_deft_liked_1,"Quick, deft hands—just right for sorting."
+wilde_dim_dexterity_master_liked_1,"Hands steady as servo calipers—no wonder the rate's high."
+wilde_dim_presentability_rough_liked_1,"Rough around the edges—fits a gritty yard job."
+wilde_dim_presentability_medium_liked_1,"Tidy enough to stand near customers."
+wilde_dim_presentability_graceful_liked_1,"Graceful posture—won't embarrass me in front of guests."
+wilde_dim_presentability_refined_liked_1,"Refined bearing—hard to find on this deck."
+
+wilde_dim_appearance_plain_disliked_1,"Too plain for client-facing work—cutting the rate."
+wilde_dim_appearance_medium_disliked_1,"Too ordinary for what I had in mind—markdown."
+wilde_dim_appearance_good_disliked_1,"Too eye-catching for quiet back-alley work—discount."
+wilde_dim_appearance_fine_disliked_1,"That face draws way too much attention where we're going."
+wilde_dim_physique_weak_disliked_1,"One gust of wind and they'll fold—cutting pay."
+wilde_dim_physique_medium_disliked_1,"Only average stamina—might drag on overtime."
+wilde_dim_physique_strong_disliked_1,"Heavy build eats more rations—markdown."
+wilde_dim_physique_brawny_disliked_1,"Too bulky for tight maintenance ducts—cutting rate."
+wilde_dim_eloquence_clumsy_disliked_1,"Too tongue-tied—customers will walk out."
+wilde_dim_eloquence_medium_disliked_1,"Too plain-spoken for fussy patrons."
+wilde_dim_eloquence_eloquent_disliked_1,"Too slick with words—makes me nervous around the ledger."
+wilde_dim_eloquence_silver_disliked_1,"Too sharp-tongued—I don't trust silver talkers around my staff."
+wilde_dim_dexterity_clumsy_disliked_1,"Rough hands near fragile stock? Markdown."
+wilde_dim_dexterity_medium_disliked_1,"Just a hair too average for fine assembly—less pay."
+wilde_dim_dexterity_deft_disliked_1,"Hands too clever—better watch the petty cash."
+wilde_dim_dexterity_master_disliked_1,"Overqualified craftsman—I'm only paying standard rate."
+wilde_dim_presentability_rough_disliked_1,"Too coarse! Upper-level clients would throw a fit."
+wilde_dim_presentability_medium_disliked_1,"Too plain for a private salon."
+wilde_dim_presentability_graceful_disliked_1,"Too stiff and polite for a scrapyard."
+wilde_dim_presentability_refined_disliked_1,"Too high-born for my cramped shop—cutting rate."
+
+wilde_dossier_tab_equip,"Gear"
+wilde_dossier_tab_equip_tip,"Body Equipment Slots (Wears Out On Dispatch)"
+wilde_equip_header,"Gear ({0}/{1})"
+wilde_equip_slot_head,"Head"
+wilde_equip_slot_torso,"Body"
+wilde_equip_slot_arms,"Arms"
+wilde_equip_slot_legs,"Legs"
+wilde_equip_slot_general,"Util"
+wilde_equip_oneshot_short,"1x"
+wilde_equip_hint,"Wears\nNightly"
+wilde_equip_mod_fmt,"{0}{1}"
+
+wilde_item_exoskeleton_name,"Assist Exoskeleton"
+wilde_item_exoskeleton_desc,"Hydraulic brace for the Arms gear slot. Raises Physique by +1 tier while equipped and grants Exoskeleton Aid (loses 1 durability per dispatch night, max 5)."
+wilde_item_exoskeleton_flavor,"Salvaged from dockyard loader joints. Rattles like scrap, lifts half a ton like groceries."
+wilde_item_disguise_sticker_name,"Disguise Sticker"
+wilde_item_disguise_sticker_desc,"Biometric camo film for the Head gear slot. Grants Facial Disguise while equipped and is consumed after completing one dispatch."
+wilde_item_disguise_sticker_flavor,"Sold by the sheet in black-market print shops—good enough to fool gate scanners at five paces."
+
+wilde_tag_equipment_exoskeleton,"Exoskeleton Aid"
+wilde_tag_equipment_disguise,"Facial Disguise"
+wilde_equip_tag_equipment_exoskeleton_req_1,"Heavy rig job—need someone rigged with an Assist Exoskeleton for {0}d."
+wilde_equip_tag_equipment_exoskeleton_liked_1,"Already wearing a hydraulic exoskeleton? Now we're talking."
+wilde_equip_tag_equipment_disguise_req_1,"Quiet grey-sector drop—must wear a Facial Disguise, {0}d."
+wilde_equip_tag_equipment_disguise_liked_1,"Already masked up with a disguise film—saves me trouble."
+
+wilde_tip_emp_dims,"Metrics: "
+wilde_tip_equip_slot,"Equip Slot: {0}"
+wilde_tip_equip_durable,"Durability: {0}/{1} nights"
+wilde_tip_equip_oneshot,"Single-use: consumed after first dispatch settlement"
+wilde_tip_equip_mod,"Dimension Mod: {0} {1} tier"
+wilde_tip_equip_grant_tag,"Grants Trait: {0}"
+wilde_brief_equip_consumed,"Gear used: {0}'s {1} was consumed on settlement."
+wilde_brief_equip_broken,"Gear broken: {0}'s {1} ran out of durability."
+
+# === L1-TF User Test Findings Fixes (v0.9.28: Cause Tooltips / Buffer Water Purity / Tag Hover Details) ===
+wilde_tip_cause_overdose,"Cause: Too many Fatigue-Clear doses within one cycle; 100% dispatch rejection—treat with bandages/salve."
+wilde_tip_cause_insomnia,"Cause: Consecutive nights without an assigned dorm bed; -30% dispatch pay—provide beds and rest."
+wilde_tip_cause_sentinel,"Cause: Sentinel Syndrome safe window expired; 100% dispatch rejection & nightly irreversible damage—inject Immunivax."
+wilde_tip_cause_injured,"Cause: Physical trauma from dispatch or incident; 100% dispatch rejection—treat with bandages/salve."
+wilde_tip_cause_disease,"Cause: Active illness requiring standard medical care."
+wilde_tip_cause_body_discomfort,"Cause: Drank sub-standard water; -15% dispatch rate, heals 1 day per morning or via Immunivax/bandages."
+wilde_tip_cause_body_discomfort_detail,"Cause: Last drank {0} ({1} purity), {2}d recovery left; -15% dispatch rate, Immunivax or bandages heal early."
+
+wilde_tip_dispenser_water_purity,"Buffer water purity: {0} ({1})"
+wilde_tip_dispenser_water_purity_unknown,"Buffer water purity: Unknown (treated as clean water)"
+
+wilde_tip_tag_econ_both,"Pricing: {0} on match / {1} if disliked"
+wilde_tip_tag_econ_like,"Pricing: {0} when requested by client"
+wilde_tip_tag_econ_dislike,"Pricing: {0} when disliked by client"
+
+wilde_dim_appearance_plain_tip,"Looks tier (Low): Unremarkable face suited for back-room storage and yard work."
+wilde_dim_appearance_medium_tip,"Looks tier (Mid): Presentable everyday features fitting standard storefront shifts."
+wilde_dim_appearance_good_tip,"Looks tier (High): Fair appearance prized in VIP lounges and client-facing jobs."
+wilde_dim_appearance_fine_tip,"Looks tier (Fine): Exceptional looks commanding high premiums in Upper-Level contracts."
+wilde_dim_physique_weak_tip,"Physique tier (Weak): Light build suited only to clerical or low-strain work."
+wilde_dim_physique_medium_tip,"Physique tier (Mid): Balanced stamina for standard daily dispatch work."
+wilde_dim_physique_strong_tip,"Physique tier (Strong): Heavy-duty build ideal for loading docks and physical labor."
+wilde_dim_physique_brawny_tip,"Physique tier (Brawny): Peak physical strength favored by industrial and tough contracts."
+wilde_dim_eloquence_clumsy_tip,"Speech tier (Blunt): Few words, keeps quiet—useful for silent bench or discreet posts."
+wilde_dim_eloquence_medium_tip,"Speech tier (Mid): Clear everyday communication for normal handoffs."
+wilde_dim_eloquence_eloquent_tip,"Speech tier (Eloquent): Smooth talker sought after for debt follow-ups and Black Market deals."
+wilde_dim_eloquence_silver_tip,"Speech tier (Silver): Top-tier rhetoric commanding high premiums in key negotiations."
+wilde_dim_dexterity_clumsy_tip,"Skill tier (Rough): Heavy-handed—poor fit for fragile stock or precision sorting."
+wilde_dim_dexterity_medium_tip,"Skill tier (Mid): Steady everyday hands suitable for routine bench stations."
+wilde_dim_dexterity_deft_tip,"Skill tier (Deft): Quick, accurate fingers preferred for sorting and light assembly."
+wilde_dim_dexterity_master_tip,"Skill tier (Master): Surgical precision earning high premiums on delicate equipment jobs."
+wilde_dim_presentability_rough_tip,"Poise tier (Coarse): Rough street bearing suited for alleys and scrapyards."
+wilde_dim_presentability_medium_tip,"Poise tier (Mid): Neat everyday conduct acceptable at regular storefronts."
+wilde_dim_presentability_graceful_tip,"Poise tier (Graceful): Refined etiquette sought by private salons and middle-tier patrons."
+wilde_dim_presentability_refined_tip,"Poise tier (Refined): Elite bearing earning top premiums at Upper-Level receptions."
+
+wilde_tag_strong_tip,"Legacy Physique trait: Strong build for heavy labor (migrates to Physique: Strong)."
+wilde_tag_enduring_tip,"Legacy Stamina trait: Tough endurance (migrates to Physique: Mid)."
+wilde_tag_presentable_tip,"Legacy Poise trait: Neat bearing (migrates to Poise: Mid)."
+wilde_tag_polite_tip,"Legacy Speech trait: Courteous manner (migrates to Speech: Mid)."
+wilde_tag_efficient_tip,"Legacy Skill trait: Fast and organized (migrates to Skill: Mid)."
+wilde_tag_tidy_tip,"Legacy Orderly trait: Keeps workspace neat (migrates to Skill: Mid)."
+wilde_tag_tech_handy_tip,"Innate trait: Comfortable with wrenches and electronics; prized by Lower-Level, Black Market, and Revolution."
+wilde_tag_discreet_tip,"Innate trait: Tight-lipped around secrets; strongly favored by Black Market and Revolution."
+wilde_tag_gentle_tip,"Innate trait: Mild and patient temper; favored in care and service assignments."
+wilde_tag_punctual_tip,"Innate trait: Strict on deadlines and shift timing; reliable bonus across all factions."
+wilde_tag_talkative_tip,"Legacy Flaw: Talks too much (migrates to Speech: Blunt)."
+wilde_tag_clumsy_tip,"Legacy Flaw: Fumbles fragile items (migrates to Skill: Rough)."
+wilde_tag_sluggish_tip,"Legacy Flaw: Slow mover (migrates to Physique: Weak)."
+
+wilde_equip_tag_equipment_exoskeleton_tip,"Equipment Trait: Granted by Assist Exoskeleton (+1 Physique tier while equipped; wears 1/night)."
+wilde_equip_tag_equipment_disguise_tip,"Equipment Trait: Granted by Disguise Sticker for discreet dispatches (consumed after 1st settlement)."
+
+
+# === L1-TF2 Round-2 Test Batch (v0.9.30: LED Causes / Briefing Diet / Handover Tips / Dim >= Matching / Dispenser Purity) ===
+wilde_dossier_led_causes_line,"Causes: {0}"
+wilde_tip_emp_discomfort_causes,"Discomfort: {0}"
+wilde_led_cause_fatigue,"Fatigue {0}d"
+wilde_led_cause_overdose,"Overdose"
+wilde_led_cause_insomnia,"Insomnia"
+wilde_led_cause_hunger,"Hunger {0}%"
+wilde_led_cause_water,"Thirst {0}%"
+wilde_led_cause_sentinel,"Sentinel Overdue"
+wilde_led_cause_injured,"Injured"
+wilde_led_cause_disease,"Diseased"
+wilde_led_cause_body_discomfort,"Bad Water"
+
+wilde_brief_dispenser_unpowered,"Dispenser unpowered (feeding halted!)"
+wilde_brief_returned_list,"Returned today: {0} ({1})"
+wilde_brief_neglect_deaths,"In-store neglect deaths: {0} ({1})"
+wilde_brief_instore_defections,"In-store defections: {0} ({1})"
+wilde_brief_renewals_due,"Contracts due for renewal: {0} ({1})"
+
+wilde_line_return_tip_ll,"Oh, manager — they slipped {0} credits as a tip after the shift. Handing it over as agreed."
+wilde_line_return_tip_bm,"The client tossed {0} credits as hush-tip on the way out. Count it if you like."
+wilde_line_return_tip_ul,"Upper-level folks pay decently — they added a {0}-credit gratuity. Brought it straight back."
+wilde_line_return_tip_rev,"The comrades chipped in {0} credits for the trouble. Turning it in to the ledger."
+
+wilde_tip_dim_gte_rule,"Higher tiers in this base dimension also satisfy lower requests."
+wilde_water_generic_name,"Stored Water"
+
+
+# === L1-TF3 Round-3 Test Batch (v0.9.31: Dispenser Drain/Dump / 30% Thirst-Hunger Discomfort / Carriable Split & Screen Use Feedback) ===
+wilde_ui_dispenser_btn_drain,"Drain to Vessel"
+wilde_ui_dispenser_tip_drain,"Pour buffer water into the first liquid container with free space in the hopper."
+wilde_ui_dispenser_btn_discard_water,"Dump Water"
+wilde_ui_dispenser_tip_discard_water,"Empty the entire water buffer (asks for confirmation)."
+wilde_ui_dispenser_drain_empty,"Water buffer is empty."
+wilde_ui_dispenser_drain_no_container,"Place a fillable liquid container in the hopper first."
+wilde_ui_dispenser_discard_confirm,"Dump and discard all {0} mL of water in the buffer? This cannot be undone."
+wilde_ui_confirm_yes,"Confirm"
+wilde_ui_confirm_no,"Cancel"
+wilde_brief_dispenser_drain_ok,"Drained {0} mL ({1}) -> {2}"
+wilde_brief_dispenser_drain_legacy,"Drained {0} mL (untracked legacy water as base water) -> {1}"
+wilde_brief_dispenser_discard_done,"Discarded {0} mL; water buffer is now empty."
+wilde_feedback_carry_only,"This item is a carry-along supply; leave it in the supply slot—no need to use it."
+wilde_feedback_slot_empty,"Slot is empty; insert medicine or supplies first."

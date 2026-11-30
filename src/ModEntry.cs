@@ -1,0 +1,326 @@
+using System;
+using UnityEngine;
+using WildeHumanMod.Api;
+using WildeHumanMod.Config;
+using WildeHumanMod.Data;
+using WildeHumanMod.DebugTools;
+using WildeHumanMod.Employees;
+using WildeHumanMod.Items;
+using WildeHumanMod.LifeSupport;
+using WildeHumanMod.Operations;
+using WildeHumanMod.Story;
+using WildeHumanMod.Tech;
+using WildeHumanMod.UI;
+
+namespace WildeHumanMod
+{
+    /// <summary>
+    /// 王尔德人力管理扩展 Mod 主入口（Phase 4：养殖投喂机式营养膏发放机、穿透维生网络与员工手册 UI）
+    /// </summary>
+    public class ModEntry : IMod
+    {
+        public const string ModId = "wilde_human_mod";
+        public const string ModDisplayName = "劳务派遣 / Human Resources";
+
+        public static ModEntry Instance { get; private set; }
+        public static WildeExtensionRegistry ExtensionRegistry { get; private set; }
+        public static LaborDispatchRegistry DispatchRegistry { get; private set; }
+
+        private ModManifest _manifest;
+        private bool _hooksRegistered;
+
+        public void Init(ModManifest manifest)
+        {
+            Instance = this;
+            _manifest = manifest;
+
+            WildeModSettings.Initialize(ModId);
+            WildeBalanceConfig.LoadOrInitialize(ModId);
+            WildeTagPoolConfig.LoadOrInitialize(ModId);
+            WildeDimensionConfig.LoadOrInitialize(ModId);
+            WildeEquipmentConfig.LoadOrInitialize(ModId);
+            WildeOccupationConfig.LoadOrInitialize(ModId);
+            WildePortraitAnchorConfig.LoadOptional(ModId);
+
+            ExtensionRegistry = new WildeExtensionRegistry();
+            DispatchRegistry = new LaborDispatchRegistry();
+            WildeTagPoolConfig.RegisterConfiguredTags(DispatchRegistry);
+            WildeDimensionConfig.RegisterDimensionTags(DispatchRegistry);
+            WildeEquipmentConfig.RegisterEquipmentTags(DispatchRegistry);
+            WildeEquipmentPage.Register(DispatchRegistry);
+            ModHelper.Expose(ModId, WildeExtensionRegistry.ExposedServiceKey, ExtensionRegistry);
+            ModHelper.Expose(ModId, LaborDispatchRegistry.ExposedServiceKey, DispatchRegistry);
+
+            Debug.Log(
+                $"[{ModDisplayName}] Init 完成 " +
+                $"(ID={manifest?.ID ?? ModId}, Version={manifest?.ModVersion ?? "0.9.21"}, BalanceVer={WildeBalanceConfig.Current.Version}, TagPoolVer={WildeTagPoolConfig.Current.Version}, Tags={DispatchRegistry.RegisteredTags.Count})。"
+            );
+        }
+
+        public void OnEnable()
+        {
+            RegisterHooks();
+            RegisterDebugTools();
+            WildeItemRegistry.RegisterChemistryRecipes();
+            WildeStarterAndSanyeService.RegisterStartingScenario();
+            WildeNativeTradePatches.Install();
+            WildeEmployeeManualUI.EnsureInstalled();
+
+            if (PlayerStore.HasInstance)
+            {
+                WildeStarterAndSanyeService.EnsureSanyePortraitRegistered();
+                WildeTechTree.RegisterAll();
+                WildeEmployeeProfileService.InitializeAllLoadedEmployees();
+                WildeEmployeeContainerService.RebindAllLoadedContainers();
+                WildeItemRegistry.RebindAllLoadedColorSigns();
+                WildeItemRegistry.RefreshAllLoadedModItemDescriptions();
+                WildeLifeSupportService.RefreshAllDispenserVisuals();
+            }
+
+            WildeSupplyAndVendorService.OnLootTablesLoaded();
+            WildeModSettings.LogCurrentSettings();
+
+            if (WildeModSettings.DebugLogEnabled)
+            {
+                Debug.Log(
+                    $"[{ModDisplayName}] 已启用（R1 L1 纯净通用底座就绪：4组公开接口已暴露，成人/违禁内容已剥离至 L2）。"
+                );
+            }
+        }
+
+        public void OnDisable()
+        {
+            UnregisterHooks();
+            WildeItemRegistry.UnregisterChemistryRecipes();
+            WildeNativeTradePatches.Uninstall();
+            WildeSupplyAndVendorService.ResetLootTableRegistrationFlag();
+            WildeStarterAndSanyeService.UnregisterStartingScenario();
+            WildeTechTree.UnregisterAll();
+            WildeEmployeeManualUI.TearDown();
+            ModHelper.RemoveDebugFunctions(ModId);
+
+            if (WildeModSettings.DebugLogEnabled)
+            {
+                Debug.Log($"[{ModDisplayName}] 已停用并安全清理全部科技树节点、窗口与钩子。");
+            }
+        }
+
+        private void RegisterHooks()
+        {
+            if (_hooksRegistered) return;
+
+            ModHook.OnModItemDirectoryInit += HandleModItemDirectoryInit;
+            ModHook.OnLootTablesLoaded += HandleLootTablesLoaded;
+            ModHook.OnPlaceInventorInventoryItemLate += HandlePlaceInventorInventoryItemLate;
+            ModHook.OnCreateTooltipLate += HandleCreateTooltipLate;
+            ModHook.OnNetworkUpgradeUnlocked += HandleNetworkUpgradeUnlocked;
+            ModHook.OnHandlingNightlyServicesEarly += HandleNightlyServicesEarly;
+            ModHook.OnWakingUpEarly += HandleWakingUpEarly;
+            ModHook.OnGenerateCustomerVeryEarly += HandleGenerateCustomerVeryEarly;
+            ModHook.OnGenerateCustomerNormal += HandleGenerateCustomerNormal;
+            ModHook.OnGenerateCustomerVeryLate += HandleGenerateCustomerVeryLate;
+            ModHook.OnGameLoadedInit += HandleGameLoadedInit;
+            ModHook.OnGameLoadedNormal += HandleGameLoaded;
+            ModHook.OnNewGameStarted += HandleNewGameStarted;
+            ModHook.OnModConfigApplied += HandleModConfigApplied;
+            ModHook.OnShutterClosedLate += HandleShutterClosedLate;
+            ModHook.OnGoingSleepLate += HandleGoingSleepLate;
+
+            _hooksRegistered = true;
+        }
+
+        private void UnregisterHooks()
+        {
+            if (!_hooksRegistered) return;
+
+            ModHook.OnModItemDirectoryInit -= HandleModItemDirectoryInit;
+            ModHook.OnLootTablesLoaded -= HandleLootTablesLoaded;
+            ModHook.OnPlaceInventorInventoryItemLate -= HandlePlaceInventorInventoryItemLate;
+            ModHook.OnCreateTooltipLate -= HandleCreateTooltipLate;
+            ModHook.OnNetworkUpgradeUnlocked -= HandleNetworkUpgradeUnlocked;
+            ModHook.OnHandlingNightlyServicesEarly -= HandleNightlyServicesEarly;
+            ModHook.OnWakingUpEarly -= HandleWakingUpEarly;
+            ModHook.OnGenerateCustomerVeryEarly -= HandleGenerateCustomerVeryEarly;
+            ModHook.OnGenerateCustomerNormal -= HandleGenerateCustomerNormal;
+            ModHook.OnGenerateCustomerVeryLate -= HandleGenerateCustomerVeryLate;
+            ModHook.OnGameLoadedInit -= HandleGameLoadedInit;
+            ModHook.OnGameLoadedNormal -= HandleGameLoaded;
+            ModHook.OnNewGameStarted -= HandleNewGameStarted;
+            ModHook.OnModConfigApplied -= HandleModConfigApplied;
+            ModHook.OnShutterClosedLate -= HandleShutterClosedLate;
+            ModHook.OnGoingSleepLate -= HandleGoingSleepLate;
+
+            _hooksRegistered = false;
+        }
+
+        private void RegisterDebugTools()
+        {
+            try
+            {
+                ModHelper.AddDebugFunction(
+                    ModId,
+                    ModHelper.DEBUG_CATEGORY_MODDING,
+                    "王尔德人力：打印配置与科技树状态",
+                    DumpDiagnosticsToLog,
+                    false
+                );
+
+                ModHelper.AddDebugFunction(
+                    ModId,
+                    ModHelper.DEBUG_CATEGORY_MODDING,
+                    "王尔德人力：前台刷出全套测试物品(12件)",
+                    WildeItemRegistry.SpawnAllDebugItemsToCounter,
+                    false
+                );
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[{ModDisplayName}] 注册调试面板按钮失败（非致命）: {ex.Message}");
+            }
+        }
+
+        private void HandleModItemDirectoryInit(ModItemDirectory directory)
+        {
+            WildeModSettings.RefreshLocalizedSection(ModId);
+            WildeItemRegistry.RegisterItems(directory);
+        }
+
+        private void HandleLootTablesLoaded()
+        {
+            WildeSupplyAndVendorService.OnLootTablesLoaded();
+        }
+
+        private void HandlePlaceInventorInventoryItemLate(System.Collections.Generic.List<GameItem> allOwnedItems)
+        {
+            WildeSupplyAndVendorService.HandlePlaceInventorInventoryItemLate(allOwnedItems);
+        }
+
+        private void HandleCreateTooltipLate(RichTextBuilder builder, GameItem item)
+        {
+            WildeItemRegistry.AppendCustomTooltip(builder, item);
+        }
+
+        private void HandleNetworkUpgradeUnlocked(string upgradeId)
+        {
+            WildeTechTree.HandleNetworkUpgradeUnlockedHook(upgradeId);
+            WildeEmployeeContainerService.RebindAllLoadedContainers();
+            WildeLifeSupportService.RefreshAllDispenserVisuals();
+        }
+
+        private void HandleNightlyServicesEarly()
+        {
+            // 严格 5 步确定性跨日结算管线 + 每日运营简报聚合
+            WildePricingAndDeploymentService.RunDeterministicNightlyPipeline();
+            WildeSaveRepository.SaveToCurrentSave(ModId);
+        }
+
+        private void HandleWakingUpEarly()
+        {
+            WildeLifeSupportService.RunMorningRefresh();
+            WildeStarterAndSanyeService.OnMorningCheckStarterPack();
+            WildeSaveRepository.SaveToCurrentSave(ModId);
+        }
+
+        private void HandleGenerateCustomerVeryEarly(StoreClientManager manager)
+        {
+            WildeStarterAndSanyeService.OnGenerateCustomerVeryEarly(manager);
+            WildeClientOperationsService.OnGenerateCustomerVeryEarly_Returns(manager);
+        }
+
+        private void HandleGenerateCustomerNormal(StoreClientManager manager)
+        {
+            WildeClientOperationsService.OnGenerateCustomerNormal(manager);
+        }
+
+        private void HandleGenerateCustomerVeryLate(StoreClientManager manager)
+        {
+            WildeClientOperationsService.OnGenerateCustomerVeryLate_Renewals(manager);
+        }
+
+        private void HandleGameLoadedInit()
+        {
+            WildeTechTree.RegisterAll();
+        }
+
+        private void HandleGameLoaded()
+        {
+            WildeEmployeeContainerService.ClearSessionCaches();
+            WildeLifeSupportService.ClearSessionCaches();
+            WildeClientOperationsService.ClearSessionCaches();
+            WildeCompanionVisualService.ClearAndRestoreSecSlots();
+            WildeNativeTradePatches.PurgeCorruptedSoldElementEntries();
+            WildePortraitAnchorConfig.LoadOptional(ModId);
+            WildeDossierPanel.ClearPortraitAnchorCache();
+
+            WildeStarterAndSanyeService.EnsureSanyePortraitRegistered();
+            WildeTechTree.RegisterAll();
+            WildeSaveRepository.LoadForCurrentSave(ModId, "OnGameLoadedNormal");
+            WildeEmployeeProfileService.InitializeAllLoadedEmployees();
+            if (WildeSaveRepository.Current.Employees.TryGetValue(WildeStarterAndSanyeService.SanyeEmployeeId, out var loadedSanye) && loadedSanye != null)
+            {
+                WildeEmployeeContainerService.EnsurePortraitKey(loadedSanye);
+            }
+            WildePricingAndDeploymentService.RunOrphanUnitTypeSweep();
+            WildePricingAndDeploymentService.ReconcileOrphanedDeploymentsOnLoad();
+            if (WildeTechTree.IsMinistry1Unlocked && !WildeSaveRepository.Current.IsSystemUnlocked)
+            {
+                WildeSaveRepository.Current.IsSystemUnlocked = true;
+                WildeSaveRepository.MarkDirty();
+            }
+            WildeEmployeeContainerService.RebindAllLoadedContainers();
+            WildeItemRegistry.RebindAllLoadedColorSigns();
+            WildeItemRegistry.RefreshAllLoadedModItemDescriptions();
+            WildeLifeSupportService.RefreshAllDispenserVisuals();
+        }
+
+        private void HandleNewGameStarted(string scenarioId)
+        {
+            WildeEmployeeContainerService.ClearSessionCaches();
+            WildeLifeSupportService.ClearSessionCaches();
+            WildeClientOperationsService.ClearSessionCaches();
+            WildeCompanionVisualService.ClearAndRestoreSecSlots();
+            WildeNativeTradePatches.PurgeCorruptedSoldElementEntries();
+            WildePortraitAnchorConfig.LoadOptional(ModId);
+            WildeDossierPanel.ClearPortraitAnchorCache();
+
+            WildeStarterAndSanyeService.EnsureSanyePortraitRegistered();
+            WildeTechTree.RegisterAll();
+            WildeSaveRepository.ResetForNewGame(scenarioId);
+
+            if (string.Equals(scenarioId, WildeStarterAndSanyeService.StartingScenarioId, StringComparison.OrdinalIgnoreCase))
+            {
+                WildeStarterAndSanyeService.FinalizeLaborDispatchScenarioStart();
+            }
+        }
+
+        private void HandleModConfigApplied(string appliedModId)
+        {
+            if (!string.Equals(appliedModId, ModId, StringComparison.OrdinalIgnoreCase)) return;
+            WildeModSettings.LogCurrentSettings();
+        }
+
+        private void HandleShutterClosedLate()
+        {
+            WildeClientOperationsService.ClearDailyReturnQueueGuard();
+            WildeSaveRepository.SaveToCurrentSave(ModId);
+        }
+
+        private void HandleGoingSleepLate()
+        {
+            WildeSaveRepository.SaveToCurrentSave(ModId);
+        }
+
+        public static void DumpDiagnosticsToLog()
+        {
+            var bal = WildeBalanceConfig.Current;
+            var save = WildeSaveRepository.Current;
+            Debug.Log(
+                $"[{ModDisplayName}] === 诊断快照 ===\n" +
+                $"  设置: 调试日志={WildeModSettings.DebugLogEnabled}\n" +
+                $"  科技树: 人脉Lv={WildeTechTree.GetMinistryTier()}, 宿舍Lv={WildeTechTree.GetDormTier()}(床位={WildeTechTree.GetDormCapacity()}, 周租=+{WildeTechTree.GetDormWeeklyRent()}), 医生1={WildeTechTree.IsDoctor1Unlocked}, 医生2(强化手术)={WildeTechTree.IsDoctor2Unlocked}\n" +
+                $"  维生池: {save.LifeSupportEnergyKcal:N0} kcal / {save.LifeSupportWaterMl:N0} mL | 平衡表: v{bal.Version} ({WildeBalanceConfig.LoadedSource})\n" +
+                $"  存档状态: 已载入={WildeSaveRepository.IsLoaded}, 系统解锁={save.IsSystemUnlocked}, 员工数={save.Employees.Count}, 外派数={save.Deployments.Count}"
+            );
+        }
+    }
+}

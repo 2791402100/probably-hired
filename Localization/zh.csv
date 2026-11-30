@@ -1,0 +1,972 @@
+# 《劳务派遣 / Human Resources》官方本地化中文主表（zh.csv）
+# 来源：dialogue 258 键直导 collab/plans/DIALOGUE_CORPUS_zh.csv；B1 五件直导 collab/plans/ITEM_CORPUS_zh.md v3
+# 规范：UTF-8；首逗号分隔；含逗号/引号用双引号包裹；\n 换行；| 翻页换气；仅 {0} 索引占位
+
+# === 槽位拼凑对话语料库（258 键：Tag名 / 首句池 / 三主语锚 / 尾刺 / 反应 / 四阵营通用 / 六档 Persona） ===
+wilde_tag_strong,体格健壮
+wilde_tag_enduring,吃苦耐劳
+wilde_tag_presentable,仪态得体
+wilde_tag_polite,礼貌周到
+wilde_tag_efficient,高效干练
+wilde_tag_tidy,细致整洁
+wilde_tag_tech_handy,懂点机械
+wilde_tag_discreet,口风严实
+wilde_tag_gentle,温和耐心
+wilde_tag_punctual,守时守信
+wilde_tag_talkative,话多嘴碎
+wilde_tag_clumsy,毛手毛脚
+wilde_tag_sluggish,拖沓磨蹭
+wilde_tag_strong_op_ll_1,他妈的治安排查把我的黑工都抓走了——
+wilde_tag_strong_op_ll_2,*脏话*，驳船又靠了两条，我手底下全趴窝了——
+wilde_tag_strong_op_bm_1,箱子沉，路窄，灯还得关着——
+wilde_tag_strong_op_bm_2,有批铁家伙要走暗仓，装卸机太响——
+wilde_tag_strong_op_ul_1,物业派来的蠢货连箱子都抬不稳，真是不可思议——
+wilde_tag_strong_op_ul_2,府上的雕像比抬它们的人金贵——
+wilde_tag_strong_op_rev_1,砸枷锁需要力气！|枷锁很沉，我们都知道——
+wilde_tag_strong_op_rev_2,为了自由！|自由还得自己搬——
+wilde_tag_enduring_op_ll_1,工头嘴上说着不加班，转头把排班表贴满了——
+wilde_tag_enduring_op_ll_2,通风井这周大检修，上一批临时工干了半天就全跑了——
+wilde_tag_enduring_op_bm_1,守夜盯梢的活，熬的就是耐性——
+wilde_tag_enduring_op_bm_2,*脏话*，昨晚那批货守到后半夜，换班的人没来——
+wilde_tag_enduring_op_ul_1,庄园换管路工期紧得很，我实在没工夫听人抱怨辛苦——
+wilde_tag_enduring_op_ul_2,家里那位园丁请了长假，说是精神需要休养——
+wilde_tag_enduring_op_rev_1,革命是长跑，不是冲锋——|可长跑也得有人守灶——
+wilde_tag_enduring_op_rev_2,同志们轮流守夜，轮到我这一班偏偏全体病倒——
+wilde_tag_presentable_op_ll_1,矿区包工头联盟后天开联席会，我们这帮机油味的站门口实在不像话——
+wilde_tag_presentable_op_ll_2,老丈人下个月回来，总不能让他看见我门口这帮伙计——
+wilde_tag_presentable_op_bm_1,明晚暗街有场私人拍卖，台前缺个撑场面的——
+wilde_tag_presentable_op_bm_2,有笔买卖要谈，对面认衣裳不认人——
+wilde_tag_presentable_op_ul_1,明晚观测廊有个小酒会，我的常驻礼仪偏偏请了病假——
+wilde_tag_presentable_op_ul_2,几位外环合作方要来视察，门面就是价钱——
+wilde_tag_presentable_op_rev_1,代表队要见外宾，可我们的制服全是补丁——
+wilde_tag_presentable_op_rev_2,谈判桌上也要有像样的同志——|茶水比子弹先上——
+wilde_tag_polite_op_ll_1,站台那家老面馆客流暴涨，我脾气冲，容易跟人吵起来——
+wilde_tag_polite_op_ll_2,我媳妇说我说话像讨债的，她也未必说错——
+wilde_tag_polite_op_bm_1,几位上层区的大主顾要来地下会所，我手下全是大老粗——
+wilde_tag_polite_op_bm_2,谈买卖要笑脸，可我这脸笑不出来——
+wilde_tag_polite_op_ul_1,老夫人说佣人的嗓门让她想起防空警报——
+wilde_tag_polite_op_ul_2,我接待的是老派董事，敬语说不到位的都请走了——
+wilde_tag_polite_op_rev_1,传单递出去得带笑，不然像通缉令——
+wilde_tag_polite_op_rev_2,革命的春风也该吹到前台——|问候语先行——
+wilde_tag_efficient_op_ll_1,中转站补给箱堆成山，清关单乱成一锅粥，今晚就得交滞纳金——
+wilde_tag_efficient_op_ll_2,站务处催得跟催命似的，我不想替他们的慢吞吞买单——
+wilde_tag_efficient_op_bm_1,四十八小时内要把三批货的账全对平——
+wilde_tag_efficient_op_bm_2,手脚慢的人，在我这行干不长——
+wilde_tag_efficient_op_ul_1,我的时间很宝贵，不想浪费在教人归档这种琐事上——
+wilde_tag_efficient_op_ul_2,排期表精确到分钟，容不得半点拖沓——
+wilde_tag_efficient_op_rev_1,为了自由！|自由饿了——食堂得先转起来——
+wilde_tag_efficient_op_rev_2,起义文件得赶在天亮前抄完——
+wilde_tag_tidy_op_ll_1,药房库房攒了半年的旧盒子，乱得连下脚的地方都没有——
+wilde_tag_tidy_op_ll_2,我那间铺子被临时工糟蹋得像遭了贼——
+wilde_tag_tidy_op_bm_1,一批精密件沾了灰，手重的会刮花编号——
+wilde_tag_tidy_op_bm_2,*脏话*，藏货的夹层乱得连我自己都找不到货——
+wilde_tag_tidy_op_ul_1,我的私藏展柜每季度要做无尘保养，上次那位差点碰倒古董瓷瓶——
+wilde_tag_tidy_op_ul_2,刚换了白绒地毯和玻璃器皿，容不得半点油渍指纹——
+wilde_tag_tidy_op_rev_1,同志们的物资要码放整齐，革命从卫生开始——
+wilde_tag_tidy_op_rev_2,印刷机房的油墨要有人天天擦——
+wilde_tag_tech_handy_op_ll_1,水泵三天两头罢工，报修单排到下个月——下个月人早渴死了——
+wilde_tag_tech_handy_op_ll_2,废旧电柜要拆一堆线束，外行连正负极都分不清——
+wilde_tag_tech_handy_op_bm_1,收了批半残的旧机器要拆件，别问哪来的——
+wilde_tag_tech_handy_op_bm_2,装卸机闹脾气，我的修理工去关照别的脾气了——
+wilde_tag_tech_handy_op_ul_1,宅子的恒温系统闹毛病，官方维修队排期排到下个月——
+wilde_tag_tech_handy_op_ul_2,喷泉的泵该换了，工程师的报价单比泵还吓人——
+wilde_tag_tech_handy_op_rev_1,我们的广播塔要修——|自由的声音不能有杂音——
+wilde_tag_tech_handy_op_rev_2,枪械保养日，政委说擦不好枪的同志没有觉悟——
+wilde_tag_discreet_op_ll_1,工段里有点私下调换配额的小活，传到管事耳朵里就麻烦了——
+wilde_tag_discreet_op_ll_2,有些家里事，不想第二天就在走廊里传遍——
+wilde_tag_discreet_op_bm_1,有批账要走暗仓，不需要好奇心太重的——
+wilde_tag_discreet_op_bm_2,多嘴的人，在暗街活不长——这话不是我说的——
+wilde_tag_discreet_op_ul_1,家族内部的财产清点，我不想在小报上看见任何风声——
+wilde_tag_discreet_op_ul_2,几位董事的旧账要重新理一遍，理账的人得先学会闭嘴——
+wilde_tag_discreet_op_rev_1,地下印刷点要换地方，搬家的同志嘴要严——
+wilde_tag_discreet_op_rev_2,情报站的规矩：知道得越少，活得越久——
+wilde_tag_gentle_op_ll_1,家里老爷子腿脚摔伤了，我白天得去船坞挣口粮——
+wilde_tag_gentle_op_ll_2,孩子夜里认生，换了三个保姆都哭着跑了——
+wilde_tag_gentle_op_bm_1,后屋那只走私宠物凶得很，硬来只会把它吓死——
+wilde_tag_gentle_op_bm_2,有位老主顾病了，脾气比病还重——
+wilde_tag_gentle_op_ul_1,家里刚接来位受了惊吓的远房亲戚，需要有人陪着说话——
+wilde_tag_gentle_op_ul_2,老夫人嫌所有照护者都太吵——
+wilde_tag_gentle_op_rev_1,伤员营里需要安抚的手——|枪炮我们有的，是温柔不够——
+wilde_tag_gentle_op_rev_2,有个同志被审讯过，现在见谁都发抖——
+wilde_tag_punctual_op_ll_1,货运轨道车每天整点发车，晚一分钟整批生鲜都得臭——
+wilde_tag_punctual_op_ll_2,交接班的伙计放了鸽子，再迟到我要交三回罚金——
+wilde_tag_punctual_op_bm_1,换岗空窗只有十二分钟，错过一秒买卖就泡汤——
+wilde_tag_punctual_op_bm_2,交货时间写在货主脸上，不在合同上——
+wilde_tag_punctual_op_ul_1,我平生最厌恶两件事：廉价的香水，和迟到的人——
+wilde_tag_punctual_op_ul_2,日程精确到分钟的人，不需要解释什么叫守时——
+wilde_tag_punctual_op_rev_1,集合时间就是命令——|迟到三分钟，多做三小时——
+wilde_tag_punctual_op_rev_2,传令兵的脚步比广播还准——现在广播坏了——
+wilde_tag_strong_anchor_1,找个膀大腰圆的，顶 {0} 天搬运活。
+wilde_tag_strong_anchor_2,给我挑个膀大腰圆的，顶 {0} 天搬运活。
+wilde_tag_strong_anchor_3,我需要一个膀大腰圆的，他得替我扛满 {0} 天重活。
+wilde_tag_enduring_anchor_1,找个熬得住的，顶 {0} 天连班。
+wilde_tag_enduring_anchor_2,给我来个能熬的，顶 {0} 天连班。
+wilde_tag_enduring_anchor_3,我需要一个熬得住的，他得撑满 {0} 天连轴班。
+wilde_tag_presentable_anchor_1,找个仪态得体的，撑 {0} 天门面。
+wilde_tag_presentable_anchor_2,给我挑个拿得出手的，撑 {0} 天门面。
+wilde_tag_presentable_anchor_3,我需要一个仪态得体的，他得替我撑 {0} 天门面。
+wilde_tag_polite_anchor_1,找个嘴甜懂礼的，招呼 {0} 天。
+wilde_tag_polite_anchor_2,给我来个懂礼数的，招呼 {0} 天。
+wilde_tag_polite_anchor_3,我需要一个懂礼数的，他得替我招呼满 {0} 天。
+wilde_tag_efficient_anchor_1,找个手脚利索的，理 {0} 天账。
+wilde_tag_efficient_anchor_2,给我来个干练的，理 {0} 天账。
+wilde_tag_efficient_anchor_3,我需要一个手脚利索的，他得替我理清 {0} 天的账。
+wilde_tag_tidy_anchor_1,找个手稳心细的，打理 {0} 天。
+wilde_tag_tidy_anchor_2,给我挑个细致的，打理 {0} 天。
+wilde_tag_tidy_anchor_3,我需要一个手稳心细的，他得替我打理满 {0} 天。
+wilde_tag_tech_handy_anchor_1,找个懂机械的，帮工 {0} 天。
+wilde_tag_tech_handy_anchor_2,给我来个懂行的，帮工 {0} 天。
+wilde_tag_tech_handy_anchor_3,我需要一个懂点机械的，他得跟我的技师搭 {0} 天手。
+wilde_tag_discreet_anchor_1,找个嘴巴严的，跑腿 {0} 天。
+wilde_tag_discreet_anchor_2,给我挑个口风严实的，跑腿 {0} 天。
+wilde_tag_discreet_anchor_3,我需要一个嘴巴严的，他得替我办 {0} 天不能问的事。
+wilde_tag_gentle_anchor_1,找个脾气温和的，照看 {0} 天。
+wilde_tag_gentle_anchor_2,给我来个软声细气的，照看 {0} 天。
+wilde_tag_gentle_anchor_3,我需要一个脾气温和的，他得替我照看 {0} 天。
+wilde_tag_punctual_anchor_1,找个守时靠谱的，跟车 {0} 天。
+wilde_tag_punctual_anchor_2,给我来个卡点准的，跟车 {0} 天。
+wilde_tag_punctual_anchor_3,我需要一个守时守信的，他得替我跟满 {0} 天车。
+wilde_tail_ll_1,别找偷奸耍滑的给我。
+wilde_tail_ll_2,他跑了算你的——开玩笑的。
+wilde_tail_ll_3,价钱看平板，命看他自己。
+wilde_tail_bm_1,规矩你懂的。
+wilde_tail_bm_2,多问的别带回来。
+wilde_tail_bm_3,钱货两清，嘴要干净。
+wilde_tail_ul_1,地板要是被踩脏了，我会记得是谁介绍的。
+wilde_tail_ul_2,别浪费我的时间。
+wilde_tail_ul_3,报酬配得上档次，人也得配得上报酬。
+wilde_tail_rev_1,他要是表现好，回来发朵大红花。
+wilde_tail_rev_2,迟到一分钟，多留一天——开玩笑的。
+wilde_tail_rev_3,为了自由，也为了按时吃饭。
+wilde_tag_strong_tail_1,箱子进水算你的，人进水算我的。
+wilde_tag_enduring_tail_1,他跑了算我倒霉，跑了两个算你倒霉。
+wilde_tag_presentable_tail_1,别拿灰头土脸的糊弄我。
+wilde_tag_polite_tail_1,嗓门大的我不要。
+wilde_tag_efficient_tail_1,慢一拍扣一天钱——玩笑话。
+wilde_tag_tidy_tail_1,手重一点的我当场退货。
+wilde_tag_tech_handy_tail_1,修好了算他的，修砸了也算他的。
+wilde_tag_discreet_tail_1,看见什么都当没看见。
+wilde_tag_gentle_tail_1,粗声粗气的我可不要。
+wilde_tag_punctual_tail_1,晚一分钟，整批都算你的。
+wilde_tag_strong_liked_1,这身板一看就能扛货，正合我意！报价开在平板上。
+wilde_tag_strong_disliked_1,这单要的是细致活，膀大腰圆的容易把东西捏碎，给不了高价。
+wilde_tag_enduring_liked_1,看着就是能扛长班的实在人，价格我爽快给了。
+wilde_tag_enduring_disliked_1,一脸老黄牛的苦相，跟我要的气氛不搭，压个价吧。
+wilde_tag_presentable_liked_1,嗯，这仪态带出去确实体面！溢价在平板上。
+wilde_tag_presentable_disliked_1,打扮得太扎眼了，干这活反而招眼，压价。
+wilde_tag_polite_liked_1,说话客气、懂进退，这破空间站不多见了，价钱我提一档。
+wilde_tag_polite_disliked_1,太客套了，我这儿讲的是直来直去，价给不高。
+wilde_tag_efficient_liked_1,眼神利索，一看就是办事不拖泥带水的，加钱！
+wilde_tag_efficient_disliked_1,太精明的人让人不踏实，按底价算。
+wilde_tag_tidy_liked_1,袖口干干净净，做事肯定有条理，就是我要找的。
+wilde_tag_tidy_disliked_1,有洁癖的去了满是灰的工地要嫌东嫌西，价钱得扣。
+wilde_tag_tech_handy_liked_1,手上带茧还认工具，懂行的就是省心，这加价值！
+wilde_tag_tech_handy_disliked_1,一股修车铺机油味，我这单不需要技术工，压价。
+wilde_tag_discreet_liked_1,沉得住气、不乱打听，这才是在空间站混饭吃的本事，报价见平板。
+wilde_tag_discreet_disliked_1,闷葫芦带出去活跃不了气氛，少给点吧。
+wilde_tag_gentle_liked_1,性子真温和，看着就放心，预算我加一点。
+wilde_tag_gentle_disliked_1,太软和了，我的活计要压得住场子的，只能压报价。
+wilde_tag_punctual_liked_1,守时的人最难得，合作省心，价钱提一档。
+wilde_tag_punctual_disliked_1,一板一眼卡着表算工时的我最头疼，价砍一截。
+wilde_tag_talkative_disliked_1,这位的嘴比货舱广播还响——按无证收音机处理，半价。
+wilde_tag_clumsy_disliked_1,看这毛手毛脚的架势，别到时候活没干完先摔坏几件，必须压价。
+wilde_tag_sluggish_disliked_1,慢得像没上油的旧滑轮——我就出这点钱。
+wilde_line_buyer_req_generic_ll_1,急活，缺人手，老规矩，借个靠谱的 {0} 天。|要求在平板上，别给我整个花架子。
+wilde_line_buyer_req_generic_ll_2,手头一桩活要人，{0} 天。|价钱看平板。
+wilde_line_buyer_req_generic_bm_1,私活，缺人，{0} 天，规矩你懂的。|条件写平板上了，挑个合用的放上来。
+wilde_line_buyer_req_generic_bm_2,有单活缺人手，{0} 天。|货我自己带，人看你挑。
+wilde_line_buyer_req_generic_ul_1,难得来一趟下层当铺——|我需要租借一位员工 {0} 天，要求都在平板上，别浪费我时间。
+wilde_line_buyer_req_generic_ul_2,一次例外的采购：一位员工，{0} 天。|要求在平板上。
+wilde_line_buyer_req_generic_rev_1,为了自由！|也为了替班——找个靠谱的，{0} 天。
+wilde_line_buyer_req_generic_rev_2,同志，借个人手，{0} 天。|革命不欠账。
+wilde_line_buyer_liked_ll_1,嘿，老板你真懂行！这位看着就顺眼，价我给你往上提了。
+wilde_line_buyer_liked_ll_2,就是这个路子！干完这趟我肯定再来。
+wilde_line_buyer_liked_bm_1,不错，正合这单的胃口，加价在平板上。
+wilde_line_buyer_liked_bm_2,眼光毒，这位对路子，拿钱成交。
+wilde_line_buyer_liked_ul_1,*他在账单上签了字。*|但愿名副其实。我这圈子记性好——好的坏的都记。
+wilde_line_buyer_liked_ul_2,唔……勉强称得上赏心悦目，溢价已批。
+wilde_line_buyer_liked_rev_1,同志，好眼力！这份情谊革命记下了。
+wilde_line_buyer_liked_rev_2,很好！他要是表现好，回来给他发小红花。
+wilde_line_buyer_disliked_ll_1,哎哟，平板上明明白白写着不待见这号人——骨折价，成不成？
+wilde_line_buyer_disliked_ll_2,不太对付啊老板，价钱我真给不高。
+wilde_line_buyer_disliked_bm_1,我不喜欢这号风格，容易坏事，想成交就按这个低价。
+wilde_line_buyer_disliked_bm_2,犯了我的忌讳，凑合能顶班，别指望多给。
+wilde_line_buyer_disliked_ul_1,你就打算拿这种货色来敷衍我？|看在跑一趟的份上，象征性出这点。
+wilde_line_buyer_disliked_ul_2,完全不符合我的要求——若不是赶时间，我早转身走了。
+wilde_line_buyer_disliked_rev_1,*脏话*，这号人跟革命气质不合——压价处理。
+wilde_line_buyer_disliked_rev_2,同志，觉悟不行啊——按低价算，当交学费。
+wilde_line_buyer_neutral_ll_1,行吧，中规中矩，报价在平板上你瞅瞅。
+wilde_line_buyer_neutral_ll_2,这位看着挺周正，按常规行价算。
+wilde_line_buyer_neutral_bm_1,凑合能用，价钱在平板上，点完带人走。
+wilde_line_buyer_neutral_bm_2,没毛病就按平板上的数结。
+wilde_line_buyer_neutral_ul_1,尚可，不算惊艳但至少不失体面，报价已列。
+wilde_line_buyer_neutral_ul_2,勉强合用，按标准价，动作快些。
+wilde_line_buyer_neutral_rev_1,觉悟尚可，能用，按革命友谊价。
+wilde_line_buyer_neutral_rev_2,合格。为了自由，也为了效率。
+wilde_line_buyer_wrong_ll_1,老板，这位状态不行啊，换个人放上来吧。
+wilde_line_buyer_wrong_ll_2,这个带不走，要么状态太差要么超我预算了。
+wilde_line_buyer_wrong_bm_1,别拿残次品或超额的糊弄我，换一个。
+wilde_line_buyer_wrong_bm_2,状态不对，带不走，重挑。
+wilde_line_buyer_wrong_ul_1,荒唐——你当我把这种人带进上层区？立刻换掉。
+wilde_line_buyer_wrong_ul_2,看来你没看平板上的条款，这位恕我拒收。
+wilde_line_buyer_wrong_rev_1,同志，这位的政治和身体都不合格——换！
+wilde_line_buyer_wrong_rev_2,这样的觉悟带不进队伍，换一个。
+wilde_line_buyer_accept_ll_1,爽快！到期我全须全尾给你送回来——走了老板！
+wilde_line_buyer_accept_ll_2,合作愉快，干得好回头还有小费，过几天见！
+wilde_line_buyer_accept_bm_1,钱货两清，到期送回。
+wilde_line_buyer_accept_bm_2,成交，管好嘴，到期见。
+wilde_line_buyer_accept_ul_1,*他在账单上签了字。*|交易愉快，若表现令我满意，返还时少不了赏钱。
+wilde_line_buyer_accept_ul_2,很好，款项已结清，到期自会遣返——分毫不差。
+wilde_line_buyer_accept_rev_1,同志，合作愉快！为了自由——也为了他准时回来。
+wilde_line_buyer_accept_rev_2,成交，{0} 天后见——我们革命者说话算话。
+wilde_persona_chatty_opener_1,老板！又是你！我就说这店还开着嘛。
+wilde_persona_chatty_opener_2,嘿老板，先别动——从气闸一路跑过来的。
+wilde_persona_chatty_aside_1,你们这条街的灯比我住的那边亮，电费谁出的？
+wilde_persona_chatty_aside_2,——说正事。
+wilde_persona_chatty_catch_1,老板，我来了，你猜这次是什么事。
+wilde_persona_chatty_likpre_1,哎哟，行啊！
+wilde_persona_chatty_dispre_1,啧，这个嘛……
+wilde_persona_hasty_burst_strong,来个劲儿大的！快，{0} 天！
+wilde_persona_hasty_burst_enduring,能熬夜的！现在，{0} 天！
+wilde_persona_hasty_burst_presentable,拿得出手的！快，{0} 天！
+wilde_persona_hasty_burst_polite,嘴甜的！就现在，{0} 天！
+wilde_persona_hasty_burst_efficient,手快的！一个，今晚就要！
+wilde_persona_hasty_burst_tidy,手稳的！快，{0} 天！
+wilde_persona_hasty_burst_tech_handy,懂机器的？马上，{0} 天！
+wilde_persona_hasty_burst_discreet,嘴巴严的！现在，{0} 天！
+wilde_persona_hasty_burst_gentle,软声细气的！快，{0} 天！
+wilde_persona_hasty_burst_punctual,卡点准的！立刻，{0} 天！
+wilde_persona_hasty_likpre_1,就这个！
+wilde_persona_hasty_dispre_1,换。
+wilde_persona_hasty_accept_1,带走。
+wilde_persona_hasty_wrong_1,换！
+wilde_persona_jaded_opener_1,老板，老规矩。
+wilde_persona_jaded_opener_2,还是那套，你懂的。
+wilde_persona_jaded_catch_1,又来了，这行就是这样。
+wilde_persona_jaded_likpre_1,嗯，像干活的。
+wilde_persona_jaded_dispre_1,这号人见得多了，压价。
+wilde_persona_picky_opener_1,啧。
+wilde_persona_picky_opener_2,店主，先说好，我这单要求很多。
+wilde_persona_picky_catch_1,店主，上回那单我还有意见。
+wilde_persona_picky_likpre_1,嗯……勉强。
+wilde_persona_picky_dispre_1,也敢往台上放？
+wilde_persona_storyteller_opener_1,说来话长——算了，长话短说。
+wilde_persona_storyteller_opener_2,我爹当年在三号舱也请过这么个人——
+wilde_persona_storyteller_catch_1,老板，还记得上回那个故事吗？下回讲完。
+wilde_persona_storyteller_likpre_1,这个面相，像个有故事的人。
+wilde_persona_storyteller_dispre_1,这人的故事，我不爱听。
+wilde_persona_poser_opener_1,你好，我来自空间站贸易促进会，授权委托编号在案。
+wilde_persona_poser_opener_2,店主，本人是休闲俱乐部的外务干事，别查了，工牌是真的。
+wilde_persona_poser_catch_1,又是我，这回头衔不用念了吧？
+wilde_persona_poser_likpre_1,符合会方标准，通过。
+wilde_persona_poser_dispre_1,不合标准，驳回。
+wilde_persona_poser_close_1,以上。
+
+# === B1 物品语料（五件冻结定稿 v3 + 四件 L1 补齐；灯牌对齐原版无 flavor 键） ===
+wilde_item_nutrient_dispenser_name,营养膏发放机
+wilde_item_nutrient_dispenser_desc,通电运转的员工供料机，每晚自动为在册员工发放口粮。
+wilde_item_nutrient_dispenser_flavor,一台顶三个厨子。厨子会累，厨子会跑，厨子会要求加薪。
+wilde_item_high_energy_pack_name,高能营养包
+wilde_item_high_energy_pack_desc,浓缩三千大卡的定额口粮，投入发放机即可补充料仓。
+wilde_item_high_energy_pack_flavor,能量大爆炸——比荒坂塔上的那枚核弹只多不少！
+wilde_item_color_sign_name,双态霓虹灯牌
+wilde_item_color_sign_name_solicit,双态霓虹灯牌（招揽）
+wilde_item_color_sign_name_recruit,双态霓虹灯牌（招募）
+wilde_item_color_sign_desc,一块双态霓虹灯牌。将其放置在展示柜中，粉灯吸引有意租赁员工的雇主，蓝灯招来求职者。
+wilde_item_employee_manual_name,员工管理手册
+wilde_item_employee_manual_desc,名册、维生与外派的统一管理文书，双击翻阅。
+wilde_item_employee_manual_flavor,手册第一页写着欢迎。往后翻，全是规矩。
+wilde_item_employee_container_name,员工档案箱
+wilde_item_employee_container_unbound,员工档案箱（未绑定）
+wilde_item_employee_container_desc,一名在册员工的档案与随身物件，放上柜台即可安排外派。
+wilde_item_employee_container_flavor,锁扣有点松，得用手按一下。人事部说这不影响契约效力。
+wilde_item_anti_fatigue_drug_name,疲惫清
+wilde_item_anti_fatigue_drug_desc,强效神经恢复针剂，用于缩短员工外派后的疲惫冷却；过量连服会造成内伤。
+wilde_item_anti_fatigue_drug_flavor,每瓶换十二小时清醒，外加四小时心悸。说明书不建议连用——反正没人看说明书。
+wilde_item_starter_storage_name,简易过渡储藏箱
+wilde_item_starter_storage_desc,内部 6×4 空间的改装货箱，可存放员工档案箱并接入维生供能网络。
+wilde_item_starter_storage_flavor,边角磕得发白，但胜在便宜。下层区的创业者大多是从这只箱子起家的。
+wilde_item_plastic_bag_name,廉价塑料袋
+wilde_item_plastic_bag_desc,用于打包返还员工解约后留存物品的 4×4 临时塑料袋。
+wilde_item_plastic_bag_flavor,提手勒手，一扯就拉长。离职交接的标准配置。
+wilde_item_sanye_clover_hairpin_name,断了一叶的四叶草发夹
+wilde_item_sanye_clover_hairpin_desc,属于三叶的旧金属发夹，持有期间可稳定全店员工情绪。
+wilde_item_sanye_clover_hairpin_flavor,缺了一片叶子，漆也掉了一半。她没要回去，你也没扔。
+
+# === 物品悬浮窗原版风格动态行模板（wilde_tip_* / wilde_tier_*） ===
+wilde_tip_sign_mode_recruit,信号目标：求职签约者（蓝灯）
+wilde_tip_sign_mode_solicit,信号目标：外派雇主（粉灯）
+wilde_tip_sign_active,状态：展示柜生效中
+wilde_tip_sign_inactive,状态：未放入展示柜（暂停吸引）
+wilde_tip_sign_hint,激活可切换招揽/招募模式。
+wilde_tip_dispenser_kcal,营养储备：
+wilde_tip_dispenser_water,饮水储备：
+wilde_tip_dispenser_level,扩容等级：Lv.{0}/{1}
+wilde_tip_dispenser_auto_label,自动投喂：
+wilde_tip_dispenser_auto_on,开启
+wilde_tip_dispenser_auto_off,关闭
+wilde_tip_dispenser_upgrade_hint,使用电子元件扩容至 Lv.{0}（{1} kcal / {2} mL）
+wilde_tip_dispenser_max_level,已达最高扩容等级
+wilde_tip_drug_effect,消除 {0} 天疲惫（单周期限安全服用 {1} 瓶）
+wilde_tip_manual_hint,激活或按 F10 随时翻阅。
+wilde_tip_relic_defection,持有效果：全店员工每日叛逃率 -{0}%
+wilde_tip_emp_unbound,未绑定在册员工档案。
+wilde_tip_emp_header,{0} · {1}
+wilde_tip_emp_rate_contract,日薪：{0} 信用点/天   契约：{1}
+wilde_tip_emp_contract_forever,无限期
+wilde_tip_emp_contract_days,{0} 天
+wilde_tip_emp_sat,满意度：
+wilde_tip_emp_hunger,饱食度：
+wilde_tip_emp_water,水分值：
+wilde_tip_emp_tags,特征：
+wilde_tip_emp_tags_none,无
+wilde_tip_emp_rested,精力充沛：外派报价 +20%
+wilde_tip_emp_fatigue,疲惫冷却：剩余 {0} 天（清疲惫药 {1}/{2}）
+wilde_tip_emp_overdose,药物过量内伤：雇主拒单
+wilde_tip_emp_insomnia,失眠体虚：雇主压价 -{0}%
+wilde_tip_emp_sentinel,哨兵崩溃综合征：安全期剩 {0} 天（损伤 {1}）
+wilde_tip_emp_barter,以物换契：交换食物即正式入册
+wilde_tip_emp_tier_1,分栏规格：药品槽×1（人脉 1）
+wilde_tip_emp_tier_2,分栏规格：药品槽×2 · 道具槽×1（人脉 2）
+wilde_tip_emp_tier_3,分栏规格：药品槽×2 · 道具槽×1 · 6×4 皮箱（人脉 3）
+wilde_tip_emp_care_unlocked,赤脚医生 1 已激活：可面板点击使用或拖药护理。
+wilde_tip_emp_care_locked,解锁赤脚医生 1 后可启用面板快捷用药。
+wilde_tier_comfort,舒适
+wilde_tier_normal,普通
+wilde_tier_discomfort,不适
+wilde_tier_dead,死亡
+wilde_race_human,人类
+
+# === 职业雇佣者身份名（23 键，对齐原版 ClientName 词表） ===
+wilde_occ_foreman,工头
+wilde_occ_maintenance_worker,维护工人
+wilde_occ_miner,矿工
+wilde_occ_ll_mechanic,下层区修理工
+wilde_occ_scrap_collector,废品收购人
+wilde_occ_sick_child_carer,病童看护者
+wilde_occ_water_hoarder,囤水者
+wilde_occ_courier,快递员
+wilde_occ_scrap_dealer,废料商人
+wilde_occ_mercenary,雇佣兵
+wilde_occ_salvage_pilot,打捞船飞行员
+wilde_occ_shady_farmer,可疑的农场主
+wilde_occ_cartel_handler,卡特尔接头人
+wilde_occ_ll_arms_dealer,下层区武器商人
+wilde_occ_ul_private_chef,上层区私人厨师
+wilde_occ_corpo_waste_manager,企业废弃物管理员
+wilde_occ_station_engineer,空间站工程师
+wilde_occ_mid_nurse,中层区护士
+wilde_occ_ul_servant,上层区仆从
+wilde_occ_rev_quartermaster,革命军军需官
+wilde_occ_rev_guerrilla,革命军游击队
+wilde_occ_hydro_farmer,水培农场主
+wilde_occ_spacer_chef,星际客厨师
+
+# === 购买平板实时绿红行与兴趣标签（wilde_negot_* / wilde_nego_*） ===
+wilde_nego_interest_employee,员工档案箱
+wilde_negot_req_race,要求：{0}（租借 {1} 天）
+wilde_negot_limit,限 {0}/{1} 人
+wilde_negot_liked,偏好：{0}
+wilde_negot_disliked,厌恶：{0}
+wilde_negot_safe,未触发
+wilde_negot_rested,状态：充分休养
+wilde_negot_insomnia,状态：失眠体虚
+wilde_negot_risk,气场危险（存在外派意外风险）
+wilde_negot_risk_badge,高危
+wilde_negot_reject_reason,拒绝原因：{0}
+wilde_negot_reject_badge,拒收
+
+# === 对症拒收短打台词（wilde_reject_*：按命中红行择句，对齐 STYLE_CARD §6.4） ===
+wilde_reject_dead,"这他妈的人都死了，你要介绍给我？"
+wilde_reject_dead_ul,"你是把一具尸体摆上了我的台面？|立刻拿走。"
+wilde_reject_fatigue,"累成这样怎么干活？|换个歇过来的。"
+wilde_reject_overdose,"药吃多了，一身内伤！|我可不想担人命。"
+wilde_reject_starving,"饿得站都站不稳了！|喂饱了再拿上来。"
+wilde_reject_contract,"契约天数不够！|我租的是 {0} 天。"
+wilde_reject_race,"我要的是{0}。|这个不对。"
+wilde_reject_quota,"名额够了，带不下那么多。"
+wilde_reject_budget,"太贵了，超我预算。"
+
+# === 新增革命军专属职业与疲惫轻（VENDOR_CHANNELS v1.0） ===
+wilde_occ_rev_propagandist,革命军宣传员
+wilde_occ_rev_courier,革命军联络员
+wilde_item_anti_fatigue_lite_name,疲惫轻
+wilde_item_anti_fatigue_lite_desc,成分不足街头标准的稀释制剂，仅可出售，无法清除派遣疲惫。
+wilde_item_anti_fatigue_lite_flavor,疲惫轻——提神不做保证，售价负责到底。
+
+# === 归还台词族（RETURN_LINES：单人 12 + 集体 8 + 员工侧回归 13） ===
+wilde_line_return_solo_ll_1,"我回来了。|东西都在，人也囫囵，工钱两清。"
+wilde_line_return_solo_ll_2,"活干完了，一下没偷懒。|东西都带回来了，我这就归队。"
+wilde_line_return_solo_ll_3,"*我把箱子搬上柜台。*|原样回来，就损耗了点力气。"
+wilde_line_return_solo_bm_1,"我回来了，全须全尾。|账清了，别问过程。"
+wilde_line_return_solo_bm_2,"回来了，东西一样不少——我很少说这种话。|规矩我守着。"
+wilde_line_return_solo_bm_3,"活办完了。|我嘴闭得紧，这点分寸还是有的。"
+wilde_line_return_solo_ul_1,"*我掸了掸袖口。*|活计做得体面，按约归来，分毫不差。"
+wilde_line_return_solo_ul_2,"合同履行完毕。|我做事一向体面，东西都在柜台上。"
+wilde_line_return_solo_ul_3,"说是“归还”——我在那边干得还算勤勉。|经理，我这就算归队了。"
+wilde_line_return_solo_rev_1,"任务完成了！|说话算话——说回来，我就回来。"
+wilde_line_return_solo_rev_2,"为了自由！|也为了按期归队——活干得漂亮，我回来了。"
+wilde_line_return_solo_rev_3,"任务结束，我回来了。|我没喊过苦——喊苦的是他们那边的人。"
+wilde_line_return_batch_ll_1,"我们{0}个人都到齐了。|货卸完，人囫囵，都在柜台上了。"
+wilde_line_return_batch_ll_2,"老板，我们{0}个人全须全尾回来了。|干的活，对得起价钱。"
+wilde_line_return_batch_bm_1,"我们{0}个，都在。|账清了，货清了，人齐了。"
+wilde_line_return_batch_bm_2,"我们一批{0}个，点数吧。|规矩都守着——你教得好。"
+wilde_line_return_batch_ul_1,"我们{0}位雇员，合同期满，悉数归队。|连一枚扣子都没少——这是我们这行的信誉。"
+wilde_line_return_batch_ul_2,"按约归队{0}位。|活干得尚可，东西都在，请点收。"
+wilde_line_return_batch_rev_1,"我们{0}位同志圆满完成任务！|说到做到——从不扣留任何人。"
+wilde_line_return_batch_rev_2,"凯旋！我们{0}位一个不少地回来了。|自由需要帮手，但说好了要归队。"
+wilde_emp_return_strong,"活干完了。累，但值。"
+wilde_emp_return_enduring,"熬过来了。|给我口吃的，细节明天再说。"
+wilde_emp_return_presentable,"回来了。|别让我马上再笑。"
+wilde_emp_return_polite,"礼数尽到了。|现在让我瘫一会儿。"
+wilde_emp_return_efficient,"清单核完，一件不差。|我先睡了。"
+wilde_emp_return_tidy,"他们那儿的展柜，比我们家干净。"
+wilde_emp_return_tech_handy,"泵修好了。|工钱也该修修我。"
+wilde_emp_return_discreet,"我什么都看见了吗？没有。|这就对了。"
+wilde_emp_return_gentle,"老人今天心情不错。|我也还行，就是有点软。"
+wilde_emp_return_punctual,"一分钟都没迟到。|我很满意我自己。"
+wilde_emp_return_talkative,"三天没怎么说话，快憋死了——老板你听我说，那边的伙食……"
+wilde_emp_return_clumsy,"没摔坏东西。|真的。|这次没有。"
+wilde_emp_return_sluggish,"回来了……|让我缓缓……"
+
+# === 扫盲处置语料（BLIND_SPOT_CORPUS：43 键） ===
+wilde_line_peer_accept_1,"这批货你收好。|下周一，老时间。"
+wilde_line_peer_accept_2,"合作愉快。|东西你点清，人我从来不缺你。"
+wilde_notify_deal_done,"外派成交：{0}，{1} 天，+{2} 信用点。"
+wilde_ui_renew_prompt,"选个期限续上，或者放人走。|和平解约不扣声望，剩物退前台。"
+wilde_ui_renew_7,"续 7 天（-{0}）"
+wilde_ui_renew_14,"续 14 天（-{0}）"
+wilde_ui_renew_life,"签终身（-{0}）"
+wilde_ui_renew_peace,"和平解约（不扣声望）"
+wilde_story_sanye_preview,"今天开门后，头一位客人不是来买东西的。|她叫三叶，想求个收留。"
+wilde_story_sanye_accept,"收留三叶（签无限期契约）"
+wilde_feedback_invalid,"这不是能用的东西。"
+wilde_feedback_doctor_locked,"赤脚医生没请来，柜台边用不了药。"
+wilde_feedback_dead,"人没了。药救不回这个。"
+wilde_feedback_lite_block,"疲惫轻——名字里就写了，清不动疲惫。"
+wilde_feedback_injured_block,"他伤在药上。|这瓶先收着，治好了再说。"
+wilde_feedback_no_fatigue,"不疲惫。|这瓶钱省下了。"
+wilde_feedback_overdose,"过量了。|本周期安全上限已破——他伤在了自己嘴上。"
+wilde_feedback_med_taken,"疲惫清服下：疲惫 -{0}，剩 {1} 天。|本周期 {2}/{3}。"
+wilde_feedback_no_sentinel,"这位没患哨兵综合征。|针留着急用。"
+wilde_feedback_sentinel_max,"安全期已顶满 {0} 天，不用再扎。"
+wilde_feedback_sentinel_shot,"免疫宁注射：安全期 {0} → {1}。|不适解除，旧伤不忘（不可逆损伤 {2}）。"
+wilde_feedback_no_injury,"没伤。|药别当饭吃。"
+wilde_feedback_healed,"医疗用上：外伤与内伤一并治愈。"
+wilde_feedback_care_max,"今日护理已用满 {0}/{1}。|明天再说。"
+wilde_feedback_care_lux,"高档护理：满意度 +{0}，现 {1}。|今日 {2}/{3}。"
+wilde_feedback_care_basic,"基础护理：满意度 +{0}，现 {1}。|今日 {2}/{3}。"
+wilde_feedback_unusable,"这件东西，人用不上。"
+wilde_ui_container_btn_use,"使用"
+wilde_ui_container_btn_locked,"锁（医生1）"
+wilde_ui_container_unbound,"未绑定档案"
+wilde_ui_container_pending,"待绑定员工档案"
+wilde_ui_dispenser_ready,"维生网络就绪"
+wilde_ui_loading,"载入中..."
+wilde_ui_dispenser_auto_on,"自动投喂：开"
+wilde_ui_dispenser_auto_off,"自动投喂：关"
+wilde_ui_manual_tab_error,"扩展页签渲染异常：{0}"
+wilde_cfg_section,"调试与开发"
+wilde_cfg_verbose,"输出详细调试日志"
+wilde_cfg_verbose_tip,"在 Player.log 中输出《劳务派遣》L1 框架与子 Mod 挂载详情。"
+
+
+# === 科技树（FINAL_TEXT_BATCH §1，红魔鬼公文引荐体，20 键） ===
+wilde_tech_tab,"劳务派遣"
+wilde_tech_group_ministry,"主干 · 文化部人脉"
+wilde_tech_group_dorm,"分支一 · 仓库再利用（集装箱宿舍）"
+wilde_tech_group_doctor,"分支二 · 赤脚医生（医疗与身体强化）"
+wilde_tech_ministry1_title,"文化部人脉 1"
+wilde_tech_ministry1_desc,"王尔德将为你引荐文化部的劳务派遣渠道，使你能立刻且持续地获得临时人力供应。|员工档案箱开放 1 个药品/用品槽与双态灯牌；次日清晨送达全套启动物资，并迎来引导员工「三叶」。"
+wilde_tech_ministry2_title,"文化部人脉 2"
+wilde_tech_ministry2_desc,"王尔德将放宽你所能提供的契约期限，使你所有员工档案箱（含外派中）无损升级为 2 个药品/用品槽与 1 个通用道具槽。"
+wilde_tech_ministry3_title,"文化部人脉 3"
+wilde_tech_ministry3_desc,"王尔德将为你开放终身契约，使你所有员工档案箱无损升级为全自由格。"
+wilde_tech_dorm1_title,"仓库再利用 1"
+wilde_tech_dorm1_desc,"王尔德将把隔壁的集装箱租给你，使你能安置 {0} 名员工（按在册顺位锁定床位）。|每周房租 +{1}，并入房东账单。"
+wilde_tech_dorm2_title,"仓库再利用 2"
+wilde_tech_dorm2_desc,"加盖一层，额外安置 {0} 人（累计 {1} 人）。|每周追加房租 +{2}，并入房东账单。"
+wilde_tech_dorm3_title,"仓库再利用 3"
+wilde_tech_dorm3_desc,"房东自暴自弃，不再数人头的日子到了。|床位上限解除，不再加收费用。"
+wilde_tech_doctor1_title,"赤脚医生 1"
+wilde_tech_doctor1_desc,"王尔德将引荐一位不问来历的赤脚医生，使你能在档案箱旁直接使用药品与日用品。"
+wilde_tech_doctor2_title,"赤脚医生 2"
+wilde_tech_doctor2_desc,"解锁身体强化手术与专业道具装配。|手术台将向后续扩展模块开放。"
+
+# === 员工管理手册 UI（FINAL_TEXT_BATCH §2 + 漏网补齐：55 键） ===
+wilde_manual_title,"员工管理手册 · 劳务派遣"
+wilde_manual_tab_roster,"在册名册"
+wilde_manual_tab_deploy,"外派在途（{0}）"
+wilde_manual_tab_facility,"维生与宿舍"
+wilde_manual_tab_ext,"扩展页签"
+wilde_manual_roster_header,"名册顺位表（食水与床位按 #1 → 末尾分配）"
+wilde_manual_roster_empty,"还没有签约员工。|解锁「文化部人脉 1」后，雇主与求职者会陆续上门。"
+wilde_manual_btn_refresh,"刷新手册"
+wilde_manual_btn_top,"置顶"
+wilde_manual_btn_dismiss,"辞退"
+wilde_manual_tier_green,"[舒适]"
+wilde_manual_tier_red,"[不适]"
+wilde_manual_tier_grey,"[死亡]"
+wilde_manual_tier_normal,"[普通]"
+wilde_manual_st_returning,"[待归还 · 明日交接]"
+wilde_manual_st_deployed,"[外派中 · 占床跳过食水]"
+wilde_manual_st_dead,"[已故]"
+wilde_manual_st_bedfree,"[免占床]"
+wilde_manual_st_bedok,"[有床]"
+wilde_manual_st_nobed,"[缺宿 {0} 天!]"
+wilde_manual_contract_forever,"终身"
+wilde_manual_contract_days,"{0}天"
+wilde_manual_unlimited,"无限"
+wilde_manual_row_stats,"派遣费 {0}/天 | 满意 {1} | 饱食 {2}% | 水分 {3}% | 疲惫 {4} 天 | 契约 {5} | 护理 {6}"
+wilde_manual_deploy_header,"在途外派与明日待归还队列"
+wilde_manual_deploy_empty,"当前没有外派在途或待归还的员工。"
+wilde_manual_deploy_row,"{0} | 雇主阵营 {1}{2}"
+wilde_manual_deploy_days,"工期 {0}/{1} 天 | 全款 {2} 信用点 | 归还按阵营结算小费与副产物"
+wilde_manual_deploy_badge_risk,"  [高危雇主]"
+wilde_manual_pending_header,"明日队首待归还（{0} 人，每 3 人一组同台）"
+wilde_manual_pending_row,"· {0}（已到期，明日开门优先归队）"
+wilde_manual_fac_pool_header,"集中维生供能池（营养机 Lv.{0}/{1}）"
+wilde_manual_fac_kcal,"· 能量池：{0} / {1} kcal（在库日耗 {2} | 续航 {3}）"
+wilde_manual_fac_water,"· 饮水池：{0} / {1} mL（在库日耗 {2} | 续航 {3}）"
+wilde_manual_fac_power,"· 发放机夜间耗电：{0} kJ/天（装料 0 耗电；电子元件可升至 Lv.{1}）"
+wilde_manual_fac_dorm_header,"集装箱宿舍与周租"
+wilde_manual_fac_bed,"· 床位占用（含外派中）：{0} / {1}（在库 {2} 人 · 外派 {3} 人）"
+wilde_manual_fac_rent,"· 宿舍周租加成（已并入房东周租，每晚不单独扣费）：+{0} 信用点/周"
+wilde_manual_fac_bed_warn,"床位不足！当前超出 {0} 人，连续缺宿满 {1} 天起将触发【失眠/体虚】！"
+wilde_manual_fac_tech_header,"全局增益与科技等级"
+wilde_manual_fac_tech_row,"· 文化部人脉：Lv.{0}  |  仓库再利用：Lv.{1}  |  赤脚医生1：{2}  |  赤脚医生2：{3}"
+wilde_manual_fac_relic_row,"· 三叶四叶草发夹光环：{0}"
+wilde_manual_unlocked,"已解锁"
+wilde_manual_locked,"未解锁"
+wilde_manual_relic_active,"已激活（全员每日叛逃率 -{0}）"
+wilde_manual_relic_none,"未持有"
+wilde_manual_extra_overdose,"[!]药物过量内伤"
+wilde_manual_extra_insomnia,"[!]失眠体虚"
+wilde_manual_extra_sentinel,"[哨兵综合征: 安全期{0}天]"
+wilde_manual_extra_tags,"标签: {0}"
+wilde_manual_dismiss_title,"⚠ 警告：确认提前辞退员工"
+wilde_manual_dismiss_warn,"您即将提前辞退员工：【{0}】！"
+wilde_manual_dismiss_body,"· 将立即扣除店铺声望：{0}|· 该员工的 2×3 档案箱将被永久移除，无法撤销；|· 档案箱槽位内剩余物品将直接退还至前台柜台。"
+wilde_manual_dismiss_sanye,"· 特殊提示：辞退「三叶」后她将永久离店，并留下专属遗物【断了一叶的四叶草发夹】。"
+wilde_manual_dismiss_cancel,"取消"
+wilde_manual_dismiss_confirm,"确认辞退 (-{0}声望)"
+
+# === 开局流派 + 三叶完整剧情 + 哨兵日志（FINAL_TEXT_BATCH §3 修正版 + 漏网补齐：25 键） ===
+wilde_scenario_title,"劳务派遣"
+wilde_scenario_desc,"你在文化部有点关系，决定把这间铺子做成空间站最专业的人力派遣中转站。|开局即激活「文化部人脉 1」并发放全套维生物资，首日就能等来引导员工「三叶」与周一同行补给商。"
+wilde_scenario_tag,"进阶流派"
+wilde_scenario_start_1,"自动解锁科技：文化部人脉 1"
+wilde_scenario_start_2,"营养膏发放机 ×1 + {0} kJ 电池 ×1"
+wilde_scenario_start_3,"高能营养包 ×3 + 饮用水口粮 ×{0}"
+wilde_scenario_start_4,"双态人力灯牌 ×1 + 员工管理手册 ×1"
+wilde_scenario_start_5,"卫生与避孕护理耗材全套"
+wilde_scenario_activated_log,"[劳务派遣] 人脉 1 已激活，启动物资入库。|灯牌挂上橱窗，雇主与求职者自会上门。"
+wilde_starter_repeat_block,"物资包发过了。|一份存档只发一次。"
+wilde_starter_summary_log,"[劳务派遣] 启动物资已送达前台（{0} 件）。"
+wilde_starter_window_title,"文化部人脉 · 启动物资送达"
+wilde_starter_window_header,"文化部人脉 1 已激活"
+wilde_starter_window_body,"首批物资已上柜台：|· 营养膏发放机 ×1、{0} kJ 电池 ×1|· 高能营养包 ×3、饮用水口粮 ×{1}|· 员工管理手册 ×1（F10 随时打开）、双态灯牌 ×1（放入展示橱窗生效）|· 避孕套 ×3、避孕药 ×3、牙膏 ×2、卫生纸 ×2"
+wilde_sanye_name,"三叶"
+wilde_sanye_window_title,"特殊来访 · 三叶的请求"
+wilde_sanye_window_header,"「老板……求您收留我吧。」"
+wilde_sanye_window_body,"发间别着缺叶四叶草的女孩，脸色比灯牌还白。|手里攥着一支空掉的绿针包装。|“我得了哨兵崩溃综合征。|买药把积蓄花光了——就剩这个发夹还值点钱。|管口饭，帮我留支绿针，我签无限期契约。|我哪儿也不去。”"
+wilde_sanye_term_special,"· 特殊契约：无限期 / 永不叛逃"
+wilde_sanye_term_sentinel,"· 哨兵综合征：超期不打针将累计不可逆损伤。|档案箱里放一支免疫宁，超期当日她会自己打。"
+wilde_sanye_accepted_log,"[劳务派遣] 三叶已入册（无限期 / 永不叛逃）。"
+wilde_sanye_auto_inject_log,"三叶自己打了免疫宁，不适解除。|旧伤没好，也没坏（不可逆损伤 {0}）。"
+wilde_brief_sentinel_dead,"[{0}] 长期断药，哨兵崩溃综合征致死（灰字）。"
+wilde_brief_sentinel_overdue,"[{0}] 免疫宁超期触发不适，不可逆损伤累计 {1}/{2}。"
+wilde_brief_sanye_relic,"[专属遗物] 三叶留下了【断了一叶的四叶草发夹】（持有期间全员每日叛逃率永久 -1%）。"
+
+# === 求职者 / 同行商 / 卖身契卡片与通用拒因（FINAL_TEXT_BATCH §4-§5 修正版 + 对话与日志补齐：29 键） ===
+wilde_negot_recruit_name,"求职者：{0}（{1}）"
+wilde_negot_recruit_price,"派遣费 {0}/天"
+wilde_negot_recruit_tags,"特征：{0}"
+wilde_negot_recruit_sat,"满意度 {0}"
+wilde_negot_recruit_sign,"购入档案箱即正式签约入册"
+wilde_negot_recruit_brand,"劳务派遣"
+wilde_negot_peer_supply,"补给供货：营养包 / 饮用水 / 疲惫清"
+wilde_negot_peer_schedule,"每周一来访"
+wilde_negot_peer_recycle,"回收：灰字死亡员工档案箱"
+wilde_negot_peer_price,"{0}~{1} 信用点"
+wilde_negot_barter_option,"翻页可切换「签下卖身契（{0} 天契约）」"
+wilde_negot_barter_label,"以食物换人"
+wilde_reject_dead_generic,"普通顾客不收购死亡档案箱——请找同行商。"
+wilde_reject_live_generic,"在册员工，只有派遣雇主能租借。"
+wilde_peer_name,"同行商人"
+wilde_line_peer_greeting,"周一准点来送补给。营养包、饮用水和疲惫清都摆在台面上了，挑需要的拿；|店里要是有断气的灰字员工档案箱，放上来我也按 {0}~{1} 行价收走善后。"
+wilde_brief_corpse_recycled,"[死亡善后] 同行商人回收了 [{0}] 的灰字死亡档案箱（止损 +{1} 信用点），档案已清理。"
+wilde_recruit_title,"{0}（求职）"
+wilde_recruit_term_life,"终身契约"
+wilde_recruit_term_days,"{0} 天契约"
+wilde_line_recruit_accept,"太好了，签约完成！今后请多关照。"
+wilde_brief_recruit_done,"[人力招募] 支付 {0} 信用点签下 [{1}]（{2}，派遣费 {3}/天）。"
+wilde_renewal_title,"{0}（续约）"
+wilde_line_renewal_greeting,"老板，我的契约今天到期了（当前满意度 {0}/100）。|您打算继续续约，还是和平解约？"
+wilde_ui_renew_window_title,"契约续约确认 · {0}"
+wilde_ui_renew_header,"[{0}] 契约到期（派遣费 {1}/天 | 满意度 {2}/100）"
+wilde_brief_renew_fail,"[续约失败] 信用点不足（需 {0}，当前 {1}）。"
+wilde_brief_renew_done,"[续约成功] 已与 [{0}] 续签 {1}（费用 {2}）。"
+
+# === 夜间简报与经营事件族（FINAL_TEXT_BATCH §6 + 动态事件补齐：13 键） ===
+wilde_brief_tip_return,"归还小费：{0} +{1} 信用点（{2}）"
+wilde_brief_tip_cancelled,"{0} 归还小费取消（{1}）。"
+wilde_brief_sanye_inject,"三叶自己打了免疫宁，不适解除。"
+wilde_brief_prefix,"[劳务派遣]"
+wilde_brief_daily_empty,"今日无特别运营事件。"
+wilde_brief_daily_header,"[劳务派遣 · 每日运营简报] 净收支:{0} 信用点 | 声望:{1} | 要点: {2}"
+wilde_brief_return_handover,"[外派归还] 已在前台签收 {0} 名归还员工档案箱。"
+wilde_brief_barter_done,"[以物换契] 通过以物换物签下 [{0}]（{1} 天卖身契，满意度 {2}，饱食 {3}% / 水分 {4}%）。"
+wilde_brief_client_shot,"[柜台血案] [{0}] 在柜台被击毙，已转为灰字死亡档案箱并扣除声望。"
+wilde_brief_defection,"[外派叛逃] {0} 在途潜逃，未履约款 {1} 信用点计入诈骗犯罪额。"
+wilde_brief_dismiss_early,"[提前辞退] 已辞退 [{0}]：扣 {1} 声望，槽位剩物已退还前台。"
+wilde_brief_peaceful_end,"[和平解约] [{0}] 到期和平解约，槽位剩物已退还前台。"
+wilde_brief_phase1_summary,"外派结算：到期归还 {0} 人，在途叛逃 {1} 人，仍在途 {2} 人。"
+wilde_brief_phase2_summary,"日终清算：饿死 {0} 人，在库叛逃 {1} 人，明日续约 +{2} 人。"
+
+# === 员工档案箱 & 营养机面板常驻标题与提示（为 v0.9.16 UI 美化打地基：17 键） ===
+wilde_ui_container_panel_status,"员工状态"
+wilde_ui_container_panel_supply1,"药品/用品 1"
+wilde_ui_container_panel_supply2,"药品/用品 2"
+wilde_ui_container_panel_toy,"道具槽"
+wilde_ui_container_panel_briefcase,"专业小皮箱"
+wilde_ui_container_slot_supply1_tip,"药品 / 日用品槽 1"
+wilde_ui_container_slot_supply2_tip,"药品 / 日用品槽 2（人脉 2 解锁）"
+wilde_ui_container_slot_toy_tip,"通用道具槽（人脉 2 解锁）"
+wilde_ui_container_btn_use_tip,"点击立即对员工使用此槽位内的药品/日用品。"
+wilde_ui_container_btn_use_locked_tip,"需解锁【赤脚医生 1】：解锁后可对员工使用此槽位内的药品/日用品。"
+wilde_ui_dispenser_panel_hopper,"补给储料仓 (粮/水桶)"
+wilde_ui_dispenser_panel_control,"维生投喂控制"
+wilde_ui_dispenser_btn_convert,"一键提取/转化"
+wilde_ui_dispenser_btn_feed_all,"全部喂满"
+wilde_ui_dispenser_tip_auto,"通电且开启时，每晚结算若维生池不足，自动从储料仓抽水/消耗食物补能（不毁水桶）。"
+wilde_ui_dispenser_tip_convert,"装料不耗电：按当前储存上限消耗食物并只抽取水桶内能装下的饮水（满仓不浪费，空桶完好保留）。"
+wilde_ui_dispenser_tip_feed_all,"通电即时喂满当前在库（未派遣）所有存活员工：耗电按每人每日标准用量 1kJ 向上取整。"
+
+
+# === 员工档案箱重构 UI（v0.9.16 DOSSIER_UI_AESTHETIC_REVIEW v1.0：38 键） ===
+wilde_dossier_lbl_contract,"契约"
+wilde_dossier_lbl_wage,"日薪"
+wilde_dossier_lbl_care,"护理"
+wilde_dossier_val_contract_days,"剩 {0} 天"
+wilde_dossier_val_contract_life,"终身"
+wilde_dossier_val_wage,"{0} 信用点"
+wilde_dossier_val_care,"今日 {0}/{1}"
+wilde_dossier_bar_sat,"满意"
+wilde_dossier_bar_food,"饱食"
+wilde_dossier_bar_water,"水分"
+wilde_dossier_fatigue_ready,"疲惫 0 天 · 就绪"
+wilde_dossier_fatigue_days,"疲惫 {0} 天 · 药量 {1}/{2}"
+wilde_dossier_fatigue_dead,"已故 · 无法外派"
+wilde_dossier_sentinel_safe,"哨兵安全期 {0} 天"
+wilde_dossier_sentinel_overdue,"哨兵超期 · 伤 {0}"
+wilde_dossier_sentinel_dead,"哨兵综合征 · 病逝"
+wilde_dossier_seal_active,"在岗"
+wilde_dossier_seal_deployed,"外派"
+wilde_dossier_seal_expired,"到期"
+wilde_dossier_seal_pending,"待签"
+wilde_dossier_seal_dead,"已故"
+wilde_dossier_stamp_overdose,"过量内伤"
+wilde_dossier_stamp_insomnia,"失眠体虚"
+wilde_dossier_stamp_sentinel,"哨兵超期"
+wilde_dossier_stamp_injured,"受伤"
+wilde_dossier_stamp_sick,"患病"
+wilde_dossier_stamp_dead,"已故"
+wilde_dossier_stamp_expired,"契约到期"
+wilde_dossier_tab_main,"档案"
+wilde_dossier_tab_briefcase,"皮箱"
+wilde_dossier_briefcase_title,"专业小皮箱（6×4 自由格）"
+wilde_dossier_slot_locked_tip,"需解锁「文化部人脉 2」"
+wilde_dossier_led_comfort,"状态：舒适（外派溢价 +{0}%）"
+wilde_dossier_led_normal,"状态：常规"
+wilde_dossier_led_discomfort,"状态：不适（存在疲惫、健康或断药告警）"
+wilde_dossier_led_dead,"状态：已故（仅可出售给同行商或职业商回收）"
+wilde_dossier_btn_use_short,"使用"
+wilde_dossier_btn_lock_short,"需医1"
+
+# === 求职台词族（RECRUIT_LINES：出身立绘池开场 + Tag 自荐 + 概率收尾；greeting 旧键退役） ===
+wilde_recruit_open_scav_1,"刚从废墟里刨完这一趟，手上还带着灰。|听说这儿管饭——我就来了。|{0}。"
+wilde_recruit_open_scav_2,"拾荒拾了六年，好东西越捡越少。|想找份不靠运气的活。|{0}。"
+wilde_recruit_open_scav_3,"废墟里混饭，过一天算一天。|我想换个算法。|{0}。"
+wilde_recruit_open_lower_1,"老板您好——街面上混不下去了，想找个正经活。|{0}。"
+wilde_recruit_open_lower_2,"房租又涨了。|我需要一份工作，您需要人手——这事儿挺般配。|{0}。"
+wilde_recruit_open_lower_3,"灯牌上的蓝灯我看了三天了。|今天总算鼓起勇气进来。|{0}。"
+wilde_recruit_open_miner_1,"矿上停工三个月了。|手艺还在，力气还在，就想找个地方使。|{0}。"
+wilde_recruit_open_miner_2,"以前在矿上排班，现在排不上。|听说您这儿按天结钱。|{0}。"
+wilde_recruit_open_courier_1,"跑单的账号被封了。|腿还在，路还认得——想找份新差事。|{0}。"
+wilde_recruit_open_courier_2,"快递这行，跑得越快越不挣钱。|我想试试慢一点的活。|{0}。"
+wilde_recruit_pitch_strong,"我力气大，重活不挑。"
+wilde_recruit_pitch_enduring,"我能熬，连轴班顶得住。"
+wilde_recruit_pitch_presentable,"见得了人，端得了茶。"
+wilde_recruit_pitch_polite,"嘴甜，不惹客人生气。"
+wilde_recruit_pitch_efficient,"手脚快，账目分拣都能干。"
+wilde_recruit_pitch_tidy,"东西摆得齐，手也稳。"
+wilde_recruit_pitch_tech_handy,"扳手和万用表，都使得来。"
+wilde_recruit_pitch_discreet,"不该说的，我一个字不吐。"
+wilde_recruit_pitch_gentle,"脾气好，老人小孩都处得来。"
+wilde_recruit_pitch_punctual,"卡得住点，说几点到就几点到。"
+wilde_recruit_pitch_talkative,"呃，话是多了点——但活不耽误！"
+wilde_recruit_pitch_clumsy,"手脚……偶尔毛。摔坏的东西，我认赔。"
+wilde_recruit_pitch_sluggish,"我慢。|但便宜啊。"
+wilde_recruit_close_1,"档案箱在柜台上，您看看平板。"
+wilde_recruit_close_2,"条件都在平板上，您过目。"
+wilde_recruit_close_3,"*他把档案箱放上柜台，搓了搓手。*"
+
+# === L1-2 人脉多条件订单 & L1-3 水质判定与身体不适（v0.9.26：11 键） ===
+wilde_negot_req_tag,"要求：{0}"
+wilde_negot_missing,"缺失"
+wilde_negot_extra_condition,"另外，{0}也是必须的。"
+wilde_negot_extra_condition_hasty,"还有{0}，少一个都不收！"
+wilde_reject_wrong_tag,"条件对不上！我要的是「{0}」，换人。"
+wilde_reject_reason_wrong_tag,"雇主要求：{0}（员工未具备）"
+wilde_negot_body_discomfort,"状态：身体不适（水质）"
+wilde_brief_bad_water,"水质警告：{0} 饮用了{1}，满意度 -{2}，身体不适。"
+wilde_dossier_body_discomfort,"身体不适（水质）"
+wilde_tip_emp_body_discomfort,"身体不适（水质）：雇主压价 -{0}%"
+wilde_feedback_water_discomfort_healed,"已清除 {0} 的身体不适（水质）。"
+
+# === L1-R 维度池标准化 & L1-1 人形装备页（v0.9.27） ===
+wilde_dim_appearance,"容貌"
+wilde_dim_physique,"体力"
+wilde_dim_eloquence,"口才"
+wilde_dim_dexterity,"灵巧"
+wilde_dim_presentability,"仪态"
+
+wilde_tier_dim_appearance_plain,"小"
+wilde_tier_dim_appearance_medium,"中"
+wilde_tier_dim_appearance_good,"大"
+wilde_tier_dim_appearance_fine,"佳"
+wilde_tier_dim_physique_weak,"弱"
+wilde_tier_dim_physique_medium,"中"
+wilde_tier_dim_physique_strong,"强"
+wilde_tier_dim_physique_brawny,"壮"
+wilde_tier_dim_eloquence_clumsy,"拙"
+wilde_tier_dim_eloquence_medium,"中"
+wilde_tier_dim_eloquence_eloquent,"巧"
+wilde_tier_dim_eloquence_silver,"辩"
+wilde_tier_dim_dexterity_clumsy,"拙"
+wilde_tier_dim_dexterity_medium,"中"
+wilde_tier_dim_dexterity_deft,"巧"
+wilde_tier_dim_dexterity_master,"精"
+wilde_tier_dim_presentability_rough,"粗"
+wilde_tier_dim_presentability_medium,"中"
+wilde_tier_dim_presentability_graceful,"雅"
+wilde_tier_dim_presentability_refined,"华"
+
+wilde_tag_dim_appearance_plain,"容貌·平"
+wilde_tag_dim_appearance_medium,"容貌·中"
+wilde_tag_dim_appearance_good,"容貌·良"
+wilde_tag_dim_appearance_fine,"容貌·佳"
+wilde_tag_dim_physique_weak,"体力·弱"
+wilde_tag_dim_physique_medium,"体力·中"
+wilde_tag_dim_physique_strong,"体力·强"
+wilde_tag_dim_physique_brawny,"体力·壮"
+wilde_tag_dim_eloquence_clumsy,"口才·拙"
+wilde_tag_dim_eloquence_medium,"口才·中"
+wilde_tag_dim_eloquence_eloquent,"口才·巧"
+wilde_tag_dim_eloquence_silver,"口才·辩"
+wilde_tag_dim_dexterity_clumsy,"灵巧·拙"
+wilde_tag_dim_dexterity_medium,"灵巧·中"
+wilde_tag_dim_dexterity_deft,"灵巧·巧"
+wilde_tag_dim_dexterity_master,"灵巧·精"
+wilde_tag_dim_presentability_rough,"仪态·粗"
+wilde_tag_dim_presentability_medium,"仪态·中"
+wilde_tag_dim_presentability_graceful,"仪态·雅"
+wilde_tag_dim_presentability_refined,"仪态·华"
+
+wilde_dim_appearance_plain_req_1,"库房里跑腿的差事，找个长相不扎眼的就行，租 {0} 天。"
+wilde_dim_appearance_medium_req_1,"前台需要个五官端正、看着顺眼的人手，用 {0} 天。"
+wilde_dim_appearance_good_req_1,"会客室接待贵宾，得要样貌出挑点的员工，连用 {0} 天。"
+wilde_dim_appearance_fine_req_1,"上层晚宴压场子，点名要相貌极佳的人选，包 {0} 天。"
+wilde_dim_physique_weak_req_1,"抄写、点货这种轻省活，找个体力弱点、不占饭量的人 {0} 天。"
+wilde_dim_physique_medium_req_1,"日常搬运与巡店，需要体力中等、撑得住常规班的员工 {0} 天。"
+wilde_dim_physique_strong_req_1,"货栈卸车急活，必须挑个体力强的来顶 {0} 天。"
+wilde_dim_physique_brawny_req_1,"重型设备移位离不开硬身板，指明要体力壮实的老手 {0} 天。"
+wilde_dim_eloquence_clumsy_req_1,"车间里埋头拧螺丝，要个嘴笨少说话的员工，用 {0} 天。"
+wilde_dim_eloquence_medium_req_1,"日常盘点交接，挑个说话明白、口才过得去的人 {0} 天。"
+wilde_dim_eloquence_eloquent_req_1,"账房催款和对账缺人，找个口才灵巧会圆场子的 {0} 天。"
+wilde_dim_eloquence_silver_req_1,"大客户谈判需要能言善辩的副手随行，租期 {0} 天。"
+wilde_dim_dexterity_clumsy_req_1,"粗活磨砂打包不讲究细工，随手给个笨手一点的人 {0} 天。"
+wilde_dim_dexterity_medium_req_1,"常规工位需要手脚稳当、灵巧中等的劳力 {0} 天。"
+wilde_dim_dexterity_deft_req_1,"精密零件分拣缺好手，要个手巧细致的人顶 {0} 天。"
+wilde_dim_dexterity_master_req_1,"高价值仪器拆装容不得半点磕碰，点名要手艺精湛的好手 {0} 天。"
+wilde_dim_presentability_rough_req_1,"后巷杂役不需要讲体面，粗犷些的员工就行，用 {0} 天。"
+wilde_dim_presentability_medium_req_1,"普通门店帮忙，要个穿着利落、仪态合度的人 {0} 天。"
+wilde_dim_presentability_graceful_req_1,"私人沙龙侍应，必须找举止文雅、有分寸的员工 {0} 天。"
+wilde_dim_presentability_refined_req_1,"贵族公馆晚间礼仪差事，只收仪态华贵得体的人选 {0} 天。"
+
+wilde_dim_appearance_plain_liked_1,"长相朴素不显眼，正好合我胃口。"
+wilde_dim_appearance_medium_liked_1,"眉眼周正，看着就让人放心。"
+wilde_dim_appearance_good_liked_1,"这模样往门口一站就体面，钱没白花。"
+wilde_dim_appearance_fine_liked_1,"品相实在难得，这单加成我爽快认了。"
+wilde_dim_physique_weak_liked_1,"身板单薄归单薄，干这号轻活倒合适。"
+wilde_dim_physique_medium_liked_1,"体力稳扎稳打，普通班次最省心。"
+wilde_dim_physique_strong_liked_1,"这身力气货真价实，重活能直接扛走。"
+wilde_dim_physique_brawny_liked_1,"铁打的身板！重物交给他稳得很。"
+wilde_dim_eloquence_clumsy_liked_1,"话少实在，不会多嘴乱打听。"
+wilde_dim_eloquence_medium_liked_1,"说话清晰有条理，交办的事不糊弄。"
+wilde_dim_eloquence_eloquent_liked_1,"嘴皮子真溜，这人会替我省不少口舌。"
+wilde_dim_eloquence_silver_liked_1,"能说会道还不招人烦，谈判桌上正缺这把好手。"
+wilde_dim_dexterity_clumsy_liked_1,"干粗活倒不怕他娇气。"
+wilde_dim_dexterity_medium_liked_1,"手上分寸拿捏得不错，稳。"
+wilde_dim_dexterity_deft_liked_1,"手脚真麻利，这细活交出去我放心。"
+wilde_dim_dexterity_master_liked_1,"这双手稳得像机械臂，难怪开价高。"
+wilde_dim_presentability_rough_liked_1,"浑身带着干重活的劲儿，不装模作样。"
+wilde_dim_presentability_medium_liked_1,"收拾得干干净净，接人待物挺合适。"
+wilde_dim_presentability_graceful_liked_1,"站姿行礼都有章法，贵客见了不会挑刺。"
+wilde_dim_presentability_refined_liked_1,"派头摆得出来，这等品貌可遇不可求。"
+
+wilde_dim_appearance_plain_disliked_1,"这长相太寒碜了，带出去丢人，压价！"
+wilde_dim_appearance_medium_disliked_1,"相貌太大众化了，不是我要的款，少点钱。"
+wilde_dim_appearance_good_disliked_1,"生得太惹眼，干脏活容易招风，得扣点价。"
+wilde_dim_appearance_fine_disliked_1,"这张脸太招摇了，带回寨里保不齐惹事。"
+wilde_dim_physique_weak_disliked_1,"风一吹就倒的身板，怎么干活？必须压价！"
+wilde_dim_physique_medium_disliked_1,"体力也就一般般，怕顶不住加班。"
+wilde_dim_physique_strong_disliked_1,"块头这么壮，看着就耗粮，多花钱我可不干。"
+wilde_dim_physique_brawny_disliked_1,"这么大个块头在窄舱里转不开身，压价。"
+wilde_dim_eloquence_clumsy_disliked_1,"半天憋不出三个字，待客肯定要冷场。"
+wilde_dim_eloquence_medium_disliked_1,"说话太过本分，应付不了刁钻客人。"
+wilde_dim_eloquence_eloquent_disliked_1,"油嘴滑舌的，在账房里容易套我话。"
+wilde_dim_eloquence_silver_disliked_1,"嘴太精明了，这种人留身边我睡不踏实。"
+wilde_dim_dexterity_clumsy_disliked_1,"毛手毛脚的，碰碎了我店里器件怎么赔？"
+wilde_dim_dexterity_medium_disliked_1,"干细致活还是差了点火候，少算点。"
+wilde_dim_dexterity_deft_disliked_1,"手太巧的人心思也多，小心顺手牵羊。"
+wilde_dim_dexterity_master_disliked_1,"用不起这么讲究的巧匠，价格按普通算。"
+wilde_dim_presentability_rough_disliked_1,"粗鲁没规矩，上层客人见了直接翻脸！"
+wilde_dim_presentability_medium_disliked_1,"太平常了，镇不住我的会客厅。"
+wilde_dim_presentability_graceful_disliked_1,"拿腔拿调的，干工地活合适吗？"
+wilde_dim_presentability_refined_disliked_1,"太讲究排场了，我这小庙供不起，打折。"
+
+wilde_dossier_tab_equip,"装备"
+wilde_dossier_tab_equip_tip,"人形身体装备页（外派每夜消耗耐久）"
+wilde_equip_header,"装备槽 ({0}/{1})"
+wilde_equip_slot_head,"头"
+wilde_equip_slot_torso,"躯"
+wilde_equip_slot_arms,"臂"
+wilde_equip_slot_legs,"腿"
+wilde_equip_slot_general,"通"
+wilde_equip_oneshot_short,"1次"
+wilde_equip_hint,"外派夜\n耗耐久"
+wilde_equip_mod_fmt,"{0}{1}"
+
+wilde_item_exoskeleton_name,"辅助外骨骼"
+wilde_item_exoskeleton_desc,"穿戴在四肢装备槽的液压助力外骨骼。穿戴期间「体力」维度提升 1 档，并附带「外骨骼助力」特性（外派每夜消耗 1 耐久，上限 5 晚）。"
+wilde_item_exoskeleton_flavor,"拆自港务吊机的二手动力架，虽然关节咔咔作响，但搬起半吨集装箱就像拎水桶。"
+wilde_item_disguise_sticker_name,"伪装贴纸"
+wilde_item_disguise_sticker_desc,"贴在头面部装备槽的仿生迷彩贴膜。穿戴即授予「面部伪装」特性，在首单外派结算完成后自动耗尽移除。"
+wilde_item_disguise_sticker_flavor,"地下打印店论沓卖的廉价皮肤贴，离远点看连安检镜头都能糊弄过去。"
+
+wilde_tag_equipment_exoskeleton,"外骨骼助力"
+wilde_tag_equipment_disguise,"面部伪装"
+wilde_equip_tag_equipment_exoskeleton_req_1,"特种装卸急活，必须配了辅助外骨骼助力的劳力，租 {0} 天。"
+wilde_equip_tag_equipment_exoskeleton_liked_1,"还挂着全套助力外骨骼？好家伙，这批重货妥了。"
+wilde_equip_tag_equipment_disguise_req_1,"黑市隐秘跑腿，要贴好面部伪装的员工，用 {0} 天。"
+wilde_equip_tag_equipment_disguise_liked_1,"贴了防识别伪装？省得我再准备面罩，加钱。"
+
+wilde_tip_emp_dims,"基础维度："
+wilde_tip_equip_slot,"装备槽位：{0}"
+wilde_tip_equip_durable,"剩余耐久：{0}/{1} 晚"
+wilde_tip_equip_oneshot,"一次性装备：首单外派结算完成后消耗"
+wilde_tip_equip_mod,"维度修正：{0} {1}档"
+wilde_tip_equip_grant_tag,"附带特性：{0}"
+wilde_brief_equip_consumed,"装备消耗：{0} 的「{1}」已在首单结算后消耗。"
+wilde_brief_equip_broken,"装备报废：{0} 的「{1}」耐久耗尽并销毁。"
+
+# === L1-TF 实测七问题修复（v0.9.28：状态成因 / 饮水池纯度 / Tag 详细悬浮说明） ===
+wilde_tip_cause_overdose,"成因：短周期内连服过多强效疲惫清引发药物内伤；外派 100% 拒单，可用绷带/外伤药治疗。"
+wilde_tip_cause_insomnia,"成因：连续缺床位休息导致失眠体虚；外派压价 -30%，补足宿舍床位并休养即可好转。"
+wilde_tip_cause_sentinel,"成因：哨兵综合征安全期耗尽；外派 100% 拒单且每夜累积不可逆损伤，需注射免疫宁。"
+wilde_tip_cause_injured,"成因：外派或事故造成的身体外伤；外派 100% 拒单，可用绷带或外伤药包扎愈合。"
+wilde_tip_cause_disease,"成因：员工罹患疾病，需及时使用对应医疗用品调养。"
+wilde_tip_cause_body_discomfort,"成因：饮用不洁水源引发胃肠不适；外派压价 -15%，每晨自愈 1 天，免疫宁或绷带可提前清除。"
+wilde_tip_cause_body_discomfort_detail,"成因：上次饮用 {0}（纯度 {1}），尚需 {2} 天自愈；外派压价 -15%，免疫宁或绷带可提前清除。"
+
+wilde_tip_dispenser_water_purity,"当前饮水纯度：{0}（{1}）"
+wilde_tip_dispenser_water_purity_unknown,"当前饮水纯度：未知（按合格水处理）"
+
+wilde_tip_tag_econ_both,"议价影响：命中雇主喜好时 {0}，命中厌恶时 {1}"
+wilde_tip_tag_econ_like,"议价影响：命中雇主喜好时 {0}"
+wilde_tip_tag_econ_dislike,"议价影响：命中雇主厌恶时 {0}"
+
+wilde_dim_appearance_plain_tip,"基础容貌档位（小）：长相平庸不显眼，适合仓库与后勤杂役。"
+wilde_dim_appearance_medium_tip,"基础容貌档位（中）：五官周正，满足常见前台与门店岗位。"
+wilde_dim_appearance_good_tip,"基础容貌档位（大）：气质出挑，会客与中高档岗位更容易拿溢价。"
+wilde_dim_appearance_fine_tip,"基础容貌档位（佳）：品貌出众，上层区与贵宾接待订单高溢价档位。"
+wilde_dim_physique_weak_tip,"基础体力档位（弱）：体格偏单薄，仅胜任抄写、清点等轻省差事。"
+wilde_dim_physique_medium_tip,"基础体力档位（中）：耐力与力量均衡，满足大多数常规劳务。"
+wilde_dim_physique_strong_tip,"基础体力档位（强）：肌肉结实有力，擅长装卸与重体力订单。"
+wilde_dim_physique_brawny_tip,"基础体力档位（壮）：极高体格强度，重工业与高危力工订单首选。"
+wilde_dim_eloquence_clumsy_tip,"基础口才档位（拙）：不善辞令少废话，适合静默工位与保密差事。"
+wilde_dim_eloquence_medium_tip,"基础口才档位（中）：吐字清晰沟通顺畅，应付日常交接无碍。"
+wilde_dim_eloquence_eloquent_tip,"基础口才档位（巧）：擅长圆场与对账交涉，黑市与账房青睐。"
+wilde_dim_eloquence_silver_tip,"基础口才档位（辩）：顶级谈吐应变，高阶商务与谈判订单高溢价。"
+wilde_dim_dexterity_clumsy_tip,"基础灵巧档位（拙）：手脚较粗笨，不宜承接精密分拣与易损件差事。"
+wilde_dim_dexterity_medium_tip,"基础灵巧档位（中）：动作稳当有分寸，可胜任常规操作工位。"
+wilde_dim_dexterity_deft_tip,"基础灵巧档位（巧）：手指敏捷细致，精密拆装与分拣订单常点选。"
+wilde_dim_dexterity_master_tip,"基础灵巧档位（精）：顶级手艺精度，高价值仪器维护订单大幅溢价。"
+wilde_dim_presentability_rough_tip,"基础仪态档位（粗）：随性不拘礼数，适合废墟/货场外勤。"
+wilde_dim_presentability_medium_tip,"基础仪态档位（中）：着装整洁举止合度，街面门店均可体面出勤。"
+wilde_dim_presentability_graceful_tip,"基础仪态档位（雅）：进退得体有礼数，私人沙龙与中上层差事热门。"
+wilde_dim_presentability_refined_tip,"基础仪态档位（华）：仪态华贵端庄，上层区高端礼仪订单高溢价。"
+
+wilde_tag_strong_tip,"旧版体力特质：身强力壮，可承担重活（老档会自动迁移为体力·强维度）。"
+wilde_tag_enduring_tip,"旧版耐力特质：吃苦耐劳（老档会自动迁移为体力·中维度）。"
+wilde_tag_presentable_tip,"旧版仪态特质：仪态得体（老档会自动迁移为仪态·中维度）。"
+wilde_tag_polite_tip,"旧版口才特质：待人礼貌周到（老档会自动迁移为口才·中维度）。"
+wilde_tag_efficient_tip,"旧版灵巧特质：做事干练利落（老档会自动迁移为灵巧·中维度）。"
+wilde_tag_tidy_tip,"旧版整洁特质：条理清晰（老档会自动迁移为灵巧·中维度）。"
+wilde_tag_tech_handy_tip,"固有特质：熟悉工具与机械拆修，下层区、黑市与革命军常点选。"
+wilde_tag_discreet_tip,"固有特质：嘴巴严实不泄密，黑市与敏感委托大幅提高青睐度。"
+wilde_tag_gentle_tip,"固有特质：性情温和有耐心，照料与服务类委托受青睐。"
+wilde_tag_punctual_tip,"固有特质：严守时间节点，各类准点派遣委托通用加分。"
+wilde_tag_talkative_tip,"负面特质：爱唠叨多嘴（老档会自动迁移为口才·拙维度）。"
+wilde_tag_clumsy_tip,"负面特质：手脚欠稳（老档会自动迁移为灵巧·拙维度）。"
+wilde_tag_sluggish_tip,"负面特质：动作迟缓（老档会自动迁移为体力·弱维度）。"
+
+wilde_equip_tag_equipment_exoskeleton_tip,"装备附带：穿戴「辅助外骨骼」获得，液压助力并使体力提升 1 档，外派每夜消耗 1 耐久。"
+wilde_equip_tag_equipment_disguise_tip,"装备附带：佩戴「伪装贴纸」获得，方便黑市隐秘外派，首单结算后消耗。"
+
+
+# === L1-TF2 第二轮实测批（v0.9.30：LED成因 / 夜报瘦身 / 归还小费 / 维度≥匹配 / 水质内显） ===
+wilde_dossier_led_causes_line,"成因：{0}"
+wilde_tip_emp_discomfort_causes,"不适成因：{0}"
+wilde_led_cause_fatigue,"疲惫 {0}天"
+wilde_led_cause_overdose,"药物过量"
+wilde_led_cause_insomnia,"失眠体虚"
+wilde_led_cause_hunger,"饥饿 {0}%"
+wilde_led_cause_water,"缺水 {0}%"
+wilde_led_cause_sentinel,"哨兵超期"
+wilde_led_cause_injured,"受伤"
+wilde_led_cause_disease,"患病"
+wilde_led_cause_body_discomfort,"水质不适"
+
+wilde_brief_dispenser_unpowered,"发放机未通电(停止投喂!)"
+wilde_brief_returned_list,"今日归来：{0}（{1}人）"
+wilde_brief_neglect_deaths,"在库饥渴致死：{0}（{1}人）"
+wilde_brief_instore_defections,"在库叛逃：{0}（{1}人）"
+wilde_brief_renewals_due,"契约到期待续：{0}（{1}人）"
+
+wilde_line_return_tip_ll,"对了经理，那边干完活塞了 {0} 信用点小费，按规矩交给您。"
+wilde_line_return_tip_bm,"雇主临走甩了 {0} 信用点封口小费，您点点看。"
+wilde_line_return_tip_ul,"上层区的单子给得体面，额外赏了 {0} 信用点小费，已一并带回。"
+wilde_line_return_tip_rev,"同志们走时塞了 {0} 信用点补助，说是辛苦钱，我先交账。"
+
+wilde_tip_dim_gte_rule,"基础维度高于买主要求档位亦视为达标。"
+wilde_water_generic_name,"储蓄水源"
+
+
+# === L1-TF3 第三轮实测合批（v0.9.31：发放机排水/废弃 / 饥渴不适30%阈值 / 携带用分开与屏幕使用反馈） ===
+wilde_ui_dispenser_btn_drain,"排水至容器"
+wilde_ui_dispenser_tip_drain,"将饮水缓冲池中的水注入储料仓内第一个有空余容量的液体容器。"
+wilde_ui_dispenser_btn_discard_water,"废弃排水"
+wilde_ui_dispenser_tip_discard_water,"直接排空当前饮水缓冲池（点击后需二次确认）。"
+wilde_ui_dispenser_drain_empty,"饮水池已空，无可排出的水。"
+wilde_ui_dispenser_drain_no_container,"请先在储料仓放入可加注的空容器。"
+wilde_ui_dispenser_discard_confirm,"确定要排空并废弃饮水缓冲池中的全部 {0} mL 存水吗？此操作无法撤销。"
+wilde_ui_confirm_yes,"确认"
+wilde_ui_confirm_no,"取消"
+wilde_brief_dispenser_drain_ok,"已排水 {0} mL（{1}）→ {2}"
+wilde_brief_dispenser_drain_legacy,"已排水 {0} mL（旧档未记账水按基础水计）→ {1}"
+wilde_brief_dispenser_discard_done,"已废弃排水 {0} mL，饮水池已清空。"
+wilde_feedback_carry_only,"该物品为外派/风月携带用品，放入用品栏即可，无需使用。"
+wilde_feedback_slot_empty,"该槽位为空，请先放入药品或日用品。"

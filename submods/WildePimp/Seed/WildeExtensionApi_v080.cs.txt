@@ -1,0 +1,192 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using WildeHumanMod.Config;
+using WildeHumanMod.Data;
+
+namespace WildeHumanMod.Api
+{
+    /// <summary>
+    /// 外部角色包模板定义（预留接口，供未来外部角色/剧情 Mod 注册）
+    /// </summary>
+    public class ExternalEmployeeTemplate
+    {
+        public string TemplateId { get; set; } = string.Empty;
+        public string DisplayName { get; set; } = string.Empty;
+        public CargoCategory Category { get; set; } = CargoCategory.Human;
+        public int BaseDailyPrice { get; set; } = 65;
+        public bool IsNeverDefect { get; set; }
+        public List<string> Tags { get; set; } = new List<string>();
+    }
+
+    /// <summary>
+    /// 王尔德人力管理扩展对外公开服务契约（通过 ModHelper.Expose 暴露）
+    /// </summary>
+    public interface IWildeExtensionService
+    {
+        string ApiVersion { get; }
+
+        // 1. 角色与剧情覆盖钩子
+        void RegisterCustomEmployeeTemplate(ExternalEmployeeTemplate template);
+        void RegisterSanyeOpeningOverride(Func<bool> overrideHandler);
+
+        // 2. 成人玩具外部 Mod 兼容接口
+        void RegisterAdultToyTag(string tag);
+        void RegisterAdultToyItemId(string itemId);
+        bool IsRecognizedAdultToy(GameItem item);
+
+        // 3. 暗街商人替换接口（VendorBinding）
+        void RegisterIllicitVendor(string vendorId, string displayName);
+        string GetActiveIllicitVendorId();
+    }
+
+    /// <summary>
+    /// 外部扩展接口注册表实现
+    /// </summary>
+    public class WildeExtensionRegistry : IWildeExtensionService
+    {
+        public const string ExposedServiceKey = "wilde_extension_api";
+        public const string IllicitPoolId = "wilde_illicit_pool";
+        public const string ProbablyAdultGoodsModId = "probably_adult_goods";
+
+        public string ApiVersion => "1.1.0";
+
+        private readonly Dictionary<string, ExternalEmployeeTemplate> _customTemplates =
+            new Dictionary<string, ExternalEmployeeTemplate>(StringComparer.OrdinalIgnoreCase);
+
+        private readonly HashSet<string> _adultToyTags =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        private readonly HashSet<string> _adultToyItemIds =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        private readonly Dictionary<string, string> _illicitVendors =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        private Func<bool> _sanyeOpeningOverride;
+
+        public bool HasProbablyAdultGoodsDetected { get; private set; }
+        public int RegisteredAdultToyTagCount => _adultToyTags.Count;
+        public int RegisteredCustomTemplateCount => _customTemplates.Count;
+
+        public WildeExtensionRegistry()
+        {
+            // 默认注册原版通缉犯屠夫作为暗街非法池绑定目标
+            _illicitVendors["Butcher"] = "原版通缉犯屠夫";
+
+            // 注册本 Mod 通用成人玩具基础 Tag
+            _adultToyTags.Add("wilde_adult_toy");
+        }
+
+        /// <summary>
+        /// 自动探测社区已安装的成人用品扩展 Mod 并对接其标准 Tag
+        /// </summary>
+        public void DetectAndBindKnownExternalMods()
+        {
+            try
+            {
+                HasProbablyAdultGoodsDetected = ModHelper.IsModRunning(ProbablyAdultGoodsModId);
+                if (HasProbablyAdultGoodsDetected)
+                {
+                    // 对齐本地《可能是成人用品 / Probably Adult Goods》AdultIds 标准 Tag
+                    string[] pagTags =
+                    {
+                        "ADULT_PRODUCT",
+                        "ADULT_DILDO",
+                        "ADULT_FANTASY_DRAGON",
+                        "ADULT_PLUG",
+                        "ADULT_SLEEVE",
+                        "ADULT_BDSM",
+                        "ADULT_ELECTRIC",
+                        "dildo",
+                        "dildo_fantasy_dragon",
+                        "plug",
+                        "artificial_vagina",
+                        "bdsm_gear",
+                        "electric_toy"
+                    };
+
+                    foreach (var tag in pagTags)
+                    {
+                        _adultToyTags.Add(tag);
+                    }
+
+                    if (WildeModSettings.DebugLogEnabled)
+                    {
+                        Debug.Log(
+                            $"[{ModEntry.ModDisplayName}] 已检测到外部 Mod「{ProbablyAdultGoodsModId}」，" +
+                            $"自动接入 {pagTags.Length} 项成人玩具兼容 Tag。"
+                        );
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[{ModEntry.ModDisplayName}] 探测外部 Mod 时发生非致命异常: {ex.Message}");
+            }
+        }
+
+        public void RegisterCustomEmployeeTemplate(ExternalEmployeeTemplate template)
+        {
+            if (template == null || string.IsNullOrWhiteSpace(template.TemplateId)) return;
+            _customTemplates[template.TemplateId] = template;
+        }
+
+        public void RegisterSanyeOpeningOverride(Func<bool> overrideHandler)
+        {
+            _sanyeOpeningOverride = overrideHandler;
+        }
+
+        public bool TryRunSanyeOpeningOverride()
+        {
+            return _sanyeOpeningOverride != null && _sanyeOpeningOverride();
+        }
+
+        public void RegisterAdultToyTag(string tag)
+        {
+            if (!string.IsNullOrWhiteSpace(tag))
+            {
+                _adultToyTags.Add(tag.Trim());
+            }
+        }
+
+        public void RegisterAdultToyItemId(string itemId)
+        {
+            if (!string.IsNullOrWhiteSpace(itemId))
+            {
+                _adultToyItemIds.Add(itemId.Trim());
+            }
+        }
+
+        public bool IsRecognizedAdultToy(GameItem item)
+        {
+            if (item == null) return false;
+
+            if (!string.IsNullOrEmpty(item.identifier) && _adultToyItemIds.Contains(item.identifier))
+            {
+                return true;
+            }
+
+            foreach (var tag in _adultToyTags)
+            {
+                if (item.IsTag(tag))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public void RegisterIllicitVendor(string vendorId, string displayName)
+        {
+            if (string.IsNullOrWhiteSpace(vendorId)) return;
+            _illicitVendors[vendorId.Trim()] = string.IsNullOrWhiteSpace(displayName) ? vendorId.Trim() : displayName.Trim();
+        }
+
+        public string GetActiveIllicitVendorId()
+        {
+            return WildeModSettings.ActiveIllicitVendorId;
+        }
+    }
+}

@@ -1,0 +1,317 @@
+# 《劳务派遣》完整对话语料库（zh）——槽位拼凑版 v1.0
+# 审查侧撰稿 2026-11-26。执行 STYLE_CARD 全部十七条军规（长短混融/讽刺首尾/页内禁碎拍/脏话权限/主语三型/演出密度）。
+# {0} = 外派天数；| = 翻页换气；*…* = 舞台指示；*脏话*/*下流的生殖器官* = 占位符式脏话（ll/bm/rev 专用，ul 永不）。
+# ---------------------------------------------------------------------------
+# 接入说明（开发侧照此接线，零改写）：
+#   委托链 = wilde_tag_<id>_op_<faction>_<n>(80%掷出) → wilde_tag_<id>_anchor_<n>(三主语变体随机) → wilde_tail_<faction>_<n>(50%) 或 wilde_tag_<id>_tail_<n>(30%)
+#   喜好/厌恶 = wilde_persona_<id>_likpre/dispre(有persona且50%) + wilde_tag_<id>_liked/disliked
+#   拒收 = wilde_line_buyer_wrong_<faction>；成交 = wilde_line_buyer_accept_<faction>
+#   急性子整链替换 = wilde_persona_hasty_burst_<tagid>；普通人无开场直接 anchor+tail
+#   persona 件 = wilde_persona_<id>_opener(掷出) / _aside(chatty 40%) / _catch(回头客) / _close(收尾)
+#   革命军为新增阵营：buyer 掷骰与 wilde_tags.json 权重需同步补 FACTION_REVOLUTION（见 BOARD）
+# ---------------------------------------------------------------------------
+
+# === Tag 显示名（沿用现有 13 键） ===
+wilde_tag_strong,体格健壮
+wilde_tag_enduring,吃苦耐劳
+wilde_tag_presentable,仪态得体
+wilde_tag_polite,礼貌周到
+wilde_tag_efficient,高效干练
+wilde_tag_tidy,细致整洁
+wilde_tag_tech_handy,懂点机械
+wilde_tag_discreet,口风严实
+wilde_tag_gentle,温和耐心
+wilde_tag_punctual,守时守信
+wilde_tag_talkative,话多嘴碎
+wilde_tag_clumsy,毛手毛脚
+wilde_tag_sluggish,拖沓磨蹭
+
+# === 首句池（Tag 场景绑定 × 阵营口吻，op = opener） ===
+
+# -- strong（体力/搬运）--
+wilde_tag_strong_op_ll_1,"他妈的治安排查把我的黑工都抓走了——"
+wilde_tag_strong_op_ll_2,"*脏话*，驳船又靠了两条，我手底下全趴窝了——"
+wilde_tag_strong_op_bm_1,"箱子沉，路窄，灯还得关着——"
+wilde_tag_strong_op_bm_2,"有批铁家伙要走暗仓，装卸机太响——"
+wilde_tag_strong_op_ul_1,"物业派来的蠢货连箱子都抬不稳，真是不可思议——"
+wilde_tag_strong_op_ul_2,"府上的雕像比抬它们的人金贵——"
+wilde_tag_strong_op_rev_1,"砸枷锁需要力气！|枷锁很沉，我们都知道——"
+wilde_tag_strong_op_rev_2,"为了自由！|自由还得自己搬——"
+
+# -- enduring（熬夜/连班）--
+wilde_tag_enduring_op_ll_1,"工头嘴上说着不加班，转头把排班表贴满了——"
+wilde_tag_enduring_op_ll_2,"通风井这周大检修，上一批临时工干了半天就全跑了——"
+wilde_tag_enduring_op_bm_1,"守夜盯梢的活，熬的就是耐性——"
+wilde_tag_enduring_op_bm_2,"*脏话*，昨晚那批货守到后半夜，换班的人没来——"
+wilde_tag_enduring_op_ul_1,"庄园换管路工期紧得很，我实在没工夫听人抱怨辛苦——"
+wilde_tag_enduring_op_ul_2,"家里那位园丁请了长假，说是精神需要休养——"
+wilde_tag_enduring_op_rev_1,"革命是长跑，不是冲锋——|可长跑也得有人守灶——"
+wilde_tag_enduring_op_rev_2,"同志们轮流守夜，轮到我这一班偏偏全体病倒——"
+
+# -- presentable（门面/接待）--
+wilde_tag_presentable_op_ll_1,"矿区包工头联盟后天开联席会，我们这帮机油味的站门口实在不像话——"
+wilde_tag_presentable_op_ll_2,"老丈人下个月回来，总不能让他看见我门口这帮伙计——"
+wilde_tag_presentable_op_bm_1,"明晚暗街有场私人拍卖，台前缺个撑场面的——"
+wilde_tag_presentable_op_bm_2,"有笔买卖要谈，对面认衣裳不认人——"
+wilde_tag_presentable_op_ul_1,"明晚观测廊有个小酒会，我的常驻礼仪偏偏请了病假——"
+wilde_tag_presentable_op_ul_2,"几位外环合作方要来视察，门面就是价钱——"
+wilde_tag_presentable_op_rev_1,"代表队要见外宾，可我们的制服全是补丁——"
+wilde_tag_presentable_op_rev_2,"谈判桌上也要有像样的同志——|茶水比子弹先上——"
+
+# -- polite（礼貌/招呼）--
+wilde_tag_polite_op_ll_1,"站台那家老面馆客流暴涨，我脾气冲，容易跟人吵起来——"
+wilde_tag_polite_op_ll_2,"我媳妇说我说话像讨债的，她也未必说错——"
+wilde_tag_polite_op_bm_1,"几位上层区的大主顾要来地下会所，我手下全是大老粗——"
+wilde_tag_polite_op_bm_2,"谈买卖要笑脸，可我这脸笑不出来——"
+wilde_tag_polite_op_ul_1,"老夫人说佣人的嗓门让她想起防空警报——"
+wilde_tag_polite_op_ul_2,"我接待的是老派董事，敬语说不到位的都请走了——"
+wilde_tag_polite_op_rev_1,"传单递出去得带笑，不然像通缉令——"
+wilde_tag_polite_op_rev_2,"革命的春风也该吹到前台——|问候语先行——"
+
+# -- efficient（账目/分拣）--
+wilde_tag_efficient_op_ll_1,"中转站补给箱堆成山，清关单乱成一锅粥，今晚就得交滞纳金——"
+wilde_tag_efficient_op_ll_2,"站务处催得跟催命似的，我不想替他们的慢吞吞买单——"
+wilde_tag_efficient_op_bm_1,"四十八小时内要把三批货的账全对平——"
+wilde_tag_efficient_op_bm_2,"手脚慢的人，在我这行干不长——"
+wilde_tag_efficient_op_ul_1,"我的时间很宝贵，不想浪费在教人归档这种琐事上——"
+wilde_tag_efficient_op_ul_2,"排期表精确到分钟，容不得半点拖沓——"
+wilde_tag_efficient_op_rev_1,"为了自由！|自由饿了——食堂得先转起来——"
+wilde_tag_efficient_op_rev_2,"起义文件得赶在天亮前抄完——"
+
+# -- tidy（保洁/归置）--
+wilde_tag_tidy_op_ll_1,"药房库房攒了半年的旧盒子，乱得连下脚的地方都没有——"
+wilde_tag_tidy_op_ll_2,"我那间铺子被临时工糟蹋得像遭了贼——"
+wilde_tag_tidy_op_bm_1,"一批精密件沾了灰，手重的会刮花编号——"
+wilde_tag_tidy_op_bm_2,"*脏话*，藏货的夹层乱得连我自己都找不到货——"
+wilde_tag_tidy_op_ul_1,"我的私藏展柜每季度要做无尘保养，上次那位差点碰倒古董瓷瓶——"
+wilde_tag_tidy_op_ul_2,"刚换了白绒地毯和玻璃器皿，容不得半点油渍指纹——"
+wilde_tag_tidy_op_rev_1,"同志们的物资要码放整齐，革命从卫生开始——"
+wilde_tag_tidy_op_rev_2,"印刷机房的油墨要有人天天擦——"
+
+# -- tech_handy（机械/检修）--
+wilde_tag_tech_handy_op_ll_1,"水泵三天两头罢工，报修单排到下个月——下个月人早渴死了——"
+wilde_tag_tech_handy_op_ll_2,"废旧电柜要拆一堆线束，外行连正负极都分不清——"
+wilde_tag_tech_handy_op_bm_1,"收了批半残的旧机器要拆件，别问哪来的——"
+wilde_tag_tech_handy_op_bm_2,"装卸机闹脾气，我的修理工去关照别的脾气了——"
+wilde_tag_tech_handy_op_ul_1,"宅子的恒温系统闹毛病，官方维修队排期排到下个月——"
+wilde_tag_tech_handy_op_ul_2,"喷泉的泵该换了，工程师的报价单比泵还吓人——"
+wilde_tag_tech_handy_op_rev_1,"我们的广播塔要修——|自由的声音不能有杂音——"
+wilde_tag_tech_handy_op_rev_2,"枪械保养日，政委说擦不好枪的同志没有觉悟——"
+
+# -- discreet（口风/跑腿）--
+wilde_tag_discreet_op_ll_1,"工段里有点私下调换配额的小活，传到管事耳朵里就麻烦了——"
+wilde_tag_discreet_op_ll_2,"有些家里事，不想第二天就在走廊里传遍——"
+wilde_tag_discreet_op_bm_1,"有批账要走暗仓，不需要好奇心太重的——"
+wilde_tag_discreet_op_bm_2,"多嘴的人，在暗街活不长——这话不是我说的——"
+wilde_tag_discreet_op_ul_1,"家族内部的财产清点，我不想在小报上看见任何风声——"
+wilde_tag_discreet_op_ul_2,"几位董事的旧账要重新理一遍，理账的人得先学会闭嘴——"
+wilde_tag_discreet_op_rev_1,"地下印刷点要换地方，搬家的同志嘴要严——"
+wilde_tag_discreet_op_rev_2,"情报站的规矩：知道得越少，活得越久——"
+
+# -- gentle（照看/安抚）--
+wilde_tag_gentle_op_ll_1,"家里老爷子腿脚摔伤了，我白天得去船坞挣口粮——"
+wilde_tag_gentle_op_ll_2,"孩子夜里认生，换了三个保姆都哭着跑了——"
+wilde_tag_gentle_op_bm_1,"后屋那只走私宠物凶得很，硬来只会把它吓死——"
+wilde_tag_gentle_op_bm_2,"有位老主顾病了，脾气比病还重——"
+wilde_tag_gentle_op_ul_1,"家里刚接来位受了惊吓的远房亲戚，需要有人陪着说话——"
+wilde_tag_gentle_op_ul_2,"老夫人嫌所有照护者都太吵——"
+wilde_tag_gentle_op_rev_1,"伤员营里需要安抚的手——|枪炮我们有的，是温柔不够——"
+wilde_tag_gentle_op_rev_2,"有个同志被审讯过，现在见谁都发抖——"
+
+# -- punctual（守时/交接）--
+wilde_tag_punctual_op_ll_1,"货运轨道车每天整点发车，晚一分钟整批生鲜都得臭——"
+wilde_tag_punctual_op_ll_2,"交接班的伙计放了鸽子，再迟到我要交三回罚金——"
+wilde_tag_punctual_op_bm_1,"换岗空窗只有十二分钟，错过一秒买卖就泡汤——"
+wilde_tag_punctual_op_bm_2,"交货时间写在货主脸上，不在合同上——"
+wilde_tag_punctual_op_ul_1,"我平生最厌恶两件事：廉价的香水，和迟到的人——"
+wilde_tag_punctual_op_ul_2,"日程精确到分钟的人，不需要解释什么叫守时——"
+wilde_tag_punctual_op_rev_1,"集合时间就是命令——|迟到三分钟，多做三小时——"
+wilde_tag_punctual_op_rev_2,"传令兵的脚步比广播还准——现在广播坏了——"
+
+# === 业务句锚（整句模板，三主语变体：省略 / 半显 / 显性） ===
+wilde_tag_strong_anchor_1,"找个膀大腰圆的，顶 {0} 天搬运活。"
+wilde_tag_strong_anchor_2,"给我挑个膀大腰圆的，顶 {0} 天搬运活。"
+wilde_tag_strong_anchor_3,"我需要一个膀大腰圆的，他得替我扛满 {0} 天重活。"
+wilde_tag_enduring_anchor_1,"找个熬得住的，顶 {0} 天连班。"
+wilde_tag_enduring_anchor_2,"给我来个能熬的，顶 {0} 天连班。"
+wilde_tag_enduring_anchor_3,"我需要一个熬得住的，他得撑满 {0} 天连轴班。"
+wilde_tag_presentable_anchor_1,"找个仪态得体的，撑 {0} 天门面。"
+wilde_tag_presentable_anchor_2,"给我挑个拿得出手的，撑 {0} 天门面。"
+wilde_tag_presentable_anchor_3,"我需要一个仪态得体的，他得替我撑 {0} 天门面。"
+wilde_tag_polite_anchor_1,"找个嘴甜懂礼的，招呼 {0} 天。"
+wilde_tag_polite_anchor_2,"给我来个懂礼数的，招呼 {0} 天。"
+wilde_tag_polite_anchor_3,"我需要一个懂礼数的，他得替我招呼满 {0} 天。"
+wilde_tag_efficient_anchor_1,"找个手脚利索的，理 {0} 天账。"
+wilde_tag_efficient_anchor_2,"给我来个干练的，理 {0} 天账。"
+wilde_tag_efficient_anchor_3,"我需要一个手脚利索的，他得替我理清 {0} 天的账。"
+wilde_tag_tidy_anchor_1,"找个手稳心细的，打理 {0} 天。"
+wilde_tag_tidy_anchor_2,"给我挑个细致的，打理 {0} 天。"
+wilde_tag_tidy_anchor_3,"我需要一个手稳心细的，他得替我打理满 {0} 天。"
+wilde_tag_tech_handy_anchor_1,"找个懂机械的，帮工 {0} 天。"
+wilde_tag_tech_handy_anchor_2,"给我来个懂行的，帮工 {0} 天。"
+wilde_tag_tech_handy_anchor_3,"我需要一个懂点机械的，他得跟我的技师搭 {0} 天手。"
+wilde_tag_discreet_anchor_1,"找个嘴巴严的，跑腿 {0} 天。"
+wilde_tag_discreet_anchor_2,"给我挑个口风严实的，跑腿 {0} 天。"
+wilde_tag_discreet_anchor_3,"我需要一个嘴巴严的，他得替我办 {0} 天不能问的事。"
+wilde_tag_gentle_anchor_1,"找个脾气温和的，照看 {0} 天。"
+wilde_tag_gentle_anchor_2,"给我来个软声细气的，照看 {0} 天。"
+wilde_tag_gentle_anchor_3,"我需要一个脾气温和的，他得替我照看 {0} 天。"
+wilde_tag_punctual_anchor_1,"找个守时靠谱的，跟车 {0} 天。"
+wilde_tag_punctual_anchor_2,"给我来个卡点准的，跟车 {0} 天。"
+wilde_tag_punctual_anchor_3,"我需要一个守时守信的，他得替我跟满 {0} 天车。"
+
+# === 尾刺池（阵营通用 + Tag 专属） ===
+wilde_tail_ll_1,"别找偷奸耍滑的给我。"
+wilde_tail_ll_2,"他跑了算你的——开玩笑的。"
+wilde_tail_ll_3,"价钱看平板，命看他自己。"
+wilde_tail_bm_1,"规矩你懂的。"
+wilde_tail_bm_2,"多问的别带回来。"
+wilde_tail_bm_3,"钱货两清，嘴要干净。"
+wilde_tail_ul_1,"地板要是被踩脏了，我会记得是谁介绍的。"
+wilde_tail_ul_2,"别浪费我的时间。"
+wilde_tail_ul_3,"报酬配得上档次，人也得配得上报酬。"
+wilde_tail_rev_1,"他要是表现好，回来发朵大红花。"
+wilde_tail_rev_2,"迟到一分钟，多留一天——开玩笑的。"
+wilde_tail_rev_3,"为了自由，也为了按时吃饭。"
+wilde_tag_strong_tail_1,"箱子进水算你的，人进水算我的。"
+wilde_tag_enduring_tail_1,"他跑了算我倒霉，跑了两个算你倒霉。"
+wilde_tag_presentable_tail_1,"别拿灰头土脸的糊弄我。"
+wilde_tag_polite_tail_1,"嗓门大的我不要。"
+wilde_tag_efficient_tail_1,"慢一拍扣一天钱——玩笑话。"
+wilde_tag_tidy_tail_1,"手重一点的我当场退货。"
+wilde_tag_tech_handy_tail_1,"修好了算他的，修砸了也算他的。"
+wilde_tag_discreet_tail_1,"看见什么都当没看见。"
+wilde_tag_gentle_tail_1,"粗声粗气的我可不要。"
+wilde_tag_punctual_tail_1,"晚一分钟，整批都算你的。"
+
+# === Tag 命中反应（喜好/厌恶） ===
+wilde_tag_strong_liked_1,"这身板一看就能扛货，正合我意！报价开在平板上。"
+wilde_tag_strong_disliked_1,"这单要的是细致活，膀大腰圆的容易把东西捏碎，给不了高价。"
+wilde_tag_enduring_liked_1,"看着就是能扛长班的实在人，价格我爽快给了。"
+wilde_tag_enduring_disliked_1,"一脸老黄牛的苦相，跟我要的气氛不搭，压个价吧。"
+wilde_tag_presentable_liked_1,"嗯，这仪态带出去确实体面！溢价在平板上。"
+wilde_tag_presentable_disliked_1,"打扮得太扎眼了，干这活反而招眼，压价。"
+wilde_tag_polite_liked_1,"说话客气、懂进退，这破空间站不多见了，价钱我提一档。"
+wilde_tag_polite_disliked_1,"太客套了，我这儿讲的是直来直去，价给不高。"
+wilde_tag_efficient_liked_1,"眼神利索，一看就是办事不拖泥带水的，加钱！"
+wilde_tag_efficient_disliked_1,"太精明的人让人不踏实，按底价算。"
+wilde_tag_tidy_liked_1,"袖口干干净净，做事肯定有条理，就是我要找的。"
+wilde_tag_tidy_disliked_1,"有洁癖的去了满是灰的工地要嫌东嫌西，价钱得扣。"
+wilde_tag_tech_handy_liked_1,"手上带茧还认工具，懂行的就是省心，这加价值！"
+wilde_tag_tech_handy_disliked_1,"一股修车铺机油味，我这单不需要技术工，压价。"
+wilde_tag_discreet_liked_1,"沉得住气、不乱打听，这才是在空间站混饭吃的本事，报价见平板。"
+wilde_tag_discreet_disliked_1,"闷葫芦带出去活跃不了气氛，少给点吧。"
+wilde_tag_gentle_liked_1,"性子真温和，看着就放心，预算我加一点。"
+wilde_tag_gentle_disliked_1,"太软和了，我的活计要压得住场子的，只能压报价。"
+wilde_tag_punctual_liked_1,"守时的人最难得，合作省心，价钱提一档。"
+wilde_tag_punctual_disliked_1,"一板一眼卡着表算工时的我最头疼，价砍一截。"
+
+# -- 3 个纯负面特质（只有挑刺） --
+wilde_tag_talkative_disliked_1,"这位的嘴比货舱广播还响——按无证收音机处理，半价。"
+wilde_tag_clumsy_disliked_1,"看这毛手毛脚的架势，别到时候活没干完先摔坏几件，必须压价。"
+wilde_tag_sluggish_disliked_1,"慢得像没上油的旧滑轮——我就出这点钱。"
+
+# === 阵营通用买家线（req/liked/disliked/neutral/wrong/accept） ===
+wilde_line_buyer_req_generic_ll_1,"急活，缺人手，老规矩，借个靠谱的 {0} 天。|要求在平板上，别给我整个花架子。"
+wilde_line_buyer_req_generic_ll_2,"手头一桩活要人，{0} 天。|价钱看平板。"
+wilde_line_buyer_req_generic_bm_1,"私活，缺人，{0} 天，规矩你懂的。|条件写平板上了，挑个合用的放上来。"
+wilde_line_buyer_req_generic_bm_2,"有单活缺人手，{0} 天。|货我自己带，人看你挑。"
+wilde_line_buyer_req_generic_ul_1,"难得来一趟下层当铺——|我需要租借一位员工 {0} 天，要求都在平板上，别浪费我时间。"
+wilde_line_buyer_req_generic_ul_2,"一次例外的采购：一位员工，{0} 天。|要求在平板上。"
+wilde_line_buyer_req_generic_rev_1,"为了自由！|也为了替班——找个靠谱的，{0} 天。"
+wilde_line_buyer_req_generic_rev_2,"同志，借个人手，{0} 天。|革命不欠账。"
+
+wilde_line_buyer_liked_ll_1,"嘿，老板你真懂行！这位看着就顺眼，价我给你往上提了。"
+wilde_line_buyer_liked_ll_2,"就是这个路子！干完这趟我肯定再来。"
+wilde_line_buyer_liked_bm_1,"不错，正合这单的胃口，加价在平板上。"
+wilde_line_buyer_liked_bm_2,"眼光毒，这位对路子，拿钱成交。"
+wilde_line_buyer_liked_ul_1,"*他在账单上签了字。*|但愿名副其实。我这圈子记性好——好的坏的都记。"
+wilde_line_buyer_liked_ul_2,"唔……勉强称得上赏心悦目，溢价已批。"
+wilde_line_buyer_liked_rev_1,"同志，好眼力！这份情谊革命记下了。"
+wilde_line_buyer_liked_rev_2,"很好！他要是表现好，回来给他发小红花。"
+
+wilde_line_buyer_disliked_ll_1,"哎哟，平板上明明白白写着不待见这号人——骨折价，成不成？"
+wilde_line_buyer_disliked_ll_2,"不太对付啊老板，价钱我真给不高。"
+wilde_line_buyer_disliked_bm_1,"我不喜欢这号风格，容易坏事，想成交就按这个低价。"
+wilde_line_buyer_disliked_bm_2,"犯了我的忌讳，凑合能顶班，别指望多给。"
+wilde_line_buyer_disliked_ul_1,"你就打算拿这种货色来敷衍我？|看在跑一趟的份上，象征性出这点。"
+wilde_line_buyer_disliked_ul_2,"完全不符合我的要求——若不是赶时间，我早转身走了。"
+wilde_line_buyer_disliked_rev_1,"*脏话*，这号人跟革命气质不合——压价处理。"
+wilde_line_buyer_disliked_rev_2,"同志，觉悟不行啊——按低价算，当交学费。"
+
+wilde_line_buyer_neutral_ll_1,"行吧，中规中矩，报价在平板上你瞅瞅。"
+wilde_line_buyer_neutral_ll_2,"这位看着挺周正，按常规行价算。"
+wilde_line_buyer_neutral_bm_1,"凑合能用，价钱在平板上，点完带人走。"
+wilde_line_buyer_neutral_bm_2,"没毛病就按平板上的数结。"
+wilde_line_buyer_neutral_ul_1,"尚可，不算惊艳但至少不失体面，报价已列。"
+wilde_line_buyer_neutral_ul_2,"勉强合用，按标准价，动作快些。"
+wilde_line_buyer_neutral_rev_1,"觉悟尚可，能用，按革命友谊价。"
+wilde_line_buyer_neutral_rev_2,"合格。为了自由，也为了效率。"
+
+wilde_line_buyer_wrong_ll_1,"老板，这位状态不行啊，换个人放上来吧。"
+wilde_line_buyer_wrong_ll_2,"这个带不走，要么状态太差要么超我预算了。"
+wilde_line_buyer_wrong_bm_1,"别拿残次品或超额的糊弄我，换一个。"
+wilde_line_buyer_wrong_bm_2,"状态不对，带不走，重挑。"
+wilde_line_buyer_wrong_ul_1,"荒唐——你当我把这种人带进上层区？立刻换掉。"
+wilde_line_buyer_wrong_ul_2,"看来你没看平板上的条款，这位恕我拒收。"
+wilde_line_buyer_wrong_rev_1,"同志，这位的政治和身体都不合格——换！"
+wilde_line_buyer_wrong_rev_2,"这样的觉悟带不进队伍，换一个。"
+
+wilde_line_buyer_accept_ll_1,"爽快！到期我全须全尾给你送回来——走了老板！"
+wilde_line_buyer_accept_ll_2,"合作愉快，干得好回头还有小费，过几天见！"
+wilde_line_buyer_accept_bm_1,"钱货两清，到期送回。"
+wilde_line_buyer_accept_bm_2,"成交，管好嘴，到期见。"
+wilde_line_buyer_accept_ul_1,"*他在账单上签了字。*|交易愉快，若表现令我满意，返还时少不了赏钱。"
+wilde_line_buyer_accept_ul_2,"很好，款项已结清，到期自会遣返——分毫不差。"
+wilde_line_buyer_accept_rev_1,"同志，合作愉快！为了自由——也为了他准时回来。"
+wilde_line_buyer_accept_rev_2,"成交，{0} 天后见——我们革命者说话算话。"
+
+# === persona 件（六档；普通人无件） ===
+# -- 话痨 chatty --
+wilde_persona_chatty_opener_1,"老板！又是你！我就说这店还开着嘛。"
+wilde_persona_chatty_opener_2,"嘿老板，先别动——从气闸一路跑过来的。"
+wilde_persona_chatty_aside_1,"你们这条街的灯比我住的那边亮，电费谁出的？"
+wilde_persona_chatty_aside_2,"——说正事。"
+wilde_persona_chatty_catch_1,"老板，我来了，你猜这次是什么事。"
+wilde_persona_chatty_likpre_1,"哎哟，行啊！"
+wilde_persona_chatty_dispre_1,"啧，这个嘛……"
+# -- 急性子 hasty（整链替换 burst；反应单字） --
+wilde_persona_hasty_burst_strong,"来个劲儿大的！快，{0} 天！"
+wilde_persona_hasty_burst_enduring,"能熬夜的！现在，{0} 天！"
+wilde_persona_hasty_burst_presentable,"拿得出手的！快，{0} 天！"
+wilde_persona_hasty_burst_polite,"嘴甜的！就现在，{0} 天！"
+wilde_persona_hasty_burst_efficient,"手快的！一个，今晚就要！"
+wilde_persona_hasty_burst_tidy,"手稳的！快，{0} 天！"
+wilde_persona_hasty_burst_tech_handy,"懂机器的？马上，{0} 天！"
+wilde_persona_hasty_burst_discreet,"嘴巴严的！现在，{0} 天！"
+wilde_persona_hasty_burst_gentle,"软声细气的！快，{0} 天！"
+wilde_persona_hasty_burst_punctual,"卡点准的！立刻，{0} 天！"
+wilde_persona_hasty_likpre_1,"就这个！"
+wilde_persona_hasty_dispre_1,"换。"
+wilde_persona_hasty_accept_1,"带走。"
+wilde_persona_hasty_wrong_1,"换！"
+# -- 老油条 jaded --
+wilde_persona_jaded_opener_1,"老板，老规矩。"
+wilde_persona_jaded_opener_2,"还是那套，你懂的。"
+wilde_persona_jaded_catch_1,"又来了，这行就是这样。"
+wilde_persona_jaded_likpre_1,"嗯，像干活的。"
+wilde_persona_jaded_dispre_1,"这号人见得多了，压价。"
+# -- 挑剔精 picky --
+wilde_persona_picky_opener_1,"啧。"
+wilde_persona_picky_opener_2,"店主，先说好，我这单要求很多。"
+wilde_persona_picky_catch_1,"店主，上回那单我还有意见。"
+wilde_persona_picky_likpre_1,"嗯……勉强。"
+wilde_persona_picky_dispre_1,"也敢往台上放？"
+# -- 故事人 storyteller --
+wilde_persona_storyteller_opener_1,"说来话长——算了，长话短说。"
+wilde_persona_storyteller_opener_2,"我爹当年在三号舱也请过这么个人——"
+wilde_persona_storyteller_catch_1,"老板，还记得上回那个故事吗？下回讲完。"
+wilde_persona_storyteller_likpre_1,"这个面相，像个有故事的人。"
+wilde_persona_storyteller_dispre_1,"这人的故事，我不爱听。"
+# -- 场面人 poser --
+wilde_persona_poser_opener_1,"你好，我来自空间站贸易促进会，授权委托编号在案。"
+wilde_persona_poser_opener_2,"店主，本人是休闲俱乐部的外务干事，别查了，工牌是真的。"
+wilde_persona_poser_catch_1,"又是我，这回头衔不用念了吧？"
+wilde_persona_poser_likpre_1,"符合会方标准，通过。"
+wilde_persona_poser_dispre_1,"不合标准，驳回。"
+wilde_persona_poser_close_1,"以上。"

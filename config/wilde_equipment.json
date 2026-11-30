@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "equipment": [
+    {
+      "identifier": "wilde_exoskeleton",
+      "display_name_key": "wilde_item_exoskeleton_name",
+      "desc_key": "wilde_item_exoskeleton_desc",
+      "flavor_key": "wilde_item_exoskeleton_flavor",
+      "slot": "arms",
+      "lifecycle": "durable",
+      "max_durability": 5,
+      "grant_tags": [
+        "equipment_exoskeleton"
+      ],
+      "tier_modifiers": [
+        {
+          "dimension": "physique",
+          "tier_shift": 1
+        }
+      ],
+      "price": 120,
+      "sprite_key": "wilde_anti_fatigue_lite"
+    },
+    {
+      "identifier": "wilde_disguise_sticker",
+      "display_name_key": "wilde_item_disguise_sticker_name",
+      "desc_key": "wilde_item_disguise_sticker_desc",
+      "flavor_key": "wilde_item_disguise_sticker_flavor",
+      "slot": "head",
+      "lifecycle": "one_shot",
+      "max_durability": 1,
+      "grant_tags": [
+        "equipment_disguise"
+      ],
+      "tier_modifiers": [],
+      "price": 30,
+      "sprite_key": "wilde_sanye_clover_hairpin"
+    }
+  ],
+  "equipment_tag_bonuses": {
+    "equipment_exoskeleton": {
+      "display_name_key": "wilde_tag_equipment_exoskeleton",
+      "liked_price_bonus": 0.15,
+      "disliked_price_penalty": -0.10,
+      "pool_weight": 0.55
+    },
+    "equipment_disguise": {
+      "display_name_key": "wilde_tag_equipment_disguise",
+      "liked_price_bonus": 0.10,
+      "disliked_price_penalty": -0.10,
+      "pool_weight": 0.50
+    }
+  }
+}

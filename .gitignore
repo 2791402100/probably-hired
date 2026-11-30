@@ -1,0 +1,16 @@
+# ===== wilde_human_mod (L1) 仓库忽略表 =====
+# 构建产物
+bin/
+obj/
+*.user
+*.suo
+*.vs/
+.vs/
+
+# 原版反编译/扫描器参考物（46MB 外部引用，不入库）
+.local_ref/
+
+# 系统杂物
+Thumbs.db
+Desktop.ini
+*.log

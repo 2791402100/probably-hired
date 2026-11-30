@@ -1,0 +1,141 @@
+{
+  "version": "1.0.0",
+  "dimension_domains": {
+    "common": [
+      {
+        "dimension_id": "appearance",
+        "display_name_key": "wilde_dim_appearance",
+        "min_value": 1,
+        "max_value": 100,
+        "faction_liked_weights": {
+          "FACTION_LOWER_LEVEL": 0.7,
+          "FACTION_BLACK_MARKET": 1.4,
+          "FACTION_UPPER_LEVEL": 2.2,
+          "FACTION_REVOLUTION": 0.8
+        },
+        "faction_disliked_weights": {
+          "FACTION_LOWER_LEVEL": 0.7,
+          "FACTION_BLACK_MARKET": 1.0,
+          "FACTION_UPPER_LEVEL": 1.8,
+          "FACTION_REVOLUTION": 0.8
+        },
+        "tiers": [
+          { "tier_id": "plain", "display_name_key": "wilde_tag_dim_appearance_plain", "short_label_key": "wilde_tier_dim_appearance_plain", "tag_id": "wilde_dim_appearance_plain", "min_inclusive": 1, "max_inclusive": 25, "spawn_weight": 0.15, "pool_weight": 0.35, "liked_price_bonus": 0.08, "disliked_price_penalty": -0.25, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "medium", "display_name_key": "wilde_tag_dim_appearance_medium", "short_label_key": "wilde_tier_dim_appearance_medium", "tag_id": "wilde_dim_appearance_medium", "min_inclusive": 26, "max_inclusive": 70, "spawn_weight": 0.50, "pool_weight": 1.10, "liked_price_bonus": 0.15, "disliked_price_penalty": -0.15, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "good", "display_name_key": "wilde_tag_dim_appearance_good", "short_label_key": "wilde_tier_dim_appearance_good", "tag_id": "wilde_dim_appearance_good", "min_inclusive": 71, "max_inclusive": 90, "spawn_weight": 0.25, "pool_weight": 0.45, "liked_price_bonus": 0.25, "disliked_price_penalty": -0.15, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "fine", "display_name_key": "wilde_tag_dim_appearance_fine", "short_label_key": "wilde_tier_dim_appearance_fine", "tag_id": "wilde_dim_appearance_fine", "min_inclusive": 91, "max_inclusive": 100, "spawn_weight": 0.10, "pool_weight": 0.20, "liked_price_bonus": 0.40, "disliked_price_penalty": -0.20, "can_be_liked": true, "can_be_disliked": true }
+        ]
+      },
+      {
+        "dimension_id": "physique",
+        "display_name_key": "wilde_dim_physique",
+        "min_value": 1,
+        "max_value": 100,
+        "faction_liked_weights": {
+          "FACTION_LOWER_LEVEL": 2.2,
+          "FACTION_BLACK_MARKET": 1.2,
+          "FACTION_UPPER_LEVEL": 0.5,
+          "FACTION_REVOLUTION": 1.9
+        },
+        "faction_disliked_weights": {
+          "FACTION_LOWER_LEVEL": 1.4,
+          "FACTION_BLACK_MARKET": 1.0,
+          "FACTION_UPPER_LEVEL": 1.2,
+          "FACTION_REVOLUTION": 1.2
+        },
+        "tiers": [
+          { "tier_id": "weak", "display_name_key": "wilde_tag_dim_physique_weak", "short_label_key": "wilde_tier_dim_physique_weak", "tag_id": "wilde_dim_physique_weak", "min_inclusive": 1, "max_inclusive": 25, "spawn_weight": 0.15, "pool_weight": 0.35, "liked_price_bonus": 0.08, "disliked_price_penalty": -0.25, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "medium", "display_name_key": "wilde_tag_dim_physique_medium", "short_label_key": "wilde_tier_dim_physique_medium", "tag_id": "wilde_dim_physique_medium", "min_inclusive": 26, "max_inclusive": 70, "spawn_weight": 0.50, "pool_weight": 1.10, "liked_price_bonus": 0.15, "disliked_price_penalty": -0.15, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "strong", "display_name_key": "wilde_tag_dim_physique_strong", "short_label_key": "wilde_tier_dim_physique_strong", "tag_id": "wilde_dim_physique_strong", "min_inclusive": 71, "max_inclusive": 90, "spawn_weight": 0.25, "pool_weight": 0.45, "liked_price_bonus": 0.25, "disliked_price_penalty": -0.15, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "brawny", "display_name_key": "wilde_tag_dim_physique_brawny", "short_label_key": "wilde_tier_dim_physique_brawny", "tag_id": "wilde_dim_physique_brawny", "min_inclusive": 91, "max_inclusive": 100, "spawn_weight": 0.10, "pool_weight": 0.20, "liked_price_bonus": 0.40, "disliked_price_penalty": -0.20, "can_be_liked": true, "can_be_disliked": true }
+        ]
+      },
+      {
+        "dimension_id": "eloquence",
+        "display_name_key": "wilde_dim_eloquence",
+        "min_value": 1,
+        "max_value": 100,
+        "faction_liked_weights": {
+          "FACTION_LOWER_LEVEL": 0.8,
+          "FACTION_BLACK_MARKET": 1.4,
+          "FACTION_UPPER_LEVEL": 2.0,
+          "FACTION_REVOLUTION": 1.5
+        },
+        "faction_disliked_weights": {
+          "FACTION_LOWER_LEVEL": 0.9,
+          "FACTION_BLACK_MARKET": 1.8,
+          "FACTION_UPPER_LEVEL": 1.4,
+          "FACTION_REVOLUTION": 1.3
+        },
+        "tiers": [
+          { "tier_id": "clumsy", "display_name_key": "wilde_tag_dim_eloquence_clumsy", "short_label_key": "wilde_tier_dim_eloquence_clumsy", "tag_id": "wilde_dim_eloquence_clumsy", "min_inclusive": 1, "max_inclusive": 25, "spawn_weight": 0.15, "pool_weight": 0.35, "liked_price_bonus": 0.08, "disliked_price_penalty": -0.25, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "medium", "display_name_key": "wilde_tag_dim_eloquence_medium", "short_label_key": "wilde_tier_dim_eloquence_medium", "tag_id": "wilde_dim_eloquence_medium", "min_inclusive": 26, "max_inclusive": 70, "spawn_weight": 0.50, "pool_weight": 1.10, "liked_price_bonus": 0.15, "disliked_price_penalty": -0.15, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "eloquent", "display_name_key": "wilde_tag_dim_eloquence_eloquent", "short_label_key": "wilde_tier_dim_eloquence_eloquent", "tag_id": "wilde_dim_eloquence_eloquent", "min_inclusive": 71, "max_inclusive": 90, "spawn_weight": 0.25, "pool_weight": 0.45, "liked_price_bonus": 0.25, "disliked_price_penalty": -0.15, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "silver", "display_name_key": "wilde_tag_dim_eloquence_silver", "short_label_key": "wilde_tier_dim_eloquence_silver", "tag_id": "wilde_dim_eloquence_silver", "min_inclusive": 91, "max_inclusive": 100, "spawn_weight": 0.10, "pool_weight": 0.20, "liked_price_bonus": 0.40, "disliked_price_penalty": -0.20, "can_be_liked": true, "can_be_disliked": true }
+        ]
+      },
+      {
+        "dimension_id": "dexterity",
+        "display_name_key": "wilde_dim_dexterity",
+        "min_value": 1,
+        "max_value": 100,
+        "faction_liked_weights": {
+          "FACTION_LOWER_LEVEL": 1.2,
+          "FACTION_BLACK_MARKET": 1.3,
+          "FACTION_UPPER_LEVEL": 1.6,
+          "FACTION_REVOLUTION": 1.7
+        },
+        "faction_disliked_weights": {
+          "FACTION_LOWER_LEVEL": 1.2,
+          "FACTION_BLACK_MARKET": 1.1,
+          "FACTION_UPPER_LEVEL": 1.6,
+          "FACTION_REVOLUTION": 1.3
+        },
+        "tiers": [
+          { "tier_id": "clumsy", "display_name_key": "wilde_tag_dim_dexterity_clumsy", "short_label_key": "wilde_tier_dim_dexterity_clumsy", "tag_id": "wilde_dim_dexterity_clumsy", "min_inclusive": 1, "max_inclusive": 25, "spawn_weight": 0.15, "pool_weight": 0.35, "liked_price_bonus": 0.08, "disliked_price_penalty": -0.25, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "medium", "display_name_key": "wilde_tag_dim_dexterity_medium", "short_label_key": "wilde_tier_dim_dexterity_medium", "tag_id": "wilde_dim_dexterity_medium", "min_inclusive": 26, "max_inclusive": 70, "spawn_weight": 0.50, "pool_weight": 1.10, "liked_price_bonus": 0.15, "disliked_price_penalty": -0.15, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "deft", "display_name_key": "wilde_tag_dim_dexterity_deft", "short_label_key": "wilde_tier_dim_dexterity_deft", "tag_id": "wilde_dim_dexterity_deft", "min_inclusive": 71, "max_inclusive": 90, "spawn_weight": 0.25, "pool_weight": 0.45, "liked_price_bonus": 0.25, "disliked_price_penalty": -0.15, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "master", "display_name_key": "wilde_tag_dim_dexterity_master", "short_label_key": "wilde_tier_dim_dexterity_master", "tag_id": "wilde_dim_dexterity_master", "min_inclusive": 91, "max_inclusive": 100, "spawn_weight": 0.10, "pool_weight": 0.20, "liked_price_bonus": 0.40, "disliked_price_penalty": -0.20, "can_be_liked": true, "can_be_disliked": true }
+        ]
+      },
+      {
+        "dimension_id": "presentability",
+        "display_name_key": "wilde_dim_presentability",
+        "min_value": 1,
+        "max_value": 100,
+        "faction_liked_weights": {
+          "FACTION_LOWER_LEVEL": 0.6,
+          "FACTION_BLACK_MARKET": 1.0,
+          "FACTION_UPPER_LEVEL": 2.4,
+          "FACTION_REVOLUTION": 0.9
+        },
+        "faction_disliked_weights": {
+          "FACTION_LOWER_LEVEL": 0.8,
+          "FACTION_BLACK_MARKET": 1.0,
+          "FACTION_UPPER_LEVEL": 1.9,
+          "FACTION_REVOLUTION": 1.1
+        },
+        "tiers": [
+          { "tier_id": "rough", "display_name_key": "wilde_tag_dim_presentability_rough", "short_label_key": "wilde_tier_dim_presentability_rough", "tag_id": "wilde_dim_presentability_rough", "min_inclusive": 1, "max_inclusive": 25, "spawn_weight": 0.15, "pool_weight": 0.35, "liked_price_bonus": 0.08, "disliked_price_penalty": -0.25, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "medium", "display_name_key": "wilde_tag_dim_presentability_medium", "short_label_key": "wilde_tier_dim_presentability_medium", "tag_id": "wilde_dim_presentability_medium", "min_inclusive": 26, "max_inclusive": 70, "spawn_weight": 0.50, "pool_weight": 1.10, "liked_price_bonus": 0.15, "disliked_price_penalty": -0.15, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "graceful", "display_name_key": "wilde_tag_dim_presentability_graceful", "short_label_key": "wilde_tier_dim_presentability_graceful", "tag_id": "wilde_dim_presentability_graceful", "min_inclusive": 71, "max_inclusive": 90, "spawn_weight": 0.25, "pool_weight": 0.45, "liked_price_bonus": 0.25, "disliked_price_penalty": -0.15, "can_be_liked": true, "can_be_disliked": true },
+          { "tier_id": "refined", "display_name_key": "wilde_tag_dim_presentability_refined", "short_label_key": "wilde_tier_dim_presentability_refined", "tag_id": "wilde_dim_presentability_refined", "min_inclusive": 91, "max_inclusive": 100, "spawn_weight": 0.10, "pool_weight": 0.20, "liked_price_bonus": 0.40, "disliked_price_penalty": -0.20, "can_be_liked": true, "can_be_disliked": true }
+        ]
+      }
+    ]
+  },
+  "old_tag_migration": {
+    "strong": { "dimension": "physique", "tier": "strong" },
+    "enduring": { "dimension": "physique", "tier": "medium" },
+    "presentable": { "dimension": "presentability", "tier": "medium" },
+    "polite": { "dimension": "eloquence", "tier": "medium" },
+    "efficient": { "dimension": "dexterity", "tier": "medium" },
+    "tidy": { "dimension": "dexterity", "tier": "medium" },
+    "talkative": { "dimension": "eloquence", "tier": "clumsy" },
+    "clumsy": { "dimension": "dexterity", "tier": "clumsy" },
+    "sluggish": { "dimension": "physique", "tier": "weak" }
+  },
+  "equipment_tier_modifiers": {
+    "wilde_exoskeleton": { "dimension": "physique", "tier_shift": 1 }
+  }
+}

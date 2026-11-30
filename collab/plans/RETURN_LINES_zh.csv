@@ -1,0 +1,66 @@
+# 归还台词族（RETURN_LINES）——归还代表 + 员工侧回归
+
+> 审查侧撰稿 2026-11-26。修复用户指认的通用硬文本（`WildeClientOperationsService.cs:1660` 内联"已全部送回"两版）。
+> 腔调按**原雇主阵营**取（归还代表是替雇主来还人的）；{0}=单人=员工名 / 集体=人数。执行侧替换内联字符串为 `WildeText.Pick` 按 faction+isCollective 取行，无记录时回退 ll 池。
+
+## 一、单人归还（wilde_line_return_solo_<faction>_<n>，{0}=员工名）
+
+**ll**
+wilde_line_return_solo_ll_1,"{0}回来了。|东西都在，人也囫囵，工钱两清。"
+wilde_line_return_solo_ll_2,"货卸完了，{0}一直没偷懒——我看着他呢。|喏，人在柜台上，物归原主。"
+wilde_line_return_solo_ll_3,"*他把箱子搬上柜台。*|{0}，原样奉还。就损耗了点力气。"
+
+**bm**
+wilde_line_return_solo_bm_1,"{0}，完璧归赵。|账清了，别问过程。"
+wilde_line_return_solo_bm_2,"人还你，东西一样不少——这话我很少说。|{0}是个守规矩的。"
+wilde_line_return_solo_bm_3,"货办完了。|{0}闭紧了嘴，是个可造之才。给你放台上了。"
+
+**ul**
+wilde_line_return_solo_ul_1,"*他掸了掸袖口。*|{0}的活计勉强合格。按约遣返，分毫不差。"
+wilde_line_return_solo_ul_2,"合同履行完毕。|{0}手脚还算体面，东西都在你们柜台上了。"
+wilde_line_return_solo_ul_3,"说是"归还"——{0}在我那儿算得上勤勉。|替我谢谢你们经理。哦，就是你。"
+
+**rev**
+wilde_line_return_solo_rev_1,"{0}同志光荣完成任务！|我们说话算话——说放回来，就放回来。"
+wilde_line_return_solo_rev_2,"为了自由！|也为了按期归还——{0}同志干得漂亮，放回柜台了。"
+wilde_line_return_solo_rev_3,"任务结束，{0}可以回家了。|他没喊苦。我们其他人喊了。"
+
+## 二、集体归还（wilde_line_return_batch_<faction>_<n>，{0}=人数）
+
+**ll**
+wilde_line_return_batch_ll_1,"这{0}个都到齐了。|货卸完，人囫囵，都在柜台上了。"
+wilde_line_return_batch_ll_2,"老板，{0}个人全须全尾给你送回来了。|他们干的活，对得起价钱。"
+
+**bm**
+wilde_line_return_batch_bm_1,"{0}个，都在。|账清了，货清了，人还你。"
+wilde_line_return_batch_bm_2,"一批{0}个，点数吧。|都是守规矩的——你们教得好。"
+
+**ul**
+wilde_line_return_batch_ul_1,"{0}位雇员，合同期满，悉数遣返。|连一枚扣子都没留——这是我们这行的信誉。"
+wilde_line_return_batch_ul_2,"按约遣返{0}位。|表现尚可，发票已开。柜台请点收。"
+
+**rev**
+wilde_line_return_batch_rev_1,"{0}位同志圆满完成任务！|说到做到——我们从不扣留人才。"
+wilde_line_return_batch_rev_2,"凯旋！{0}位同志一个不少地回来了。|自由需要帮手，但说好了要还。"
+
+## 三、员工侧回归台词（wilde_emp_return_<tag>，STYLE_CARD §7.5 欠账清偿；建议接归还夜简报一行或容器 tooltip）
+
+wilde_emp_return_strong,"活干完了。累，但值。"
+wilde_emp_return_enduring,"熬过来了。|给我口吃的，细节明天再说。"
+wilde_emp_return_presentable,"回来了。|别让我马上再笑。"
+wilde_emp_return_polite,"礼数尽到了。|现在让我瘫一会儿。"
+wilde_emp_return_efficient,"清单核完，一件不差。|我先睡了。"
+wilde_emp_return_tidy,"他们那儿的展柜，比我们家干净。"
+wilde_emp_return_tech_handy,"泵修好了。|工钱也该修修我。"
+wilde_emp_return_discreet,"我什么都看见了吗？没有。|这就对了。"
+wilde_emp_return_gentle,"老人今天心情不错。|我也还行，就是有点软。"
+wilde_emp_return_punctual,"一分钟都没迟到。|我很满意我自己。"
+wilde_emp_return_talkative,"三天没怎么说话，快憋死了——老板你听我说，那边的伙食……"
+wilde_emp_return_clumsy,"没摔坏东西。|真的。|这次没有。"
+wilde_emp_return_sluggish,"回来了……|让我缓缓……"
+
+## 四、执行侧接入规格
+
+1. `CreateReturnClient` 内联字符串替换：按部署记录 `buyerFaction` + `isCollective` 取 `WildeText.Pick($"wilde_line_return_{(isCollective?"batch":"solo")}_{factionCode}", n)`；单人传 `name`、集体传 `count` 为 {0}；部署档案缺失时回退 `ll`。
+2. 双语：en 侧按本库直译（保留 *stage direction*；rev 口号戏仿对齐 "For freedom!"）。
+3. 员工侧：接归还夜简报（`IsInNightlyPipeline` 通道）一行，按员工自身 Tag 取——纯文案零机制。

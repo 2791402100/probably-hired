@@ -1,0 +1,230 @@
+{
+  "version": "1.1.0",
+  "occupations": [
+    {
+      "occupation_id": "foreman",
+      "faction": "FACTION_LOWER_LEVEL",
+      "display_name": "工头",
+      "display_name_key": "wilde_occ_foreman",
+      "weight": 1.2,
+      "sprite_pool": "lower",
+      "tag_bias": { "strong": 2.5, "enduring": 2.0, "efficient": 1.5 }
+    },
+    {
+      "occupation_id": "maintenance_worker",
+      "faction": "FACTION_LOWER_LEVEL",
+      "display_name": "维护工人",
+      "display_name_key": "wilde_occ_maintenance_worker",
+      "weight": 1.2,
+      "sprite_pool": "eng",
+      "tag_bias": { "tech_handy": 2.8, "enduring": 1.8, "strong": 1.4 }
+    },
+    {
+      "occupation_id": "miner",
+      "faction": "FACTION_LOWER_LEVEL",
+      "display_name": "矿工",
+      "display_name_key": "wilde_occ_miner",
+      "weight": 1.1,
+      "sprite_pool": "miner",
+      "tag_bias": { "strong": 2.6, "enduring": 2.4 }
+    },
+    {
+      "occupation_id": "ll_mechanic",
+      "faction": "FACTION_LOWER_LEVEL",
+      "display_name": "下层区修理工",
+      "display_name_key": "wilde_occ_ll_mechanic",
+      "weight": 1.1,
+      "sprite_pool": "eng",
+      "tag_bias": { "tech_handy": 3.0, "efficient": 1.6 }
+    },
+    {
+      "occupation_id": "scrap_collector",
+      "faction": "FACTION_LOWER_LEVEL",
+      "display_name": "废品收购人",
+      "display_name_key": "wilde_occ_scrap_collector",
+      "weight": 1.0,
+      "sprite_pool": "scav",
+      "tag_bias": { "strong": 2.2, "enduring": 1.8, "efficient": 1.5 }
+    },
+    {
+      "occupation_id": "sick_child_carer",
+      "faction": "FACTION_LOWER_LEVEL",
+      "display_name": "病童看护者",
+      "display_name_key": "wilde_occ_sick_child_carer",
+      "weight": 0.9,
+      "sprite_pool": "lower",
+      "tag_bias": { "gentle": 3.2, "tidy": 2.0, "polite": 1.6 }
+    },
+    {
+      "occupation_id": "water_hoarder",
+      "faction": "FACTION_LOWER_LEVEL",
+      "display_name": "囤水者",
+      "display_name_key": "wilde_occ_water_hoarder",
+      "weight": 0.9,
+      "sprite_pool": "lower",
+      "tag_bias": { "discreet": 2.5, "strong": 1.8, "enduring": 1.6 }
+    },
+    {
+      "occupation_id": "courier",
+      "faction": "FACTION_LOWER_LEVEL",
+      "display_name": "快递员",
+      "display_name_key": "wilde_occ_courier",
+      "weight": 1.0,
+      "sprite_pool": "courier",
+      "tag_bias": { "punctual": 3.0, "efficient": 2.0, "discreet": 1.5 }
+    },
+    {
+      "occupation_id": "hydro_farmer",
+      "faction": "FACTION_LOWER_LEVEL",
+      "display_name": "水培农场主",
+      "display_name_key": "wilde_occ_hydro_farmer",
+      "weight": 1.0,
+      "sprite_pool": "farmer",
+      "tag_bias": { "enduring": 2.4, "tidy": 2.0, "tech_handy": 1.8 }
+    },
+    {
+      "occupation_id": "spacer_chef",
+      "faction": "FACTION_LOWER_LEVEL",
+      "display_name": "星际客厨师",
+      "display_name_key": "wilde_occ_spacer_chef",
+      "weight": 1.0,
+      "sprite_pool": "chef",
+      "tag_bias": { "efficient": 2.4, "tidy": 2.2, "polite": 1.8 }
+    },
+    {
+      "occupation_id": "scrap_dealer",
+      "faction": "FACTION_BLACK_MARKET",
+      "display_name": "废料商人",
+      "display_name_key": "wilde_occ_scrap_dealer",
+      "weight": 1.1,
+      "sprite_pool": "bm",
+      "tag_bias": { "strong": 2.2, "efficient": 1.8, "discreet": 1.6 }
+    },
+    {
+      "occupation_id": "mercenary",
+      "faction": "FACTION_BLACK_MARKET",
+      "display_name": "雇佣兵",
+      "display_name_key": "wilde_occ_mercenary",
+      "weight": 1.1,
+      "sprite_pool": "merc",
+      "tag_bias": { "strong": 2.4, "enduring": 2.2, "punctual": 1.8 }
+    },
+    {
+      "occupation_id": "salvage_pilot",
+      "faction": "FACTION_BLACK_MARKET",
+      "display_name": "打捞船飞行员",
+      "display_name_key": "wilde_occ_salvage_pilot",
+      "weight": 1.0,
+      "sprite_pool": "bm",
+      "tag_bias": { "tech_handy": 2.8, "punctual": 2.0, "enduring": 1.6 }
+    },
+    {
+      "occupation_id": "shady_farmer",
+      "faction": "FACTION_BLACK_MARKET",
+      "display_name": "可疑的农场主",
+      "display_name_key": "wilde_occ_shady_farmer",
+      "weight": 0.9,
+      "sprite_pool": "farmer",
+      "tag_bias": { "enduring": 2.5, "discreet": 2.4, "tidy": 1.5 }
+    },
+    {
+      "occupation_id": "cartel_handler",
+      "faction": "FACTION_BLACK_MARKET",
+      "display_name": "卡特尔接头人",
+      "display_name_key": "wilde_occ_cartel_handler",
+      "weight": 1.1,
+      "sprite_pool": "cartel",
+      "tag_bias": { "discreet": 3.0, "presentable": 1.8, "polite": 1.6 }
+    },
+    {
+      "occupation_id": "ll_arms_dealer",
+      "faction": "FACTION_BLACK_MARKET",
+      "display_name": "下层区武器商人",
+      "display_name_key": "wilde_occ_ll_arms_dealer",
+      "weight": 1.0,
+      "sprite_pool": "bm",
+      "tag_bias": { "discreet": 2.8, "tech_handy": 2.2, "punctual": 1.6 }
+    },
+    {
+      "occupation_id": "ul_private_chef",
+      "faction": "FACTION_UPPER_LEVEL",
+      "display_name": "上层区私人厨师",
+      "display_name_key": "wilde_occ_ul_private_chef",
+      "weight": 1.1,
+      "sprite_pool": "chef",
+      "tag_bias": { "tidy": 2.8, "polite": 2.2, "efficient": 1.8 }
+    },
+    {
+      "occupation_id": "corpo_waste_manager",
+      "faction": "FACTION_UPPER_LEVEL",
+      "display_name": "企业废弃物管理员",
+      "display_name_key": "wilde_occ_corpo_waste_manager",
+      "weight": 1.0,
+      "sprite_pool": "upper",
+      "tag_bias": { "efficient": 2.6, "discreet": 2.2, "tidy": 1.6 }
+    },
+    {
+      "occupation_id": "station_engineer",
+      "faction": "FACTION_UPPER_LEVEL",
+      "display_name": "空间站工程师",
+      "display_name_key": "wilde_occ_station_engineer",
+      "weight": 1.0,
+      "sprite_pool": "eng",
+      "tag_bias": { "tech_handy": 3.0, "punctual": 2.0, "efficient": 1.8 }
+    },
+    {
+      "occupation_id": "mid_nurse",
+      "faction": "FACTION_UPPER_LEVEL",
+      "display_name": "中层区护士",
+      "display_name_key": "wilde_occ_mid_nurse",
+      "weight": 1.0,
+      "sprite_pool": "med",
+      "tag_bias": { "gentle": 3.0, "tidy": 2.4, "polite": 1.8 }
+    },
+    {
+      "occupation_id": "ul_servant",
+      "faction": "FACTION_UPPER_LEVEL",
+      "display_name": "上层区仆从",
+      "display_name_key": "wilde_occ_ul_servant",
+      "weight": 1.2,
+      "sprite_pool": "upper",
+      "tag_bias": { "presentable": 3.0, "polite": 2.6, "tidy": 2.0 }
+    },
+    {
+      "occupation_id": "rev_quartermaster",
+      "faction": "FACTION_REVOLUTION",
+      "display_name": "革命军军需官",
+      "display_name_key": "wilde_occ_rev_quartermaster",
+      "weight": 1.2,
+      "sprite_pool": "rev",
+      "tag_bias": { "punctual": 2.8, "discreet": 2.4, "efficient": 2.2 }
+    },
+    {
+      "occupation_id": "rev_guerrilla",
+      "faction": "FACTION_REVOLUTION",
+      "display_name": "革命军游击队",
+      "display_name_key": "wilde_occ_rev_guerrilla",
+      "weight": 1.2,
+      "sprite_pool": "rev",
+      "tag_bias": { "enduring": 2.6, "strong": 2.2, "discreet": 2.0 }
+    },
+    {
+      "occupation_id": "rev_propagandist",
+      "faction": "FACTION_REVOLUTION",
+      "display_name": "革命军宣传员",
+      "display_name_key": "wilde_occ_rev_propagandist",
+      "weight": 1.0,
+      "sprite_pool": "rev",
+      "tag_bias": { "polite": 2.4, "presentable": 2.2, "efficient": 1.8 }
+    },
+    {
+      "occupation_id": "rev_courier",
+      "faction": "FACTION_REVOLUTION",
+      "display_name": "革命军联络员",
+      "display_name_key": "wilde_occ_rev_courier",
+      "weight": 1.0,
+      "sprite_pool": "rev",
+      "tag_bias": { "discreet": 2.8, "punctual": 2.4, "enduring": 1.8 }
+    }
+  ]
+}

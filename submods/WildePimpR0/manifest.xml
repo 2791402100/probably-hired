@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>wilde_pimp_r0_probe</ID>
+  <Name>皮条客 L2 依赖验证空壳 (R0)</Name>
+  <Author>WildeTeam</Author>
+  <ModVersion>0.1.0</ModVersion>
+  <Description>R0 技术验证：测试 L2 子 Mod 通过 Prerequisites 依赖并强类型调用 L1《劳动派遣》框架。</Description>
+  <GameVersions>
+    <Version>0.46D</Version>
+    <Version>1.0.0.6</Version>
+  </GameVersions>
+  <Prerequisites>
+    <Mod>wilde_human_mod</Mod>
+  </Prerequisites>
+  <Assemblies>
+    <Assembly>WildePimpR0.dll</Assembly>
+  </Assemblies>
+  <Capabilities />
+</Manifest>

@@ -1,0 +1,49 @@
+# 求职台词族（RECRUIT_LINES）——出身（立绘池）× 特性（Tag）拼装式
+# 审查侧撰稿 2026-11-26。修复用户指认：求职文本全员一句"请你看平板"。
+# 拼装管线：[出身开场（按掷中的立绘池取）] + [自荐句 by Tag（必出一条，双 Tag 40% 加第二条）] + [期限意向 wilde_recruit_term_*（已有键）] + [看平板收尾（40%）]
+# 接线要求（开发侧）：
+#   GenerateRandomCandidate 的立绘从单一 LowerLevel 池改为【出身池掷骰】——
+#   scav(GetRandomScavSpriteName)/lower(GetRandomLowerLevelSpriteName)/miner(GetRandomMinerSpriteName)/courier(GetCourrierSpriteName)
+#   按权重（建议 30/40/15/15，入 balance.json）取池，池 id 存入 RecruitCandidateOffer；
+#   CreateRecruitCandidateClient 的 mainDialogue 按 offer.OriginPool 取 §1、按 candidate.Tags 取 §2，wilde_line_recruit_greeting 旧键退役。
+
+# === §1 出身开场（按立绘池，各池 ×3；{0}=期限意向文本，由代码以 wilde_recruit_term_* 填入末句） ===
+# -- 拾荒者（scav 池）--
+wilde_recruit_open_scav_1,"刚从废墟里刨完这一趟，手上还带着灰。|听说这儿管饭——我就来了。|{0}。"
+wilde_recruit_open_scav_2,"拾荒拾了六年，好东西越捡越少。|想找份不靠运气的活。|{0}。"
+wilde_recruit_open_scav_3,"废墟里混饭，过一天算一天。|我想换个算法。|{0}。"
+# -- 街区居民（lower 池）--
+wilde_recruit_open_lower_1,"老板您好——街面上混不下去了，想找个正经活。|{0}。"
+wilde_recruit_open_lower_2,"房租又涨了。|我需要一份工作，您需要人手——这事儿挺般配。|{0}。"
+wilde_recruit_open_lower_3,"灯牌上的蓝灯我看了三天了。|今天总算鼓起勇气进来。|{0}。"
+# -- 矿工（miner 池）--
+wilde_recruit_open_miner_1,"矿上停工三个月了。|手艺还在，力气还在，就想找个地方使。|{0}。"
+wilde_recruit_open_miner_2,"以前在矿上排班，现在排不上。|听说您这儿按天结钱。|{0}。"
+# -- 快递员（courier 池）--
+wilde_recruit_open_courier_1,"跑单的账号被封了。|腿还在，路还认得——想找份新差事。|{0}。"
+wilde_recruit_open_courier_2,"快递这行，跑得越快越不挣钱。|我想试试慢一点的活。|{0}。"
+
+# === §2 Tag 自荐句（第一人称卖自己，13 条；flaw 三条自带自嘲） ===
+wilde_recruit_pitch_strong,"我力气大，重活不挑。"
+wilde_recruit_pitch_enduring,"我能熬，连轴班顶得住。"
+wilde_recruit_pitch_presentable,"见得了人，端得了茶。"
+wilde_recruit_pitch_polite,"嘴甜，不惹客人生气。"
+wilde_recruit_pitch_efficient,"手脚快，账目分拣都能干。"
+wilde_recruit_pitch_tidy,"东西摆得齐，手也稳。"
+wilde_recruit_pitch_tech_handy,"扳手和万用表，都使得来。"
+wilde_recruit_pitch_discreet,"不该说的，我一个字不吐。"
+wilde_recruit_pitch_gentle,"脾气好，老人小孩都处得来。"
+wilde_recruit_pitch_punctual,"卡得住点，说几点到就几点到。"
+wilde_recruit_pitch_talkative,"呃，话是多了点——但活不耽误！"
+wilde_recruit_pitch_clumsy,"手脚……偶尔毛。摔坏的东西，我认赔。"
+wilde_recruit_pitch_sluggish,"我慢。|但便宜啊。"
+
+# === §3 看平板收尾（40% 概率件，×3 变体含一条纯舞台） ===
+wilde_recruit_close_1,"档案箱在柜台上，您看看平板。"
+wilde_recruit_close_2,"条件都在平板上，您过目。"
+wilde_recruit_close_3,"*他把档案箱放上柜台，搓了搓手。*"
+
+# === 附：本批顺手项 ===
+# F9 调试刷员工（WildeClientOperationsService.cs:1600 一带）ContractDaysRemaining 硬编码 7——
+# 建议改为读 ops 配置（新键 debug_spawn_contract_days 默认 7），或按当前人脉等级走同一掷骰，避免测试误导。
+# wilde_line_recruit_greeting 旧键接入拼装后退役删除。

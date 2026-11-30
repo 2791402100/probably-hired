@@ -1,0 +1,74 @@
+# 扫盲处置语料（BLIND_SPOT_CORPUS）——覆盖 BLIND_SPOT_REPORT 全部 P1/P2/P3 欠账
+# 审查侧撰稿 2026-11-26，按 STYLE_CARD 十三条军规（电报体反馈、末句刺适度、数值 {0} 索引、页内禁碎拍）。
+# 接线映射见各节注释的 file:line；en 侧照 RETURN_LINES 惯例直译。归还交接词语料在 RETURN_LINES_zh.csv（本文件不重复）。
+
+# === A. 同行商成交词（WildeSupplyAndVendorService.cs:281，内联 Dialogue 替换） ===
+wilde_line_peer_accept_1,"这批货你收好。|下周一，老时间。"
+wilde_line_peer_accept_2,"合作愉快。|东西你点清，人我从来不缺你。"
+
+# === B. 外派成交播报（WildePricingAndDeploymentService.cs，feedback 内联替换；{0}=名 {1}=天数 {2}=金额，明细由代码续拼） ===
+wilde_notify_deal_done,"外派成交：{0}，{1} 天，+{2} 信用点。"
+
+# === C. 续约面板（WildeClientOperationsService.cs:1838-1846 整版替换） ===
+wilde_ui_renew_prompt,"选个期限续上，或者放人走。|和平解约不扣声望，剩物退前台。"
+wilde_ui_renew_7,"续 7 天（-{0}）"
+wilde_ui_renew_14,"续 14 天（-{0}）"
+wilde_ui_renew_life,"签终身（-{0}）"
+wilde_ui_renew_peace,"和平解约（不扣声望）"
+
+# === D. 三叶启动面板（WildeStarterAndSanyeService.cs:363/505；:363 外层 <color> 由代码包裹，键值纯文本） ===
+wilde_story_sanye_preview,"今天开门后，头一位客人不是来买东西的。|她叫三叶，想求个收留。"
+wilde_story_sanye_accept,"收留三叶（签无限期契约）"
+
+# === E. 用药/护理反馈全家（WildeEmployeeContainerService.cs:927-1094，18 处 → 17 键，:1062/:1081 共用 care_max） ===
+wilde_feedback_invalid,"这不是能用的东西。"
+wilde_feedback_doctor_locked,"赤脚医生没请来，柜台边用不了药。"
+wilde_feedback_dead,"人没了。药救不回这个。"
+wilde_feedback_lite_block,"疲惫轻——名字里就写了，清不动疲惫。"
+wilde_feedback_injured_block,"他伤在药上。|这瓶先收着，治好了再说。"
+wilde_feedback_no_fatigue,"不疲惫。|这瓶钱省下了。"
+wilde_feedback_overdose,"过量了。|本周期安全上限已破——他伤在了自己嘴上。"
+wilde_feedback_med_taken,"疲惫清服下：疲惫 -{0}，剩 {1} 天。|本周期 {2}/{3}。"
+wilde_feedback_no_sentinel,"这位没患哨兵综合征。|针留着急用。"
+wilde_feedback_sentinel_max,"安全期已顶满 {0} 天，不用再扎。"
+wilde_feedback_sentinel_shot,"免疫宁注射：安全期 {0} → {1}。|不适解除，旧伤不忘（不可逆损伤 {2}）。"
+wilde_feedback_no_injury,"没伤。|药别当饭吃。"
+wilde_feedback_healed,"医疗用上：外伤与内伤一并治愈。"
+wilde_feedback_care_max,"今日护理已用满 {0}/{1}。|明天再说。"
+wilde_feedback_care_lux,"高档护理：满意度 +{0}，现 {1}。|今日 {2}/{3}。"
+wilde_feedback_care_basic,"基础护理：满意度 +{0}，现 {1}。|今日 {2}/{3}。"
+wilde_feedback_unusable,"这件东西，人用不上。"
+
+# === F. 面板常驻小标签（Container :627-636/218/314；LifeSupport :220/309/961；ManualUI :129） ===
+wilde_ui_container_btn_use,"使用"
+wilde_ui_container_btn_locked,"锁（医生1）"
+wilde_ui_container_btn_first,"使用首件药品"
+wilde_ui_container_btn_need_doc,"需赤脚医生1"
+wilde_ui_container_unbound,"未绑定档案"
+wilde_ui_container_pending,"待绑定员工档案"
+wilde_ui_dispenser_ready,"维生网络就绪"
+wilde_ui_loading,"载入中..."
+wilde_ui_dispenser_auto_on,"自动投喂：开"
+wilde_ui_dispenser_auto_off,"自动投喂：关"
+wilde_ui_manual_tab_error,"扩展页签渲染异常：{0}"
+
+# === G. Mod 设置面板（WildeModSettings.cs:24-35，Func<string> label 改走 WildeText） ===
+wilde_cfg_section,"调试与开发"
+wilde_cfg_devmenu,"启用专属调试后门菜单（按 F9 开关）"
+wilde_cfg_devmenu_tip,"测试阶段建议开启：游戏内一键刷测试物品、测试员工、验证结算与召唤同行商人。"
+wilde_cfg_verbose,"输出详细调试日志"
+wilde_cfg_verbose_tip,"在 Player.log 中输出《劳务派遣》L1 框架与子 Mod 挂载详情。"
+
+# === 接线映射速查（file:line → 键） ===
+# SupplyAndVendorService:281        → Pick(wilde_line_peer_accept, 2)
+# PricingAndDeployment 成交播报     → wilde_notify_deal_done(name, days, paid)
+# ClientOperations:1838/1843/1844/1845/1846 → renew_prompt / renew_7{0=cost} / renew_14 / renew_life / renew_peace
+# Sanye:363(外层color由代码包) /505 → sanye_preview / sanye_accept
+# Container:927/933/939/949/958/964/982/995/1006/1014/1024/1042/1051/1062/1071/1081/1090/1094
+#   → invalid / doctor_locked / dead / lite_block / injured_block / no_fatigue / overdose /
+#     med_taken{0减{1剩{2服{3上限} / no_sentinel / sentinel_max{0} / sentinel_shot{0前{1后{2损伤} /
+#     no_injury / healed / care_max{0用{1上限} / care_lux{0增{1现{2用{3上限} / care_max / care_basic / unusable
+# Container:627-629/636/218/314     → btn_use / btn_locked / btn_first / btn_need_doc / unbound / pending
+# LifeSupport:220/309/961          → dispenser_ready / loading / auto_on / auto_off
+# ManualUI:129                     → manual_tab_error{0=msg}
+# ModSettings:24/25/26/33/34/35    → cfg_section / cfg_devmenu(+tip) / cfg_verbose(+tip)

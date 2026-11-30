@@ -1,0 +1,368 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using WildeHumanMod.Config;
+using WildeHumanMod.Data;
+using WildeHumanMod.Employees;
+using WildeHumanMod.Items;
+using WildeHumanMod.LifeSupport;
+using WildeHumanMod.Tech;
+
+namespace WildeHumanMod.Operations
+{
+    /// <summary>
+    /// 第七阶段：商人供货池联动、屠夫暗街非法池（wilde_illicit_pool）与灰字死亡容器回收（30~45 元）
+    /// </summary>
+    public static class WildeSupplyAndVendorService
+    {
+        public const string IllicitPoolId = "wilde_illicit_pool";
+        public const string DebugButcherClientTag = "wilde_client_illicit_butcher";
+
+        private static bool _lootTablesRegistered;
+
+        /// <summary>
+        /// 挂接 ModHook.OnLootTablesLoaded：
+        /// 1. 注册独立非法池 wilde_illicit_pool（仅含假血、义乳，绝不混入任何合法物品）；
+        /// 2. 按原版分类向常规食品/医疗/日用品战利品与供货池追加权重（不改原版底层分类）。
+        /// </summary>
+        public static void OnLootTablesLoaded()
+        {
+            if (_lootTablesRegistered) return;
+
+            try
+            {
+                // 1. 注册独立暗街非法池（严格仅含非法伪造品）
+                LootRegistry.RegisterTable(
+                    ModEntry.ModId,
+                    IllicitPoolId,
+                    new (string, float)[]
+                    {
+                        (WildeItemIds.FakeBlood, 1.0f),
+                        (WildeItemIds.FakeBreast, 1.0f)
+                    }
+                );
+
+                // 2. 自动探测并向原版常规分类表追加权重
+                int patchedTables = 0;
+                var tableIds = LootRegistry.TableIds;
+                if (tableIds != null)
+                {
+                    foreach (var tableId in new List<string>(tableIds))
+                    {
+                        if (string.IsNullOrEmpty(tableId)) continue;
+                        string lower = tableId.ToLowerInvariant();
+
+                        if (lower.Contains("food") || lower.Contains("packed"))
+                        {
+                            LootRegistry.AddEntry(ModEntry.ModId, tableId, WildeItemIds.HighEnergyPack, 0.35f);
+                            patchedTables++;
+                        }
+                        else if (lower.Contains("med"))
+                        {
+                            LootRegistry.AddEntry(ModEntry.ModId, tableId, WildeItemIds.AntiFatigueDrug, 0.25f);
+                            LootRegistry.AddEntry(ModEntry.ModId, tableId, WildeItemIds.VanillaBirthControlPill, 0.30f);
+                            patchedTables++;
+                        }
+                        else if (lower.Contains("amenit") || lower.Contains("household") || lower.Contains("misc"))
+                        {
+                            LootRegistry.AddEntry(ModEntry.ModId, tableId, WildeItemIds.BasicAdultToy, 0.22f);
+                            LootRegistry.AddEntry(ModEntry.ModId, tableId, WildeItemIds.VanillaPackCondom, 0.30f);
+                            LootRegistry.AddEntry(ModEntry.ModId, tableId, WildeItemIds.VanillaToothpaste, 0.25f);
+                            LootRegistry.AddEntry(ModEntry.ModId, tableId, WildeItemIds.VanillaToiletPaper, 0.25f);
+                            patchedTables++;
+                        }
+                    }
+                }
+
+                _lootTablesRegistered = true;
+                if (WildeModSettings.DebugLogEnabled)
+                {
+                    Debug.Log($"[{ModEntry.ModDisplayName}] 供货池联动完成：已注册非法池 '{IllicitPoolId}'，并向 {patchedTables} 个原版常规表追加权重。");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[{ModEntry.ModDisplayName}] 注册供货池时警告（非致命）: {ex.Message}");
+            }
+        }
+
+        public static void ResetLootTableRegistrationFlag()
+        {
+            _lootTablesRegistered = false;
+        }
+
+        /// <summary>
+        /// 判定顾客是否为当前配置绑定的暗街供货商（默认 Butcher 匹配原版通缉犯屠夫 wanted2 / wanted2_return）
+        /// </summary>
+        public static bool IsIllicitVendor(StoreClient client)
+        {
+            if (client == null) return false;
+            if (client.IsTag(DebugButcherClientTag)) return true;
+
+            string boundId = WildeModSettings.ActiveIllicitVendorId;
+            if (string.IsNullOrWhiteSpace(boundId)) boundId = "Butcher";
+
+            string cid = client.identifier ?? string.Empty;
+            string rname = client.realName ?? string.Empty;
+
+            if (string.Equals(boundId, "Butcher", StringComparison.OrdinalIgnoreCase))
+            {
+                if (cid.Equals("wanted2", StringComparison.OrdinalIgnoreCase) ||
+                    cid.Equals("wanted2_return", StringComparison.OrdinalIgnoreCase) ||
+                    cid.IndexOf("butcher", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    rname.IndexOf("butcher", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    rname.Contains("屠夫"))
+                {
+                    return true;
+                }
+            }
+
+            // 预留外部暗街商人切换：支持按 identifier 或自定义 tag 精确匹配 IllicitVendorId
+            return cid.Equals(boundId, StringComparison.OrdinalIgnoreCase) || client.IsTag(boundId);
+        }
+
+        /// <summary>
+        /// 判定顾客是否允许收购灰字死亡容器（屠夫 / 绑定暗街商人 / 原版职业商人）
+        /// </summary>
+        public static bool IsCorpseRecycleBuyer(StoreClient client)
+        {
+            if (client == null) return false;
+            if (WildeClientOperationsService.TryGetBuyerOrder(client, out _)) return false;
+            if (IsIllicitVendor(client)) return true;
+
+            string cid = client.identifier ?? string.Empty;
+            string faction = client.clientFaction ?? string.Empty;
+
+            if (cid.StartsWith("scavGeneric", StringComparison.OrdinalIgnoreCase) ||
+                cid.StartsWith("thiefGeneric", StringComparison.OrdinalIgnoreCase) ||
+                cid.Equals("hypertech_smuggler", StringComparison.OrdinalIgnoreCase) ||
+                cid.Equals("expeditionSupplier", StringComparison.OrdinalIgnoreCase) ||
+                cid.StartsWith("courrier", StringComparison.OrdinalIgnoreCase) ||
+                faction.Equals("FACTION_BLACK_MARKET", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 计算灰字死亡容器的稳定回收价（严格从 config/wilde_balance.json 的 30~45 元区间读取）
+        /// </summary>
+        public static int GetCorpseRecyclePrice(EmployeeContainerData emp)
+        {
+            var eco = WildeBalanceConfig.Current.PricingAndEconomy;
+            int min = Math.Max(1, eco.CorpseRecyclePriceMin);
+            int max = Math.Max(min, eco.CorpseRecyclePriceMax);
+            if (emp == null || string.IsNullOrEmpty(emp.EmployeeId)) return min;
+
+            int span = max - min + 1;
+            int offset = Math.Abs(emp.EmployeeId.GetHashCode()) % span;
+            return min + offset;
+        }
+
+        /// <summary>
+        /// 当屠夫（或绑定暗街商人）到店时，若已解锁【赤脚医生 2】，摆上 wilde_illicit_pool 内的非法伪造品（严格不售任何合法物品）
+        /// </summary>
+        public static void TryStockIllicitVendorShelf(StoreClient client)
+        {
+            if (client == null || !IsIllicitVendor(client)) return;
+            if (!WildeTechTree.IsDoctor2Unlocked) return;
+            if (!PlayerStore.HasInstance || PlayerStore.Instance == null) return;
+
+            var drugsCfg = WildeBalanceConfig.Current.ConsumablesAndDrugs;
+            TryPlaceIllicitStockItem(WildeItemIds.FakeBlood, drugsCfg.FakeBloodPrice);
+            TryPlaceIllicitStockItem(WildeItemIds.FakeBreast, drugsCfg.FakeBreastPrice);
+
+            if (WildeModSettings.DebugLogEnabled)
+            {
+                Debug.Log($"[{ModEntry.ModDisplayName}] 暗街商人 [{client.displayName}] 已从 '{IllicitPoolId}' 摆出非法伪造货架（假血 {drugsCfg.FakeBloodPrice} / 义乳 {drugsCfg.FakeBreastPrice}）。");
+            }
+        }
+
+        private static void TryPlaceIllicitStockItem(string itemId, int unitPrice)
+        {
+            try
+            {
+                var item = ModHelper.SpawnItem(itemId);
+                if (item == null) return;
+                ModHelper.SetItemOwnerShip(item, false);
+                item.SetValue(Math.Max(1, unitPrice));
+                PlayerStore.Instance.TryAddDirectSellingItemToTable(item, false, false, true, 0);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[{ModEntry.ModDisplayName}] 摆出暗街货架物品 '{itemId}' 失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 为原版屠夫实例附加赤脚医生 2 非法货架与尸体收购支持（在 CreateWanted2 / CreateWanted2Return Postfix 调用）
+        /// </summary>
+        public static void EnhanceVanillaButcherClient(StoreClient butcher)
+        {
+            if (butcher == null || !WildeTechTree.IsMinistry1Unlocked) return;
+
+            if (butcher.clientBuyingTagList == null)
+            {
+                butcher.clientBuyingTagList = new List<string>();
+            }
+            if (!butcher.clientBuyingTagList.Contains(WildeItemIds.TagEmployeeContainer))
+            {
+                butcher.clientBuyingTagList.Add(WildeItemIds.TagEmployeeContainer);
+            }
+
+            var prevArrival = butcher.OnArrival;
+            butcher.OnArrival = () =>
+            {
+                prevArrival?.Invoke();
+                TryStockIllicitVendorShelf(butcher);
+            };
+        }
+
+        /// <summary>
+        /// 向原版常规拾荒商/黑市商货架追加本 Mod 合法常规补给与原版卫生避孕权重（未解锁人脉 1 前零侵入）
+        /// </summary>
+        public static void TryAppendRegularSupplierStock(string category)
+        {
+            if (!WildeTechTree.IsMinistry1Unlocked) return;
+            if (!PlayerStore.HasInstance || PlayerStore.Instance == null) return;
+
+            try
+            {
+                switch (category)
+                {
+                    case "food":
+                        if (UnityEngine.Random.value < 0.45f)
+                            PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.HighEnergyPack, false, false, true, 0);
+                        break;
+
+                    case "medical":
+                        if (UnityEngine.Random.value < 0.40f)
+                            PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.AntiFatigueDrug, false, false, true, 0);
+                        if (UnityEngine.Random.value < 0.35f)
+                            PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.VanillaBirthControlPill, false, false, true, 0);
+                        break;
+
+                    case "household":
+                        if (UnityEngine.Random.value < 0.35f)
+                            PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.BasicAdultToy, false, false, true, 0);
+                        if (UnityEngine.Random.value < 0.35f)
+                            PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.VanillaPackCondom, false, false, true, 0);
+                        if (UnityEngine.Random.value < 0.25f)
+                            PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.VanillaToothpaste, false, false, true, 0);
+                        if (UnityEngine.Random.value < 0.25f)
+                            PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.VanillaToiletPaper, false, false, true, 0);
+                        break;
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 灰字死亡容器出售给屠夫或职业商人成交后，彻底清理档案并销毁容器
+        /// </summary>
+        public static void HandleCorpseSold(GameItem corpseContainer, int paidPrice)
+        {
+            if (corpseContainer == null || !corpseContainer.IsTag(WildeItemIds.TagEmployeeContainer)) return;
+
+            var emp = WildeEmployeeContainerService.GetEmployeeData(corpseContainer);
+            if (emp == null || emp.VisualTier != EmployeeVisualTier.Grey_Dead) return;
+
+            string empId = emp.EmployeeId;
+            string empName = emp.DisplayName;
+            int price = paidPrice > 0 ? paidPrice : GetCorpseRecyclePrice(emp);
+
+            var save = WildeSaveRepository.Current;
+            save.Employees.Remove(empId);
+            save.PriorityList.Remove(empId);
+            save.PendingReturns.Remove(empId);
+            save.PendingRenewals.Remove(empId);
+            save.Deployments.RemoveAll(d => d != null && string.Equals(d.EmployeeId, empId, StringComparison.OrdinalIgnoreCase));
+
+            try
+            {
+                corpseContainer.parentInventory?.Expel(corpseContainer);
+                corpseContainer.Destroy();
+            }
+            catch { }
+
+            WildeSaveRepository.MarkDirty();
+            WildeLifeSupportService.RefreshAllDispenserVisuals();
+
+            if (PlayerStore.HasInstance)
+            {
+                PlayerStore.Instance.AddNightLog($"[死亡善后] 已将 [{empName}] 的灰字死亡容器回收处理（止损 +{price} 信用点），档案已清理。", "#AAAAAA");
+            }
+        }
+
+        /// <summary>
+        /// 供 F9 调试菜单一键测试：召唤 1 位暗街屠夫（SELLNBUY：解锁医生 2 摆假血/义乳 + 收购灰字死亡容器）
+        /// </summary>
+        public static string SummonIllicitButcherForDebug()
+        {
+            if (!PlayerStore.HasInstance || PlayerStore.Instance.storeClientManager == null)
+                return "当前未在营业商店内，无法召唤暗街屠夫。";
+
+            var client = new StoreClient();
+            client.identifier = "wanted2";
+            client.AddTag(DebugButcherClientTag);
+            client.displayName = "暗街屠夫（测试）";
+            client.realName = "屠夫";
+            client.clientFaction = "FACTION_BLACK_MARKET";
+            client.clientIntent = StoreClient.ClientIntent.SELLNBUY;
+            client.clientBuyingTagList = new List<string> { WildeItemIds.TagEmployeeContainer };
+            client.useClientBudget = false;
+            client.acceptRetailMarkup = false;
+            client.isBargainAvailable = true;
+            client.dismissable = true;
+
+            bool doc2 = WildeTechTree.IsDoctor2Unlocked;
+            client.mainDialogue = new Dialogue().SetText(
+                "暗街屠夫",
+                doc2
+                    ? "嘿老板，医生 2 的暗街假货我都摆台面上了（绝无正经货）。店里要是有断气的灰字容器，也一并拿上来我按行价收。"
+                    : "嘿老板，你还没解锁【赤脚医生 2】，非法货我先不摆。不过店里要是有断气的灰字容器，放台面上我照常 30~45 收。"
+            );
+            client.acceptDealDialogue = new Dialogue().SetText("暗街屠夫", "爽快，合作愉快。");
+
+            client.OnArrival = () => TryStockIllicitVendorShelf(client);
+            client.onItemBought = (item, cost) => HandleCorpseSold(item, cost);
+            client.CompleteClientCreation(true);
+
+            PlayerStore.Instance.storeClientManager.AddNextClient(client);
+            if (!PlayerStore.Instance.IsClientPresent())
+            {
+                try { PlayerStore.Instance.TryCallNextClient(); } catch { }
+            }
+
+            return doc2
+                ? "已召唤【暗街屠夫】进店（赤脚医生 2 已解锁：台面自动摆出假血70/义乳50，且支持 30~45 回收灰字死亡容器）。"
+                : "已召唤【暗街屠夫】进店（未解锁医生 2 暂不摆非法货架，但可立即测试 30~45 回收灰字死亡容器）。";
+        }
+
+        /// <summary>
+        /// 供 F9 调试菜单一键刷出 1 个灰字死亡容器用于测试尸体回收
+        /// </summary>
+        public static string SpawnDeadTestEmployeeForDebug()
+        {
+            var emp = new EmployeeContainerData
+            {
+                EmployeeId = $"dev_dead_{Guid.NewGuid().ToString("N").Substring(0, 6)}",
+                DisplayName = "测试员-灰字已故",
+                CargoCategory = CargoCategory.Human,
+                AppearanceBasePrice = 65,
+                ContractDaysRemaining = 0,
+                Satisfaction = 0,
+                HungerValue = 0,
+                HydrationValue = 0,
+                VisualTier = EmployeeVisualTier.Grey_Dead
+            };
+            var item = WildeEmployeeContainerService.SpawnEmployeeContainer(emp, moveToFrontCounter: true);
+            int recycle = GetCorpseRecyclePrice(emp);
+            return item != null
+                ? $"已在前台刷出灰字死亡容器 [{emp.DisplayName}]（预计屠夫/职业商回收价 {recycle} 信用点）。"
+                : "刷出灰字死亡容器失败，请确保已进入游戏存档。";
+        }
+    }
+}

@@ -1,0 +1,734 @@
+{
+  "version": "1.1.0",
+  "tag_aliases": {
+    "hardworking": "enduring"
+  },
+  "tags": [
+    {
+      "tag_id": "strong",
+      "display_name": "体格健壮",
+      "display_name_key": "wilde_tag_strong",
+      "category": "physical",
+      "pool_weight": 1.1,
+      "candidate_weight": 1.0,
+      "can_be_liked": true,
+      "can_be_disliked": true,
+      "liked_price_bonus": 0.2,
+      "disliked_price_penalty": -0.25,
+      "legal_risk_class": 0,
+      "opposite_tags": [],
+      "faction_liked_weights": {
+        "FACTION_LOWER_LEVEL": 2.2,
+        "FACTION_BLACK_MARKET": 1.3,
+        "FACTION_UPPER_LEVEL": 0.35,
+        "FACTION_REVOLUTION": 1.8
+      },
+      "faction_disliked_weights": {
+        "FACTION_LOWER_LEVEL": 0.4,
+        "FACTION_BLACK_MARKET": 0.7,
+        "FACTION_UPPER_LEVEL": 1.5,
+        "FACTION_REVOLUTION": 0.5
+      },
+      "buyer_request_lines": {
+        "FACTION_LOWER_LEVEL": [
+          "key:wilde_tag_strong_anchor_1",
+          "key:wilde_tag_strong_anchor_2",
+          "key:wilde_tag_strong_anchor_3"
+        ],
+        "FACTION_BLACK_MARKET": [
+          "key:wilde_tag_strong_anchor_1",
+          "key:wilde_tag_strong_anchor_2",
+          "key:wilde_tag_strong_anchor_3"
+        ],
+        "FACTION_UPPER_LEVEL": [
+          "key:wilde_tag_strong_anchor_1",
+          "key:wilde_tag_strong_anchor_2",
+          "key:wilde_tag_strong_anchor_3"
+        ],
+        "FACTION_REVOLUTION": [
+          "key:wilde_tag_strong_anchor_1",
+          "key:wilde_tag_strong_anchor_2",
+          "key:wilde_tag_strong_anchor_3"
+        ],
+        "default": [
+          "key:wilde_tag_strong_anchor_1",
+          "key:wilde_tag_strong_anchor_2",
+          "key:wilde_tag_strong_anchor_3"
+        ]
+      },
+      "buyer_liked_lines": {
+        "default": [
+          "key:wilde_tag_strong_liked_1"
+        ]
+      },
+      "buyer_disliked_lines": {
+        "default": [
+          "key:wilde_tag_strong_disliked_1"
+        ]
+      }
+    },
+    {
+      "tag_id": "enduring",
+      "display_name": "吃苦耐劳",
+      "display_name_key": "wilde_tag_enduring",
+      "category": "physical",
+      "pool_weight": 1.1,
+      "candidate_weight": 1.1,
+      "can_be_liked": true,
+      "can_be_disliked": true,
+      "liked_price_bonus": 0.2,
+      "disliked_price_penalty": -0.25,
+      "legal_risk_class": 0,
+      "opposite_tags": [],
+      "faction_liked_weights": {
+        "FACTION_LOWER_LEVEL": 2.0,
+        "FACTION_BLACK_MARKET": 1.3,
+        "FACTION_UPPER_LEVEL": 0.5,
+        "FACTION_REVOLUTION": 2.0
+      },
+      "faction_disliked_weights": {
+        "FACTION_LOWER_LEVEL": 0.5,
+        "FACTION_BLACK_MARKET": 0.8,
+        "FACTION_UPPER_LEVEL": 1.2,
+        "FACTION_REVOLUTION": 0.4
+      },
+      "buyer_request_lines": {
+        "FACTION_LOWER_LEVEL": [
+          "key:wilde_tag_enduring_anchor_1",
+          "key:wilde_tag_enduring_anchor_2",
+          "key:wilde_tag_enduring_anchor_3"
+        ],
+        "FACTION_BLACK_MARKET": [
+          "key:wilde_tag_enduring_anchor_1",
+          "key:wilde_tag_enduring_anchor_2",
+          "key:wilde_tag_enduring_anchor_3"
+        ],
+        "FACTION_UPPER_LEVEL": [
+          "key:wilde_tag_enduring_anchor_1",
+          "key:wilde_tag_enduring_anchor_2",
+          "key:wilde_tag_enduring_anchor_3"
+        ],
+        "FACTION_REVOLUTION": [
+          "key:wilde_tag_enduring_anchor_1",
+          "key:wilde_tag_enduring_anchor_2",
+          "key:wilde_tag_enduring_anchor_3"
+        ],
+        "default": [
+          "key:wilde_tag_enduring_anchor_1",
+          "key:wilde_tag_enduring_anchor_2",
+          "key:wilde_tag_enduring_anchor_3"
+        ]
+      },
+      "buyer_liked_lines": {
+        "default": [
+          "key:wilde_tag_enduring_liked_1"
+        ]
+      },
+      "buyer_disliked_lines": {
+        "default": [
+          "key:wilde_tag_enduring_disliked_1"
+        ]
+      }
+    },
+    {
+      "tag_id": "presentable",
+      "display_name": "仪态得体",
+      "display_name_key": "wilde_tag_presentable",
+      "category": "service",
+      "pool_weight": 1.1,
+      "candidate_weight": 1.0,
+      "can_be_liked": true,
+      "can_be_disliked": true,
+      "liked_price_bonus": 0.25,
+      "disliked_price_penalty": -0.25,
+      "legal_risk_class": 0,
+      "opposite_tags": [],
+      "faction_liked_weights": {
+        "FACTION_LOWER_LEVEL": 0.5,
+        "FACTION_BLACK_MARKET": 1.0,
+        "FACTION_UPPER_LEVEL": 2.4,
+        "FACTION_REVOLUTION": 0.8
+      },
+      "faction_disliked_weights": {
+        "FACTION_LOWER_LEVEL": 1.4,
+        "FACTION_BLACK_MARKET": 0.9,
+        "FACTION_UPPER_LEVEL": 0.4,
+        "FACTION_REVOLUTION": 1.5
+      },
+      "buyer_request_lines": {
+        "FACTION_LOWER_LEVEL": [
+          "key:wilde_tag_presentable_anchor_1",
+          "key:wilde_tag_presentable_anchor_2",
+          "key:wilde_tag_presentable_anchor_3"
+        ],
+        "FACTION_BLACK_MARKET": [
+          "key:wilde_tag_presentable_anchor_1",
+          "key:wilde_tag_presentable_anchor_2",
+          "key:wilde_tag_presentable_anchor_3"
+        ],
+        "FACTION_UPPER_LEVEL": [
+          "key:wilde_tag_presentable_anchor_1",
+          "key:wilde_tag_presentable_anchor_2",
+          "key:wilde_tag_presentable_anchor_3"
+        ],
+        "FACTION_REVOLUTION": [
+          "key:wilde_tag_presentable_anchor_1",
+          "key:wilde_tag_presentable_anchor_2",
+          "key:wilde_tag_presentable_anchor_3"
+        ],
+        "default": [
+          "key:wilde_tag_presentable_anchor_1",
+          "key:wilde_tag_presentable_anchor_2",
+          "key:wilde_tag_presentable_anchor_3"
+        ]
+      },
+      "buyer_liked_lines": {
+        "default": [
+          "key:wilde_tag_presentable_liked_1"
+        ]
+      },
+      "buyer_disliked_lines": {
+        "default": [
+          "key:wilde_tag_presentable_disliked_1"
+        ]
+      }
+    },
+    {
+      "tag_id": "polite",
+      "display_name": "礼貌周到",
+      "display_name_key": "wilde_tag_polite",
+      "category": "service",
+      "pool_weight": 1.0,
+      "candidate_weight": 1.0,
+      "can_be_liked": true,
+      "can_be_disliked": true,
+      "liked_price_bonus": 0.2,
+      "disliked_price_penalty": -0.25,
+      "legal_risk_class": 0,
+      "opposite_tags": [],
+      "faction_liked_weights": {
+        "FACTION_LOWER_LEVEL": 0.7,
+        "FACTION_BLACK_MARKET": 0.6,
+        "FACTION_UPPER_LEVEL": 2.2,
+        "FACTION_REVOLUTION": 0.9
+      },
+      "faction_disliked_weights": {
+        "FACTION_LOWER_LEVEL": 1.1,
+        "FACTION_BLACK_MARKET": 1.4,
+        "FACTION_UPPER_LEVEL": 0.4,
+        "FACTION_REVOLUTION": 1.3
+      },
+      "buyer_request_lines": {
+        "FACTION_LOWER_LEVEL": [
+          "key:wilde_tag_polite_anchor_1",
+          "key:wilde_tag_polite_anchor_2",
+          "key:wilde_tag_polite_anchor_3"
+        ],
+        "FACTION_BLACK_MARKET": [
+          "key:wilde_tag_polite_anchor_1",
+          "key:wilde_tag_polite_anchor_2",
+          "key:wilde_tag_polite_anchor_3"
+        ],
+        "FACTION_UPPER_LEVEL": [
+          "key:wilde_tag_polite_anchor_1",
+          "key:wilde_tag_polite_anchor_2",
+          "key:wilde_tag_polite_anchor_3"
+        ],
+        "FACTION_REVOLUTION": [
+          "key:wilde_tag_polite_anchor_1",
+          "key:wilde_tag_polite_anchor_2",
+          "key:wilde_tag_polite_anchor_3"
+        ],
+        "default": [
+          "key:wilde_tag_polite_anchor_1",
+          "key:wilde_tag_polite_anchor_2",
+          "key:wilde_tag_polite_anchor_3"
+        ]
+      },
+      "buyer_liked_lines": {
+        "default": [
+          "key:wilde_tag_polite_liked_1"
+        ]
+      },
+      "buyer_disliked_lines": {
+        "default": [
+          "key:wilde_tag_polite_disliked_1"
+        ]
+      }
+    },
+    {
+      "tag_id": "efficient",
+      "display_name": "高效干练",
+      "display_name_key": "wilde_tag_efficient",
+      "category": "professional",
+      "pool_weight": 1.1,
+      "candidate_weight": 1.0,
+      "can_be_liked": true,
+      "can_be_disliked": true,
+      "liked_price_bonus": 0.2,
+      "disliked_price_penalty": -0.25,
+      "legal_risk_class": 0,
+      "opposite_tags": [
+        "sluggish"
+      ],
+      "faction_liked_weights": {
+        "FACTION_LOWER_LEVEL": 1.4,
+        "FACTION_BLACK_MARKET": 1.4,
+        "FACTION_UPPER_LEVEL": 1.4,
+        "FACTION_REVOLUTION": 1.6
+      },
+      "faction_disliked_weights": {
+        "FACTION_LOWER_LEVEL": 0.7,
+        "FACTION_BLACK_MARKET": 0.7,
+        "FACTION_UPPER_LEVEL": 0.7,
+        "FACTION_REVOLUTION": 0.6
+      },
+      "buyer_request_lines": {
+        "FACTION_LOWER_LEVEL": [
+          "key:wilde_tag_efficient_anchor_1",
+          "key:wilde_tag_efficient_anchor_2",
+          "key:wilde_tag_efficient_anchor_3"
+        ],
+        "FACTION_BLACK_MARKET": [
+          "key:wilde_tag_efficient_anchor_1",
+          "key:wilde_tag_efficient_anchor_2",
+          "key:wilde_tag_efficient_anchor_3"
+        ],
+        "FACTION_UPPER_LEVEL": [
+          "key:wilde_tag_efficient_anchor_1",
+          "key:wilde_tag_efficient_anchor_2",
+          "key:wilde_tag_efficient_anchor_3"
+        ],
+        "FACTION_REVOLUTION": [
+          "key:wilde_tag_efficient_anchor_1",
+          "key:wilde_tag_efficient_anchor_2",
+          "key:wilde_tag_efficient_anchor_3"
+        ],
+        "default": [
+          "key:wilde_tag_efficient_anchor_1",
+          "key:wilde_tag_efficient_anchor_2",
+          "key:wilde_tag_efficient_anchor_3"
+        ]
+      },
+      "buyer_liked_lines": {
+        "default": [
+          "key:wilde_tag_efficient_liked_1"
+        ]
+      },
+      "buyer_disliked_lines": {
+        "default": [
+          "key:wilde_tag_efficient_disliked_1"
+        ]
+      }
+    },
+    {
+      "tag_id": "tidy",
+      "display_name": "细致整洁",
+      "display_name_key": "wilde_tag_tidy",
+      "category": "professional",
+      "pool_weight": 1.0,
+      "candidate_weight": 1.0,
+      "can_be_liked": true,
+      "can_be_disliked": true,
+      "liked_price_bonus": 0.2,
+      "disliked_price_penalty": -0.25,
+      "legal_risk_class": 0,
+      "opposite_tags": [
+        "clumsy"
+      ],
+      "faction_liked_weights": {
+        "FACTION_LOWER_LEVEL": 0.8,
+        "FACTION_BLACK_MARKET": 0.8,
+        "FACTION_UPPER_LEVEL": 2.0,
+        "FACTION_REVOLUTION": 1.0
+      },
+      "faction_disliked_weights": {
+        "FACTION_LOWER_LEVEL": 1.2,
+        "FACTION_BLACK_MARKET": 1.0,
+        "FACTION_UPPER_LEVEL": 0.5,
+        "FACTION_REVOLUTION": 1.0
+      },
+      "buyer_request_lines": {
+        "FACTION_LOWER_LEVEL": [
+          "key:wilde_tag_tidy_anchor_1",
+          "key:wilde_tag_tidy_anchor_2",
+          "key:wilde_tag_tidy_anchor_3"
+        ],
+        "FACTION_BLACK_MARKET": [
+          "key:wilde_tag_tidy_anchor_1",
+          "key:wilde_tag_tidy_anchor_2",
+          "key:wilde_tag_tidy_anchor_3"
+        ],
+        "FACTION_UPPER_LEVEL": [
+          "key:wilde_tag_tidy_anchor_1",
+          "key:wilde_tag_tidy_anchor_2",
+          "key:wilde_tag_tidy_anchor_3"
+        ],
+        "FACTION_REVOLUTION": [
+          "key:wilde_tag_tidy_anchor_1",
+          "key:wilde_tag_tidy_anchor_2",
+          "key:wilde_tag_tidy_anchor_3"
+        ],
+        "default": [
+          "key:wilde_tag_tidy_anchor_1",
+          "key:wilde_tag_tidy_anchor_2",
+          "key:wilde_tag_tidy_anchor_3"
+        ]
+      },
+      "buyer_liked_lines": {
+        "default": [
+          "key:wilde_tag_tidy_liked_1"
+        ]
+      },
+      "buyer_disliked_lines": {
+        "default": [
+          "key:wilde_tag_tidy_disliked_1"
+        ]
+      }
+    },
+    {
+      "tag_id": "tech_handy",
+      "display_name": "懂点机械",
+      "display_name_key": "wilde_tag_tech_handy",
+      "category": "professional",
+      "pool_weight": 1.0,
+      "candidate_weight": 0.9,
+      "can_be_liked": true,
+      "can_be_disliked": true,
+      "liked_price_bonus": 0.22,
+      "disliked_price_penalty": -0.25,
+      "legal_risk_class": 0,
+      "opposite_tags": [],
+      "faction_liked_weights": {
+        "FACTION_LOWER_LEVEL": 1.8,
+        "FACTION_BLACK_MARKET": 1.5,
+        "FACTION_UPPER_LEVEL": 0.6,
+        "FACTION_REVOLUTION": 1.9
+      },
+      "faction_disliked_weights": {
+        "FACTION_LOWER_LEVEL": 0.6,
+        "FACTION_BLACK_MARKET": 0.7,
+        "FACTION_UPPER_LEVEL": 1.2,
+        "FACTION_REVOLUTION": 0.5
+      },
+      "buyer_request_lines": {
+        "FACTION_LOWER_LEVEL": [
+          "key:wilde_tag_tech_handy_anchor_1",
+          "key:wilde_tag_tech_handy_anchor_2",
+          "key:wilde_tag_tech_handy_anchor_3"
+        ],
+        "FACTION_BLACK_MARKET": [
+          "key:wilde_tag_tech_handy_anchor_1",
+          "key:wilde_tag_tech_handy_anchor_2",
+          "key:wilde_tag_tech_handy_anchor_3"
+        ],
+        "FACTION_UPPER_LEVEL": [
+          "key:wilde_tag_tech_handy_anchor_1",
+          "key:wilde_tag_tech_handy_anchor_2",
+          "key:wilde_tag_tech_handy_anchor_3"
+        ],
+        "FACTION_REVOLUTION": [
+          "key:wilde_tag_tech_handy_anchor_1",
+          "key:wilde_tag_tech_handy_anchor_2",
+          "key:wilde_tag_tech_handy_anchor_3"
+        ],
+        "default": [
+          "key:wilde_tag_tech_handy_anchor_1",
+          "key:wilde_tag_tech_handy_anchor_2",
+          "key:wilde_tag_tech_handy_anchor_3"
+        ]
+      },
+      "buyer_liked_lines": {
+        "default": [
+          "key:wilde_tag_tech_handy_liked_1"
+        ]
+      },
+      "buyer_disliked_lines": {
+        "default": [
+          "key:wilde_tag_tech_handy_disliked_1"
+        ]
+      }
+    },
+    {
+      "tag_id": "discreet",
+      "display_name": "口风严实",
+      "display_name_key": "wilde_tag_discreet",
+      "category": "temperament",
+      "pool_weight": 1.1,
+      "candidate_weight": 0.9,
+      "can_be_liked": true,
+      "can_be_disliked": true,
+      "liked_price_bonus": 0.25,
+      "disliked_price_penalty": -0.25,
+      "legal_risk_class": 0,
+      "opposite_tags": [
+        "talkative"
+      ],
+      "faction_liked_weights": {
+        "FACTION_LOWER_LEVEL": 0.7,
+        "FACTION_BLACK_MARKET": 2.4,
+        "FACTION_UPPER_LEVEL": 1.5,
+        "FACTION_REVOLUTION": 2.2
+      },
+      "faction_disliked_weights": {
+        "FACTION_LOWER_LEVEL": 0.9,
+        "FACTION_BLACK_MARKET": 0.3,
+        "FACTION_UPPER_LEVEL": 0.7,
+        "FACTION_REVOLUTION": 0.4
+      },
+      "buyer_request_lines": {
+        "FACTION_LOWER_LEVEL": [
+          "key:wilde_tag_discreet_anchor_1",
+          "key:wilde_tag_discreet_anchor_2",
+          "key:wilde_tag_discreet_anchor_3"
+        ],
+        "FACTION_BLACK_MARKET": [
+          "key:wilde_tag_discreet_anchor_1",
+          "key:wilde_tag_discreet_anchor_2",
+          "key:wilde_tag_discreet_anchor_3"
+        ],
+        "FACTION_UPPER_LEVEL": [
+          "key:wilde_tag_discreet_anchor_1",
+          "key:wilde_tag_discreet_anchor_2",
+          "key:wilde_tag_discreet_anchor_3"
+        ],
+        "FACTION_REVOLUTION": [
+          "key:wilde_tag_discreet_anchor_1",
+          "key:wilde_tag_discreet_anchor_2",
+          "key:wilde_tag_discreet_anchor_3"
+        ],
+        "default": [
+          "key:wilde_tag_discreet_anchor_1",
+          "key:wilde_tag_discreet_anchor_2",
+          "key:wilde_tag_discreet_anchor_3"
+        ]
+      },
+      "buyer_liked_lines": {
+        "default": [
+          "key:wilde_tag_discreet_liked_1"
+        ]
+      },
+      "buyer_disliked_lines": {
+        "default": [
+          "key:wilde_tag_discreet_disliked_1"
+        ]
+      }
+    },
+    {
+      "tag_id": "gentle",
+      "display_name": "温和耐心",
+      "display_name_key": "wilde_tag_gentle",
+      "category": "temperament",
+      "pool_weight": 1.0,
+      "candidate_weight": 1.0,
+      "can_be_liked": true,
+      "can_be_disliked": true,
+      "liked_price_bonus": 0.2,
+      "disliked_price_penalty": -0.25,
+      "legal_risk_class": 0,
+      "opposite_tags": [],
+      "faction_liked_weights": {
+        "FACTION_LOWER_LEVEL": 1.0,
+        "FACTION_BLACK_MARKET": 0.5,
+        "FACTION_UPPER_LEVEL": 1.6,
+        "FACTION_REVOLUTION": 1.2
+      },
+      "faction_disliked_weights": {
+        "FACTION_LOWER_LEVEL": 1.0,
+        "FACTION_BLACK_MARKET": 1.5,
+        "FACTION_UPPER_LEVEL": 0.6,
+        "FACTION_REVOLUTION": 0.9
+      },
+      "buyer_request_lines": {
+        "FACTION_LOWER_LEVEL": [
+          "key:wilde_tag_gentle_anchor_1",
+          "key:wilde_tag_gentle_anchor_2",
+          "key:wilde_tag_gentle_anchor_3"
+        ],
+        "FACTION_BLACK_MARKET": [
+          "key:wilde_tag_gentle_anchor_1",
+          "key:wilde_tag_gentle_anchor_2",
+          "key:wilde_tag_gentle_anchor_3"
+        ],
+        "FACTION_UPPER_LEVEL": [
+          "key:wilde_tag_gentle_anchor_1",
+          "key:wilde_tag_gentle_anchor_2",
+          "key:wilde_tag_gentle_anchor_3"
+        ],
+        "FACTION_REVOLUTION": [
+          "key:wilde_tag_gentle_anchor_1",
+          "key:wilde_tag_gentle_anchor_2",
+          "key:wilde_tag_gentle_anchor_3"
+        ],
+        "default": [
+          "key:wilde_tag_gentle_anchor_1",
+          "key:wilde_tag_gentle_anchor_2",
+          "key:wilde_tag_gentle_anchor_3"
+        ]
+      },
+      "buyer_liked_lines": {
+        "default": [
+          "key:wilde_tag_gentle_liked_1"
+        ]
+      },
+      "buyer_disliked_lines": {
+        "default": [
+          "key:wilde_tag_gentle_disliked_1"
+        ]
+      }
+    },
+    {
+      "tag_id": "punctual",
+      "display_name": "守时守信",
+      "display_name_key": "wilde_tag_punctual",
+      "category": "temperament",
+      "pool_weight": 1.0,
+      "candidate_weight": 1.0,
+      "can_be_liked": true,
+      "can_be_disliked": true,
+      "liked_price_bonus": 0.2,
+      "disliked_price_penalty": -0.25,
+      "legal_risk_class": 0,
+      "opposite_tags": [],
+      "faction_liked_weights": {
+        "FACTION_LOWER_LEVEL": 1.2,
+        "FACTION_BLACK_MARKET": 1.4,
+        "FACTION_UPPER_LEVEL": 1.4,
+        "FACTION_REVOLUTION": 1.6
+      },
+      "faction_disliked_weights": {
+        "FACTION_LOWER_LEVEL": 0.8,
+        "FACTION_BLACK_MARKET": 0.6,
+        "FACTION_UPPER_LEVEL": 0.7,
+        "FACTION_REVOLUTION": 0.5
+      },
+      "buyer_request_lines": {
+        "FACTION_LOWER_LEVEL": [
+          "key:wilde_tag_punctual_anchor_1",
+          "key:wilde_tag_punctual_anchor_2",
+          "key:wilde_tag_punctual_anchor_3"
+        ],
+        "FACTION_BLACK_MARKET": [
+          "key:wilde_tag_punctual_anchor_1",
+          "key:wilde_tag_punctual_anchor_2",
+          "key:wilde_tag_punctual_anchor_3"
+        ],
+        "FACTION_UPPER_LEVEL": [
+          "key:wilde_tag_punctual_anchor_1",
+          "key:wilde_tag_punctual_anchor_2",
+          "key:wilde_tag_punctual_anchor_3"
+        ],
+        "FACTION_REVOLUTION": [
+          "key:wilde_tag_punctual_anchor_1",
+          "key:wilde_tag_punctual_anchor_2",
+          "key:wilde_tag_punctual_anchor_3"
+        ],
+        "default": [
+          "key:wilde_tag_punctual_anchor_1",
+          "key:wilde_tag_punctual_anchor_2",
+          "key:wilde_tag_punctual_anchor_3"
+        ]
+      },
+      "buyer_liked_lines": {
+        "default": [
+          "key:wilde_tag_punctual_liked_1"
+        ]
+      },
+      "buyer_disliked_lines": {
+        "default": [
+          "key:wilde_tag_punctual_disliked_1"
+        ]
+      }
+    },
+    {
+      "tag_id": "talkative",
+      "display_name": "话多嘴碎",
+      "display_name_key": "wilde_tag_talkative",
+      "category": "flaw",
+      "pool_weight": 1.2,
+      "candidate_weight": 0.55,
+      "can_be_liked": false,
+      "can_be_disliked": true,
+      "liked_price_bonus": null,
+      "disliked_price_penalty": -0.3,
+      "legal_risk_class": 0,
+      "opposite_tags": [
+        "discreet"
+      ],
+      "faction_liked_weights": {},
+      "faction_disliked_weights": {
+        "FACTION_LOWER_LEVEL": 1.1,
+        "FACTION_BLACK_MARKET": 2.5,
+        "FACTION_UPPER_LEVEL": 1.9,
+        "FACTION_REVOLUTION": 2.3
+      },
+      "buyer_request_lines": {},
+      "buyer_liked_lines": {},
+      "buyer_disliked_lines": {
+        "default": [
+          "key:wilde_tag_talkative_disliked_1"
+        ]
+      }
+    },
+    {
+      "tag_id": "clumsy",
+      "display_name": "毛手毛脚",
+      "display_name_key": "wilde_tag_clumsy",
+      "category": "flaw",
+      "pool_weight": 1.2,
+      "candidate_weight": 0.55,
+      "can_be_liked": false,
+      "can_be_disliked": true,
+      "liked_price_bonus": null,
+      "disliked_price_penalty": -0.3,
+      "legal_risk_class": 0,
+      "opposite_tags": [
+        "tidy"
+      ],
+      "faction_liked_weights": {},
+      "faction_disliked_weights": {
+        "FACTION_LOWER_LEVEL": 1.4,
+        "FACTION_BLACK_MARKET": 1.3,
+        "FACTION_UPPER_LEVEL": 2.4,
+        "FACTION_REVOLUTION": 1.5
+      },
+      "buyer_request_lines": {},
+      "buyer_liked_lines": {},
+      "buyer_disliked_lines": {
+        "default": [
+          "key:wilde_tag_clumsy_disliked_1"
+        ]
+      }
+    },
+    {
+      "tag_id": "sluggish",
+      "display_name": "拖沓磨蹭",
+      "display_name_key": "wilde_tag_sluggish",
+      "category": "flaw",
+      "pool_weight": 1.2,
+      "candidate_weight": 0.55,
+      "can_be_liked": false,
+      "can_be_disliked": true,
+      "liked_price_bonus": null,
+      "disliked_price_penalty": -0.25,
+      "legal_risk_class": 0,
+      "opposite_tags": [
+        "efficient"
+      ],
+      "faction_liked_weights": {},
+      "faction_disliked_weights": {
+        "FACTION_LOWER_LEVEL": 2.1,
+        "FACTION_BLACK_MARKET": 1.7,
+        "FACTION_UPPER_LEVEL": 1.5,
+        "FACTION_REVOLUTION": 1.9
+      },
+      "buyer_request_lines": {},
+      "buyer_liked_lines": {},
+      "buyer_disliked_lines": {
+        "default": [
+          "key:wilde_tag_sluggish_disliked_1"
+        ]
+      }
+    }
+  ]
+}
