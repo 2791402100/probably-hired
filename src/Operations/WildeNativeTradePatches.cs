@@ -673,7 +673,7 @@ namespace WildeHumanMod.Operations
                         limitRight
                     });
 
-                    // 2) 价格修正区：单条件维持“偏好：{0} +20% / 未触发”；多条件（L1-2）逐条渲染“要求：{0}”绿/红行
+                    // 2) 价格修正区：硬门未达标为红色，L1 软性特质未命中用默认中性色。
                     var reqTags = (order.LikedTags != null && order.LikedTags.Count > 0)
                         ? order.LikedTags
                         : (string.IsNullOrEmpty(order.LikedTag) ? new List<string>() : new List<string> { order.LikedTag });
@@ -691,10 +691,12 @@ namespace WildeHumanMod.Operations
                             string bonusText = tagBonus >= 0f ? $"+{tagBonus:P0}" : $"{tagBonus:P0}";
                             bool hit = hasEmp && WildeHumanMod.Config.WildeDimensionConfig.DoesEmployeeMatchPreferredTag(focusEmp.Tags, reqTag);
                             string leftText = WildeText.Get("wilde_negot_req_tag", tagCn);
-                            if (hasEmp && !hit) leftText = ColorWrap(leftText, TabletStyle.RED);
-                            string rightText = (hasEmp && !hit)
+                            bool missed = hasEmp && !hit;
+                            bool hardMiss = missed && order.IsMultiConditionTagRequired(reqTag);
+                            if (hardMiss) leftText = ColorWrap(leftText, TabletStyle.RED);
+                            string rightText = hardMiss
                                 ? ColorWrap(WildeText.Get("wilde_negot_missing"), TabletStyle.RED)
-                                : (hit ? bonusText : bonusText);
+                                : (missed ? untriggeredText : bonusText);
 
                             int prevCount = ___frame?.content != null ? ___frame.content.childCount : int.MaxValue;
                             _gunReqRowMethod.Invoke(__instance, new object[]

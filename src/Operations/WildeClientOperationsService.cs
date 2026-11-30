@@ -55,6 +55,11 @@ namespace WildeHumanMod.Operations
         public string DislikedTag = string.Empty;
         public List<string> LikedTags = new List<string>();
         public int ConditionCount => LikedTags != null ? LikedTags.Count : 0;
+        internal bool UseL1OrderTemplate;
+
+        internal bool IsMultiConditionTagRequired(string tagId) =>
+            !UseL1OrderTemplate || WildeDimensionConfig.TryGetDimensionTierIndex(tagId, out _, out _);
+
         public string MissingRequiredTag = string.Empty;
         public List<string> LikedTagList = new List<string>(1);
         public List<string> DislikedTagList = new List<string>(1);
@@ -87,6 +92,9 @@ namespace WildeHumanMod.Operations
 
         private static readonly Dictionary<StoreClient, DeploymentBuyerOrder> ActiveBuyerOrders =
             new Dictionary<StoreClient, DeploymentBuyerOrder>();
+
+        [ThreadStatic]
+        private static bool _useL1TemplateForNextBuyer;
 
         private static readonly Dictionary<StoreClient, RecruitCandidateOffer> ActiveRecruitOffers =
             new Dictionary<StoreClient, RecruitCandidateOffer>();
@@ -315,6 +323,7 @@ namespace WildeHumanMod.Operations
             OccupationEntry occupation,
             int desiredCount,
             int ministryTier,
+            bool useL1OrderTemplate,
             out string dislikedTag)
         {
             var likedResult = new List<string>(Math.Max(1, desiredCount));
@@ -322,17 +331,36 @@ namespace WildeHumanMod.Operations
             var defs = GetEffectiveTagDefinitions();
             if (defs.Count == 0) return likedResult;
 
+            HashSet<string> configuredTraitIds = null;
+            if (useL1OrderTemplate && desiredCount > 1 && WildeTagPoolConfig.Current?.Tags != null)
+            {
+                configuredTraitIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var entry in WildeTagPoolConfig.Current.Tags)
+                {
+                    if (entry != null) configuredTraitIds.Add(entry.TagId);
+                }
+            }
+
             var likePool = new List<DispatchTagDefinition>();
+            var traitPool = new List<DispatchTagDefinition>();
             for (int i = 0; i < defs.Count; i++)
             {
                 var d = defs[i];
                 if (d == null || !d.CanBeLiked) continue;
                 if (WildeDimensionConfig.IsMigratedLegacyTag(d.TagId)) continue;
-                likePool.Add(d);
+                if (!useL1OrderTemplate || WildeDimensionConfig.TryGetDimensionTierIndex(d.TagId, out _, out _))
+                {
+                    likePool.Add(d);
+                }
+                else if (configuredTraitIds?.Contains(d.TagId) == true &&
+                         !string.Equals(d.Category, WildeEquipmentConfig.EquipmentCategory, StringComparison.OrdinalIgnoreCase))
+                {
+                    traitPool.Add(d);
+                }
             }
-            if (likePool.Count == 0) likePool = new List<DispatchTagDefinition>(defs);
+            if (!useL1OrderTemplate && likePool.Count == 0) likePool = new List<DispatchTagDefinition>(defs);
 
-            // 人脉 3 时计算高档位阈值（按 LikedPriceBonus 降序前 1/3）
+            // 人脉 3：L1 仅对维度池计算高档阈值；共用入口保留原池及权重。
             float highTierThreshold = float.MaxValue;
             float highTierMult = 1.0f;
             if (ministryTier >= 3 && likePool.Count > 0)
@@ -363,7 +391,7 @@ namespace WildeHumanMod.Operations
                     // 职业 Tag 倾向只偏置喜好掷骰权重，不锁死、不动议价乘区（OCCUPATION_BUYERS 红线 1）
                     float occBias = WildeOccupationConfig.GetTagBiasMultiplier(occupation, d.TagId);
                     float tierBoost = 1.0f;
-                    if (ministryTier >= 3 && highTierMult > 1.0f)
+                    if (ministryTier >= 3 && highTierMult > 1.0f && (!useL1OrderTemplate || c == 0))
                     {
                         float b = WildePricingAndDeploymentService.GetEffectiveTagLikedBonus(d.TagId);
                         if (b >= highTierThreshold) tierBoost = highTierMult;
@@ -375,6 +403,8 @@ namespace WildeHumanMod.Operations
                 chosenDefs.Add(picked);
                 likedResult.Add(picked.TagId);
 
+                // L1 第一条固定从维度池抽取；其余改从固有特质池抽，不回补维度。
+                if (useL1OrderTemplate && c == 0) workingPool = traitPool;
                 workingPool.RemoveAll(cand =>
                     cand == null ||
                     string.Equals(cand.TagId, picked.TagId, StringComparison.OrdinalIgnoreCase) ||
@@ -535,7 +565,8 @@ namespace WildeHumanMod.Operations
             return "poser";
         }
 
-        private static string ResolveBuyerRequestText(List<string> likedTags, string buyerFaction, int requestedDays, string persona)
+        private static string ResolveBuyerRequestText(
+            List<string> likedTags, string buyerFaction, int requestedDays, string persona, bool useL1OrderTemplate)
         {
             string primaryTag = (likedTags != null && likedTags.Count > 0) ? likedTags[0] : string.Empty;
             string baseText = ResolveBuyerRequestText(primaryTag, buyerFaction, requestedDays, persona);
@@ -549,7 +580,7 @@ namespace WildeHumanMod.Operations
             }
             if (extraNames.Count == 0) return baseText;
 
-            if (string.Equals(persona, "hasty", StringComparison.OrdinalIgnoreCase))
+            if (!useL1OrderTemplate && string.Equals(persona, "hasty", StringComparison.OrdinalIgnoreCase))
             {
                 return baseText + "|" + WildeText.Get("wilde_negot_extra_condition_hasty", string.Join("、", extraNames));
             }
@@ -557,7 +588,8 @@ namespace WildeHumanMod.Operations
             var sb = new System.Text.StringBuilder(baseText);
             for (int i = 0; i < extraNames.Count; i++)
             {
-                sb.Append('|').Append(WildeText.Get("wilde_negot_extra_condition", extraNames[i]));
+                sb.Append('|').Append(useL1OrderTemplate ? WildeText.Get("wilde_negot_liked", extraNames[i])
+                    : WildeText.Get("wilde_negot_extra_condition", extraNames[i]));
             }
             return sb.ToString();
         }
@@ -946,7 +978,7 @@ namespace WildeHumanMod.Operations
                 int buyerCount = Math.Max(1, ops.SignSolicitBuyersCount);
                 for (int i = 0; i < buyerCount; i++)
                 {
-                    manager.AddClient(CreateDeploymentBuyerClient());
+                    manager.AddClient(CreateNativeDeploymentBuyerClient());
                 }
             }
 
@@ -996,8 +1028,26 @@ namespace WildeHumanMod.Operations
 
         #region 1. 原生人力外派雇主（严格限额、原版预算、精准报价与红字硬拒单）
 
+        private static StoreClient CreateNativeDeploymentBuyerClient()
+        {
+            // 仍经过公开无参入口，以保留下游 Harmony 的 Tag 池过滤。
+            bool previous = _useL1TemplateForNextBuyer;
+            _useL1TemplateForNextBuyer = true;
+            try
+            {
+                return CreateDeploymentBuyerClient();
+            }
+            finally
+            {
+                _useL1TemplateForNextBuyer = previous;
+            }
+        }
+
         public static StoreClient CreateDeploymentBuyerClient()
         {
+            // 进入后立即消费标记，后续回调重入公开入口仍走共享旧模板。
+            bool useL1OrderTemplate = _useL1TemplateForNextBuyer;
+            _useL1TemplateForNextBuyer = false;
             var bal = WildeBalanceConfig.Current;
             var ops = bal.Operations;
 
@@ -1032,7 +1082,7 @@ namespace WildeHumanMod.Operations
                 actualConds = 2;
             }
 
-            var likedTags = RollMultipleLikedTags(buyerFaction, occupation, actualConds, ministryTier, out string disliked);
+            var likedTags = RollMultipleLikedTags(buyerFaction, occupation, actualConds, ministryTier, useL1OrderTemplate, out string disliked);
             string liked = likedTags.Count > 0 ? likedTags[0] : string.Empty;
             bool riskBuyer = UnityEngine.Random.value < ops.BuyerRiskChance;
 
@@ -1054,6 +1104,7 @@ namespace WildeHumanMod.Operations
                 OccupationDisplayName = occupationName,
                 LikedTag = liked,
                 DislikedTag = disliked,
+                UseL1OrderTemplate = useL1OrderTemplate,
                 LikedTags = new List<string>(likedTags),
                 LikedTagList = new List<string>(likedTags),
                 DislikedTagList = string.IsNullOrEmpty(disliked) ? new List<string>() : new List<string> { disliked },
@@ -1081,7 +1132,7 @@ namespace WildeHumanMod.Operations
             client.isBargainAvailable = true;
             client.dismissable = true;
 
-            string requestText = ResolveBuyerRequestText(likedTags, buyerFaction, requestedDays, persona);
+            string requestText = ResolveBuyerRequestText(likedTags, buyerFaction, requestedDays, persona, useL1OrderTemplate);
             client.mainDialogue = WildeText.BuildMultiSentenceDialogue(client.displayName, requestText);
 
             string neutralText = ResolveBuyerReactionText("neutral", string.Empty, buyerFaction, persona);
@@ -1398,7 +1449,7 @@ namespace WildeHumanMod.Operations
                 return false;
             }
 
-            // L1-2：多条件订单（ConditionCount > 1）任一条件未达即拒收；单条件订单跳过以保留现网折价规则
+            // L1-2B：单条件保持软性；L1 多条件只硬校验维度，共享旧模板仍逐条硬校验。
             order.MissingRequiredTag = string.Empty;
             var reqLikedTags = GetEffectiveOrderLikedTags(order);
             if (reqLikedTags.Count > 1)
@@ -1407,7 +1458,7 @@ namespace WildeHumanMod.Operations
                 for (int i = 0; i < reqLikedTags.Count; i++)
                 {
                     string reqTag = reqLikedTags[i];
-                    if (string.IsNullOrEmpty(reqTag)) continue;
+                    if (string.IsNullOrEmpty(reqTag) || !order.IsMultiConditionTagRequired(reqTag)) continue;
                     bool hit = WildeDimensionConfig.DoesEmployeeMatchPreferredTag(empTags, reqTag);
                     if (!hit)
                     {
@@ -2421,7 +2472,7 @@ namespace WildeHumanMod.Operations
             if (!PlayerStore.HasInstance || PlayerStore.Instance.storeClientManager == null)
                 return "当前未在营业商店内，无法召唤外派雇主。";
 
-            var client = CreateDeploymentBuyerClient();
+            var client = CreateNativeDeploymentBuyerClient();
             PlayerStore.Instance.storeClientManager.AddNextClient(client);
             if (!PlayerStore.Instance.IsClientPresent())
             {
