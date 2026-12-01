@@ -110,7 +110,7 @@ namespace WildeHumanMod.LifeSupport
             int level = GetDispenserUpgradeLevel(target);
             int required = GetDispenserUpgradePartsRequired(level);
             int progress = GetDispenserUpgradeProgress(target) + 1;
-            int partValue = electronicPart.unitValue;
+            long partValue = electronicPart.unitValue;
             if (electronicPart.unitCount > 1)
                 electronicPart.SetAmount(electronicPart.unitCount - 1);
             else
