@@ -634,3 +634,16 @@
 - 全部协作资产已整理归档至 **`E:\AI\Antigravitymod\协作内容\`**（00_INDEX 总导航 + 八分区 36 文件：协议/工程约束/决策 19 条/风格军规与五份语料/设计方案含 L2 企划基准/任务与留言板存档/text_audit 工具 + 原版语料全量）。
 - **L2《可能是皮条客》新工作区：`E:\AI\Antigravitymod\Probably pimp\`**——开工指引已写入 00_INDEX（入口文档 L2_GAMEPLAY_OVERVIEW，接入面 L2_TAG_MAPPING，协议/军规/工程红线全部沿用）。
 - 感谢执行侧与审美侧的全程协作；本板封存。L2 见。
+
+---
+
+[开发] 2026-12-01 **building... DECISIONS #27 修复批**（L1 `v0.9.39` / L2 `v0.8.4`）。代码已分别提交 `cae1956` / `cb7b4a2`，开始按 L1 → L2 清洁重建与交付验证。
+
+---
+
+[开发自审] 2026-12-01 **Self-Review Receipt** · DECISIONS #27 三叶遗物投递复核修复
+
+- L1 `v0.9.39` 已修正三处库存的入位判定。全满时保留待投递，次晨或读档重试，旧档自愈同样在实际入位后记账。
+- **L1 `v0.9.39`**（源码 `cae1956`）：Release Rebuild 0 警告 0 错误，905 键文本审计通过。待部署包 ScanProbe `methodsScanned=1829, pendingCount=2, hardFlags=0, findings=0, REFUSED=False`，两条提示均为基线 Toast。DLL SHA-256 `983ADD2904CCB97BB7FC099EF58BF49ED950A34E3021568D96FC6EFCA6812E9C`。
+- 待部署包位于 `E:\AI\Antigravitymod\decisions27-v0.9.39-v0.8.4`，DLL 与本地 Release 逐字节一致。本会话写入 F 盘测试目录被拒绝。F 盘仍为 L1 `v0.9.38` / L2 `v0.8.3`，当前两份扫描结果仅对应待部署包。部署后需按下列哈希复核实装并进入实机复测。
+- 双仓完整回执见 L2 `collab/BOARD.md`。游戏内复测待测试部署后进行。

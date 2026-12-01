@@ -32,3 +32,9 @@
 | B2 职业雇佣者 + 平板绿红迁移 + 对症拒收 | done | 2026-11-26 | v0.9.11：`wilde_occupations.json`（23 职业表现层 + Tag 倾向偏置，不新增价格轴）+ 原版 `GunRequirementRow` 实时逐行绿红迁移（置顶种族行 + 五条独立拒绝行 + 喜好/厌恶/状态富文本上色）+ `wilde_reject_*` 按红行择句；388 键全绿、`ScanProbe` 1210 方法 `REFUSED=False` |
 | B2.5 平板显色统一 + 职业服装纠偏 + VENDOR_CHANNELS 渠道落地 | done | 2026-11-26 | v0.9.13：平板正/负 Tag 统一“未触发黑字/偏好绿字/厌恶红字”；`wilde_occupations.json v1.1.0` 迁水培农场主/星际客厨师回下层并全职业挂接原版专属服装池；落地 `VENDOR_CHANNELS` 疲惫清 8000 咖啡因双轨合成 + 新物品「疲惫轻」（降饱和贴图+白名单禁派遣+化学扫描兼容）+ 同行商固定 3 瓶/小偷夹带彩蛋 + Dr. Jackson 官方钩子铺货营养机；394 键全绿、`ScanProbe` 1222 方法 `REFUSED=False` |
 | L1-2B 订单条件模板（L1 `v0.9.37`） | 待实测 | 2026-11-30 | 原生劳务单 1 维度 + N-1 互斥去重特质；多条件只硬查维度，特质未命中中性；厌恶照旧，L2 共享入口保持旧语义。Release 0 警告 0 错误；904 键 `AUDIT PASS`；已部署，SHA256 `53668B679EB8AF77ECC6F78FABF22DA114B65FC9C3739F72D1BEBC07715079F3`；ScanProbe `methodsScanned=1821, capabilities=[], hardFlags=0, findings=0, REFUSED=False`，另有 2 条与基线相同的 Toast 提示。 |
+
+## 2026-12-01 DECISIONS #27 三叶遗物投递复核修复
+
+- 代码完成。按主货架、后仓、前台查找空位，确认实际放入后才清空待投递标记；三处都无位时销毁未落位的临时物品，保留次晨或读档重试，并兼容旧档补发。
+- **L1 `v0.9.39`**（源码 `cae1956`）：Release Rebuild 0 警告 0 错误，905 键文本审计通过。待部署包 ScanProbe `methodsScanned=1829, pendingCount=2, hardFlags=0, findings=0, REFUSED=False`，两条提示均为基线 Toast。DLL SHA-256 `983ADD2904CCB97BB7FC099EF58BF49ED950A34E3021568D96FC6EFCA6812E9C`。
+- 待部署包位于 `E:\AI\Antigravitymod\decisions27-v0.9.39-v0.8.4`，DLL 与本地 Release 逐字节一致。本会话写入 F 盘测试目录被拒绝。F 盘仍为 L1 `v0.9.38` / L2 `v0.8.3`，当前两份扫描结果仅对应待部署包。部署后需按下列哈希复核实装并进入实机复测。
