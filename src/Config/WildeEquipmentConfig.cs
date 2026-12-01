@@ -16,7 +16,7 @@ namespace WildeHumanMod.Config
     public class WildeEquipmentConfig
     {
         public const string RelativeConfigPath = "config/wilde_equipment.json";
-        public const string CurrentSchemaVersion = "1.0.0";
+        public const string CurrentSchemaVersion = "1.1.0";
         public const string EquipmentCategory = "equipment";
 
         public static readonly string[] OrderedSlotKeys =
@@ -51,6 +51,17 @@ namespace WildeHumanMod.Config
         {
             try
             {
+                var upgraded = ReadLegacyEquipmentConfig(modId);
+                if (upgraded != null)
+                {
+                    upgraded.EnsureNonNullAndRebuildLookups();
+                    Current = upgraded;
+                    LoadedSource = "MigratedModDataFolder";
+                    try { WildeConfigFiles.WriteDefault(modId, RelativeConfigPath, Current); }
+                    catch (Exception ex) { Debug.LogWarning(ex.Message); }
+                    return Current;
+                }
+
                 string rawJson = WildeConfigFiles.ReadVersioned<WildeEquipmentConfig>(
                     modId, RelativeConfigPath, CurrentSchemaVersion, config => config.Version, out var source);
                 if (source != null) LoadedSource = source;
@@ -84,6 +95,39 @@ namespace WildeHumanMod.Config
 
             Current.EnsureNonNullAndRebuildLookups();
             return Current;
+        }
+
+        private static WildeEquipmentConfig ReadLegacyEquipmentConfig(string modId)
+        {
+            if (!ModHelper.ModDataFileExists(modId, RelativeConfigPath)) return null;
+            string raw = ModHelper.ReadModDataFileText(modId, RelativeConfigPath);
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+            var legacy = JsonConvert.DeserializeObject<WildeEquipmentConfig>(raw);
+            if (legacy?.Version != "1.0.0" || legacy.Equipment == null || legacy.Equipment.Count == 0) return null;
+
+            foreach (var item in CreateDefault().Equipment)
+            {
+                var existing = legacy.Equipment.Find(entry =>
+                    entry != null && string.Equals(entry.Identifier, item.Identifier, StringComparison.OrdinalIgnoreCase));
+                if (existing == null)
+                {
+                    if (item.Identifier == WildeItemIds.HeadBeautifier ||
+                        item.Identifier == WildeItemIds.PostureCorrector ||
+                        item.Identifier == WildeItemIds.TeleprompterGoggles)
+                    {
+                        legacy.Equipment.Add(item);
+                    }
+                    continue;
+                }
+
+                if ((item.Identifier == WildeItemIds.Exoskeleton && existing.SpriteKey == WildeItemIds.AntiFatigueLite) ||
+                    (item.Identifier == WildeItemIds.DisguiseSticker && existing.SpriteKey == WildeItemIds.SanyeCloverHairpin))
+                {
+                    existing.SpriteKey = item.SpriteKey;
+                }
+            }
+            legacy.Version = CurrentSchemaVersion;
+            return legacy;
         }
 
         public static bool TryGetEquipment(string itemId, out EquipmentItemEntry entry)
@@ -266,7 +310,7 @@ namespace WildeHumanMod.Config
                             new EquipmentTierModifierRule { Dimension = "physique", TierShift = 1 }
                         },
                         Price = 120,
-                        SpriteKey = WildeItemIds.AntiFatigueLite
+                        SpriteKey = WildeItemIds.Exoskeleton
                     },
                     new EquipmentItemEntry
                     {
@@ -280,7 +324,55 @@ namespace WildeHumanMod.Config
                         GrantTags = new List<string> { "equipment_disguise" },
                         TierModifiers = new List<EquipmentTierModifierRule>(),
                         Price = 30,
-                        SpriteKey = WildeItemIds.SanyeCloverHairpin
+                        SpriteKey = WildeItemIds.DisguiseSticker
+                    },
+                    new EquipmentItemEntry
+                    {
+                        Identifier = WildeItemIds.HeadBeautifier,
+                        DisplayNameKey = "wilde_item_head_beautifier_name",
+                        DescKey = "wilde_item_head_beautifier_desc",
+                        FlavorKey = "wilde_item_head_beautifier_flavor",
+                        Slot = WildeItemIds.EquipSlotHead,
+                        Lifecycle = "durable",
+                        MaxDurability = 5,
+                        TierModifiers = new List<EquipmentTierModifierRule>
+                        {
+                            new EquipmentTierModifierRule { Dimension = "appearance", TierShift = 1 }
+                        },
+                        Price = 120,
+                        SpriteKey = WildeItemIds.HeadBeautifier
+                    },
+                    new EquipmentItemEntry
+                    {
+                        Identifier = WildeItemIds.PostureCorrector,
+                        DisplayNameKey = "wilde_item_posture_corrector_name",
+                        DescKey = "wilde_item_posture_corrector_desc",
+                        FlavorKey = "wilde_item_posture_corrector_flavor",
+                        Slot = WildeItemIds.EquipSlotTorso,
+                        Lifecycle = "durable",
+                        MaxDurability = 5,
+                        TierModifiers = new List<EquipmentTierModifierRule>
+                        {
+                            new EquipmentTierModifierRule { Dimension = "presentability", TierShift = 1 }
+                        },
+                        Price = 120,
+                        SpriteKey = WildeItemIds.PostureCorrector
+                    },
+                    new EquipmentItemEntry
+                    {
+                        Identifier = WildeItemIds.TeleprompterGoggles,
+                        DisplayNameKey = "wilde_item_teleprompter_goggles_name",
+                        DescKey = "wilde_item_teleprompter_goggles_desc",
+                        FlavorKey = "wilde_item_teleprompter_goggles_flavor",
+                        Slot = WildeItemIds.EquipSlotHead,
+                        Lifecycle = "durable",
+                        MaxDurability = 5,
+                        TierModifiers = new List<EquipmentTierModifierRule>
+                        {
+                            new EquipmentTierModifierRule { Dimension = "eloquence", TierShift = 1 }
+                        },
+                        Price = 120,
+                        SpriteKey = WildeItemIds.TeleprompterGoggles
                     }
                 },
                 EquipmentTagBonuses = new Dictionary<string, EquipmentTagBonusEntry>(StringComparer.OrdinalIgnoreCase)

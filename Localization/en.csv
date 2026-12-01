@@ -971,3 +971,13 @@ wilde_brief_dispenser_discard_done,"Discarded {0} mL; water buffer is now empty.
 wilde_feedback_carry_only,"This item is a carry-along supply; leave it in the supply slot—no need to use it."
 wilde_feedback_slot_empty,"Slot is empty; insert medicine or supplies first."
 wilde_reject_reason_wrong_tag_any,"Matches none of the buyer's preferred requirements"
+wilde_item_head_beautifier_name,Head-Mounted Beautifier
+wilde_item_head_beautifier_desc,"Micro-current facial shaper worn on the head slot. Raises Appearance by 1 tier while equipped (loses 1 durability per deployed night, max 5 nights)."
+wilde_item_head_beautifier_flavor,Surplus studio lift-ring from Upper District. Three volts tightens the jawline and forces a pleasant smile.
+wilde_item_posture_corrector_name,Posture Corrector
+wilde_item_posture_corrector_desc,"Linked posture brace worn on the torso slot. Raises Presentability by 1 tier while equipped (loses 1 durability per deployed night, max 5 nights)."
+wilde_item_posture_corrector_flavor,Old finishing-school metal brace that locks the shoulder blades past five degrees of slouch. Won't stand straight? Physics will help.
+wilde_item_teleprompter_goggles_name,Teleprompter Goggles
+wilde_item_teleprompter_goggles_desc,"Mint-tinted HUD goggles worn on the head slot. Raises Eloquence by 1 tier while equipped (loses 1 durability per deployed night, max 5 nights)."
+wilde_item_teleprompter_goggles_flavor,Scrolls three hundred small-talk scripts and ledger jargon across the lens. Just don't read the stage directions aloud.
+wilde_tip_dispenser_upgrade_progress,Upgrade progress: {0}/{1} ({2} electronic parts remaining)

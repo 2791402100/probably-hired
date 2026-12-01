@@ -244,6 +244,9 @@ namespace WildeHumanMod.Config
         [JsonProperty("dispenser_max_upgrade_level")]
         public int DispenserMaxUpgradeLevel { get; set; } = 3;
 
+        [JsonProperty("dispenser_upgrade_parts_by_level")]
+        public int[] DispenserUpgradePartsByLevel { get; set; } = new[] { 3, 5, 12 };
+
         [JsonProperty("dispenser_max_energy_kcal_by_level")]
         public int[] DispenserMaxEnergyKcalByLevel { get; set; } = new[] { 20000, 80000, 250000, 1000000 };
 

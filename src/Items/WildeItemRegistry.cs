@@ -217,6 +217,13 @@ namespace WildeHumanMod.Items
             {
                 int nextKcal = WildeLifeSupportService.GetMaxEnergyKcalForLevel(lv + 1);
                 int nextWater = WildeLifeSupportService.GetMaxWaterMlForLevel(lv + 1);
+                int progress = WildeLifeSupportService.GetDispenserUpgradeProgress(item);
+                int required = WildeLifeSupportService.GetDispenserUpgradePartsRequired(lv);
+                builder.AddLine(
+                    WildeText.Get("wilde_tip_dispenser_upgrade_progress", progress, required, required - progress),
+                    ignoreEmpty: true,
+                    RenderHandler.ColorPalette.LightBlue
+                );
                 builder.AddLine(
                     WildeText.Get("wilde_tip_dispenser_upgrade_hint", lv + 1, nextKcal.ToString("N0"), nextWater.ToString("N0")),
                     ignoreEmpty: true,

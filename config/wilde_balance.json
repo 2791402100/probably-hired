@@ -36,6 +36,7 @@
     "dispenser_daily_power_cost": 3,
     "hunger_thirst_discomfort_threshold_pct": 30,
     "dispenser_max_upgrade_level": 3,
+    "dispenser_upgrade_parts_by_level": [3, 5, 12],
     "dispenser_max_energy_kcal_by_level": [20000, 80000, 250000, 1000000],
     "dispenser_max_water_ml_by_level": [15000, 60000, 200000, 1000000],
     "manual_feed_kcal_per_100_hunger": 4000,

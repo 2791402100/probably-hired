@@ -971,3 +971,13 @@ wilde_brief_dispenser_discard_done,"已废弃排水 {0} mL，饮水池已清空�
 wilde_feedback_carry_only,"该物品为外派/风月携带用品，放入用品栏即可，无需使用。"
 wilde_feedback_slot_empty,"该槽位为空，请先放入药品或日用品。"
 wilde_reject_reason_wrong_tag_any,"未命中买主任何一项偏好要求"
+wilde_item_head_beautifier_name,头戴式美化仪
+wilde_item_head_beautifier_desc,穿戴在头面部装备槽的微电流塑颜环。穿戴期间「容貌」维度提升 1 档（外派每夜消耗 1 耐久，上限 5 晚）。
+wilde_item_head_beautifier_flavor,上层区影棚淘汰的紧肤箍，扣紧下颌线只需三伏特，顺便还能让苦瓜脸强行微笑。
+wilde_item_posture_corrector_name,姿态校正仪
+wilde_item_posture_corrector_desc,穿戴在躯干装备槽的连动矫正架。穿戴期间「仪态」维度提升 1 档（外派每夜消耗 1 耐久，上限 5 晚）。
+wilde_item_posture_corrector_flavor,礼仪学院的旧式金属支具，驼背超过五度就卡住肩胛骨。站不直？物理帮你直。
+wilde_item_teleprompter_goggles_name,提词器眼镜
+wilde_item_teleprompter_goggles_desc,穿戴在头面部装备槽的薄荷绿光显目镜。穿戴期间「口才」维度提升 1 档（外派每夜消耗 1 耐久，上限 5 晚）。
+wilde_item_teleprompter_goggles_flavor,镜片内侧实时滚动三百套寒暄话术和账房黑话。只要别把括弧里的语气词念出来就行。
+wilde_tip_dispenser_upgrade_progress,扩容进度：{0}/{1}（还需 {2} 个电子元件）

@@ -38,6 +38,9 @@ namespace WildeHumanMod.Items
         // --- L1-1 人形装备首装与部位槽常量 ---
         public const string Exoskeleton = "wilde_exoskeleton";
         public const string DisguiseSticker = "wilde_disguise_sticker";
+        public const string HeadBeautifier = "wilde_head_beautifier";
+        public const string PostureCorrector = "wilde_posture_corrector";
+        public const string TeleprompterGoggles = "wilde_teleprompter_goggles";
         public const string EquipSlotHead = "head";
         public const string EquipSlotTorso = "torso";
         public const string EquipSlotArms = "arms";
@@ -76,7 +79,10 @@ namespace WildeHumanMod.Items
             AntiFatigueLite,
             SanyeCloverHairpin,
             Exoskeleton,
-            DisguiseSticker
+            DisguiseSticker,
+            HeadBeautifier,
+            PostureCorrector,
+            TeleprompterGoggles
         };
     }
 }

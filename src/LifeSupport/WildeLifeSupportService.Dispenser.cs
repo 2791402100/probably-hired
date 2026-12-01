@@ -86,19 +86,53 @@ namespace WildeHumanMod.LifeSupport
             return GetDispenserUpgradeLevel(target) < GetMaxUpgradeLevel();
         }
 
+        private const string TagDispenserUpgradeProgress = "WILDE_DISPENSER_UPG_PROG_INT";
+
+        public static int GetDispenserUpgradePartsRequired(int level)
+        {
+            var costs = WildeBalanceConfig.Current.LifeSupport.DispenserUpgradePartsByLevel;
+            if (costs == null || costs.Length == 0)
+                return level <= 0 ? 3 : level == 1 ? 5 : 12;
+            return Math.Max(1, costs[Mathf.Clamp(level, 0, costs.Length - 1)]);
+        }
+
+        public static int GetDispenserUpgradeProgress(GameItem dispenser)
+        {
+            if (dispenser == null || !dispenser.IsTag(TagDispenserUpgradeProgress)) return 0;
+            return Mathf.Clamp(dispenser.GetTagReadonly(TagDispenserUpgradeProgress).GetInt(), 0,
+                GetDispenserUpgradePartsRequired(GetDispenserUpgradeLevel(dispenser)) - 1);
+        }
+
         public static bool TryUpgradeDispenser(GameItem target, GameItem electronicPart)
         {
             if (electronicPart == null || !CanUpgradeDispenser(target, electronicPart)) return false;
 
-            int nextLv = GetDispenserUpgradeLevel(target) + 1;
-            target.ModifyTag(TagDispenserUpgradeLevel, t => t.Enable().SetInt(nextLv), false);
-            target.unitValue += electronicPart.unitValue;
+            int level = GetDispenserUpgradeLevel(target);
+            int required = GetDispenserUpgradePartsRequired(level);
+            int progress = GetDispenserUpgradeProgress(target) + 1;
+            int partValue = electronicPart.unitValue;
+            if (electronicPart.unitCount > 1)
+                electronicPart.SetAmount(electronicPart.unitCount - 1);
+            else
+                electronicPart.Destroy();
 
-            try { StartingPerkContent.ConsumeUpgradeMaterial(electronicPart); }
-            catch { WildeEmployeeContainerService.RemoveConsumableAfterUse(electronicPart); }
+            bool upgraded = progress >= required;
+            target.ModifyTag(TagDispenserUpgradeProgress, t => t.Enable().SetInt(upgraded ? 0 : progress), false);
+            int nextLv = level + 1;
+            if (upgraded)
+                target.ModifyTag(TagDispenserUpgradeLevel, t => t.Enable().SetInt(nextLv), false);
+            target.unitValue += partValue;
 
             try { AudioManager.Instance?.TryPlayOne("ratchet", "click_vintage"); } catch { }
             try { target.Validate(); } catch { }
+
+            if (!upgraded)
+            {
+                string progressText = WildeText.Get("wilde_tip_dispenser_upgrade_progress", progress, required, required - progress);
+                RefreshDispenserVisual(target, progressText);
+                WildeToast.Show(progressText, RenderHandler.ColorPalette.LightCyan);
+                return true;
+            }
 
             int newKcal = GetMaxEnergyKcalForLevel(nextLv);
             int newWater = GetMaxWaterMlForLevel(nextLv);

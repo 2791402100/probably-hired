@@ -54,6 +54,9 @@ namespace WildeHumanMod.Operations
                             LootRegistry.AddEntry(ModEntry.ModId, tableId, WildeItemIds.VanillaToothpaste, 0.25f);
                             LootRegistry.AddEntry(ModEntry.ModId, tableId, WildeItemIds.VanillaToiletPaper, 0.25f);
                             LootRegistry.AddEntry(ModEntry.ModId, tableId, WildeItemIds.DisguiseSticker, 0.15f);
+                            LootRegistry.AddEntry(ModEntry.ModId, tableId, WildeItemIds.HeadBeautifier, 0.15f);
+                            LootRegistry.AddEntry(ModEntry.ModId, tableId, WildeItemIds.PostureCorrector, 0.15f);
+                            LootRegistry.AddEntry(ModEntry.ModId, tableId, WildeItemIds.TeleprompterGoggles, 0.15f);
                             patchedTables++;
                         }
                         else if (lower.Contains("tool") || lower.Contains("tech") || lower.Contains("mech") || lower.Contains("hardware"))
@@ -346,6 +349,14 @@ namespace WildeHumanMod.Operations
                             PlayerStore.Instance.TryAddDirectSellingItemToTable(entry.ItemId, false, false, true, 0);
                         }
                     }
+                }
+
+                if (UnityEngine.Random.value < 0.45f)
+                {
+                    int selection = UnityEngine.Random.Range(0, 3);
+                    string id = selection == 0 ? WildeItemIds.HeadBeautifier :
+                        selection == 1 ? WildeItemIds.PostureCorrector : WildeItemIds.TeleprompterGoggles;
+                    PlayerStore.Instance.TryAddDirectSellingItemToTable(id, false, false, true, 0);
                 }
 
                 // 预留给后续版本与子 Mod 通过 ILaborDispatchApi.RegisterVendorStock("peer_merchant", ...) 追加额外商品
