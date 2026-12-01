@@ -685,10 +685,11 @@ namespace WildeHumanMod.Story
             var save = WildeSaveRepository.Current;
             if (save.SanyeRelicDropped || save.PendingSanyeRelicDelivery) return false;
 
+            save.PendingSanyeRelicDelivery = true;
+            WildeSaveRepository.MarkDirty();
+
             if (WildeHumanMod.Operations.WildeDailyBriefing.IsInNightlyPipeline)
             {
-                save.PendingSanyeRelicDelivery = true;
-                WildeSaveRepository.MarkDirty();
                 WildeHumanMod.Operations.WildeDailyBriefing.AddLine(WildeText.Get("wilde_brief_sanye_relic"));
                 return true;
             }
@@ -705,7 +706,16 @@ namespace WildeHumanMod.Story
             var save = WildeSaveRepository.Current;
             if (save == null) return;
 
-            if (save.PendingSanyeRelicDelivery && !save.SanyeRelicDropped)
+            if (save.PendingSanyeRelicDelivery || (save.SanyeRelicDropped && !save.SanyeRelicDeliveryHealed))
+            {
+                if (IsPlayerHoldingSanyeRelic())
+                {
+                    CompleteSanyeRelicDelivery(save);
+                    return;
+                }
+            }
+
+            if (save.PendingSanyeRelicDelivery)
             {
                 DeliverSanyeRelicNow(save, showLog: true);
                 return;
@@ -713,13 +723,6 @@ namespace WildeHumanMod.Story
 
             if (save.SanyeRelicDropped && !save.SanyeRelicDeliveryHealed)
             {
-                if (IsPlayerHoldingSanyeRelic())
-                {
-                    save.SanyeRelicDeliveryHealed = true;
-                    WildeSaveRepository.MarkDirty();
-                    return;
-                }
-
                 bool sanyeDead = save.Employees != null &&
                                  save.Employees.TryGetValue(SanyeEmployeeId, out var sanyeEmp) &&
                                  sanyeEmp != null &&
@@ -728,6 +731,8 @@ namespace WildeHumanMod.Story
                                  (save.Employees == null || !save.Employees.ContainsKey(SanyeEmployeeId));
                 if (sanyeDead || sanyeGone)
                 {
+                    save.PendingSanyeRelicDelivery = true;
+                    WildeSaveRepository.MarkDirty();
                     DeliverSanyeRelicNow(save, showLog: true);
                 }
             }
@@ -736,35 +741,23 @@ namespace WildeHumanMod.Story
         private static bool DeliverSanyeRelicNow(WildeSaveState save, bool showLog)
         {
             if (save == null) return false;
+            GameItem relic = null;
             try
             {
-                var relic = ModHelper.SpawnItem(WildeItemIds.SanyeCloverHairpin);
+                relic = ModHelper.SpawnItem(WildeItemIds.SanyeCloverHairpin);
                 if (relic == null) return false;
 
                 ModHelper.SetItemOwnerShip(relic, true);
-                bool placed = false;
-                if (EmporiumEntry.Instance != null)
+                var store = EmporiumEntry.Instance;
+                if (store == null ||
+                    !(TryPlaceSanyeRelic(store.invElement, relic) ||
+                      TryPlaceSanyeRelic(store.backInvinvElement, relic) ||
+                      TryPlaceSanyeRelic(store.frontInvinvElement, relic)))
                 {
-                    if (EmporiumEntry.Instance.invElement != null &&
-                        GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, relic) > 0)
-                    {
-                        placed = true;
-                    }
-                    else if (EmporiumEntry.Instance.backInvinvElement != null &&
-                             GraphUtils.TryAcceptAll(EmporiumEntry.Instance.backInvinvElement, relic) > 0)
-                    {
-                        placed = true;
-                    }
-                }
-                if (!placed)
-                {
-                    ModHelper.MoveItemToFrontCounter(relic);
+                    return false;
                 }
 
-                save.SanyeRelicDropped = true;
-                save.PendingSanyeRelicDelivery = false;
-                save.SanyeRelicDeliveryHealed = true;
-                WildeSaveRepository.MarkDirty();
+                CompleteSanyeRelicDelivery(save);
 
                 if (showLog && PlayerStore.HasInstance)
                 {
@@ -780,6 +773,21 @@ namespace WildeHumanMod.Story
                 Debug.LogError($"[{ModEntry.ModDisplayName}] 掉落三叶四叶草发夹失败: {ex.Message}");
                 return false;
             }
+            finally
+            {
+                if (relic != null && relic.parentInventory == null) relic.Destroy();
+            }
+        }
+
+        private static bool TryPlaceSanyeRelic(GraphNodeStorage target, GameItem relic) =>
+            target != null && GraphUtils.TryAcceptAll(target, relic) == 0 && relic.parentInventory != null;
+
+        private static void CompleteSanyeRelicDelivery(WildeSaveState save)
+        {
+            save.SanyeRelicDropped = true;
+            save.PendingSanyeRelicDelivery = false;
+            save.SanyeRelicDeliveryHealed = true;
+            WildeSaveRepository.MarkDirty();
         }
 
         /// <summary>

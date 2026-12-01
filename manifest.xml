@@ -3,8 +3,8 @@
   <ID>wilde_human_mod</ID>
   <Name>劳务派遣 / Human Resources</Name>
   <Author>WildeTeam</Author>
-  <ModVersion>0.9.38</ModVersion>
-  <Description>《深空当铺》L1 通用人力与资产管理底层框架（v0.9.38：三叶遗物次晨投递自愈与 L2 至少命中一条门槛）。</Description>
+  <ModVersion>0.9.39</ModVersion>
+  <Description>《深空当铺》L1 通用人力与资产管理底层框架（v0.9.39：三叶遗物安全投递与重试）。</Description>
   <GameVersions>
     <Version>0.46D</Version>
     <Version>1.0.0.6</Version>
