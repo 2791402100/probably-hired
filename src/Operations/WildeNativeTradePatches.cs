@@ -272,6 +272,19 @@ namespace WildeHumanMod.Operations
             if (!__instance.useSpriteFromMod || __result == null ||
                 (__instance.spriteAtlasPath != ModEntry.ModId && __instance.spriteAtlasPath != "probably_pimp")) return;
             var mod = ModLoader.Mods.Find(m => m.Manifest.ID == __instance.spriteAtlasPath);
+            // A solid inventory item should also receive clicks on its transparent margins.
+            // Keep native alpha testing for sparse legacy shapes sharing cells with other items.
+            if (__0 == __instance.spritePath && __instance.background?.image != null)
+            {
+                var shape = __instance.shape;
+                bool solid = shape != null && shape.width * UISettings.current.gridSize == __result.rect.width
+                    && shape.height * UISettings.current.gridSize == __result.rect.height;
+                for (int y = 0; solid && y < shape.height; y++)
+                    for (int x = 0; solid && x < shape.width; x++)
+                        solid = shape.GetLocal(x, y) != 0;
+                __instance.background.image.alphaHitTestMinimumThreshold = solid ? 0f : 0.00001f;
+            }
+
             string key = "detail_" + __0;
             if (mod == null || !mod.Textures.TryGetValue(key, out var texture) || texture == null) return;
             if (!mod.Sprites.TryGetValue(key, out var display) || display == null || display.texture != texture)
