@@ -100,7 +100,7 @@ namespace WildeHumanMod.UI
                     }
                     else
                     {
-                        statusText = "OK";
+                        statusText = item.unitCount > 0 ? $"x{item.unitCount}" : "OK";
                         statusColor = WildeDossierPanel.ColStampCyan;
                     }
                 }

@@ -261,6 +261,7 @@ namespace WildeHumanMod.Api
         void RegisterVendorStock(VendorStockEntry entry);
         void RegisterEmployeeUsableItem(string ownerModId, string itemId);
         void RegisterEmployeeCarriableItem(string ownerModId, string itemId);
+        void RegisterGeneralEquipItem(string ownerModId, string itemId);
         void RegisterManualTab(string ownerModId, Func<string> titleFactory, Action<CustomUIBuilder> buildTab);
         void RegisterPanelSection(DossierSectionRegistration section);
         void RegisterSpecialVendorBinding(string ownerModId, string bindingRole, string vendorId);
@@ -288,6 +289,8 @@ namespace WildeHumanMod.Api
         private readonly List<(string owner, string itemId)> _employeeUsableItems =
             new List<(string, string)>();
         private readonly List<(string owner, string itemId)> _employeeCarriableItems =
+            new List<(string, string)>();
+        private readonly List<(string owner, string itemId)> _generalEquipItems =
             new List<(string, string)>();
         private readonly List<(string owner, Func<string> title, Action<CustomUIBuilder> build)> _manualTabs =
             new List<(string, Func<string>, Action<CustomUIBuilder>)>();
@@ -501,6 +504,36 @@ namespace WildeHumanMod.Api
             return false;
         }
 
+        public void RegisterGeneralEquipItem(string ownerModId, string itemId)
+        {
+            if (string.IsNullOrWhiteSpace(itemId)) return;
+            string owner = string.IsNullOrEmpty(ownerModId) ? ModEntry.ModId : ownerModId.Trim();
+            string normalizedId = itemId.Trim();
+            for (int i = 0; i < _generalEquipItems.Count; i++)
+            {
+                if (string.Equals(_generalEquipItems[i].owner, owner, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(_generalEquipItems[i].itemId, normalizedId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+            }
+            _generalEquipItems.Add((owner, normalizedId));
+        }
+
+        public bool IsRegisteredGeneralEquipItem(string itemId)
+        {
+            if (string.IsNullOrWhiteSpace(itemId)) return false;
+            string normalizedId = itemId.Trim();
+            for (int i = 0; i < _generalEquipItems.Count; i++)
+            {
+                if (string.Equals(_generalEquipItems[i].itemId, normalizedId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public void RegisterManualTab(string ownerModId, Func<string> titleFactory, Action<CustomUIBuilder> buildTab)
         {
             if (titleFactory == null || buildTab == null) return;
@@ -542,6 +575,7 @@ namespace WildeHumanMod.Api
             _vendorStocks.RemoveAll(v => string.Equals(v.OwnerModId, ownerModId, StringComparison.OrdinalIgnoreCase));
             _employeeUsableItems.RemoveAll(x => string.Equals(x.owner, ownerModId, StringComparison.OrdinalIgnoreCase));
             _employeeCarriableItems.RemoveAll(x => string.Equals(x.owner, ownerModId, StringComparison.OrdinalIgnoreCase));
+            _generalEquipItems.RemoveAll(x => string.Equals(x.owner, ownerModId, StringComparison.OrdinalIgnoreCase));
             _manualTabs.RemoveAll(t => string.Equals(t.owner, ownerModId, StringComparison.OrdinalIgnoreCase));
             _dossierSections.RemoveAll(s => s != null && string.Equals(s.OwnerModId, ownerModId, StringComparison.OrdinalIgnoreCase));
             foreach (var kv in _lineOverrides)

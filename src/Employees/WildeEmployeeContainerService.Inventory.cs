@@ -28,7 +28,16 @@ namespace WildeHumanMod.Employees
             if (candidate == null) return false;
             var emp = GetEmployeeData(containerItem);
             if (emp != null && emp.VisualTier == EmployeeVisualTier.Grey_Dead) return false;
-            return WildeEquipmentConfig.CanEquipInSlot(candidate, slotKey);
+            if (WildeEquipmentConfig.CanEquipInSlot(candidate, slotKey)) return true;
+
+            if (string.Equals(slotKey?.Trim(), WildeItemIds.EquipSlotGeneral, StringComparison.OrdinalIgnoreCase) &&
+                ModEntry.DispatchRegistry != null &&
+                ModEntry.DispatchRegistry.IsRegisteredGeneralEquipItem(candidate.identifier))
+            {
+                return true;
+            }
+
+            return false;
         }
 
         public static (string SlotKey, GameSlotInventory Slot)[] GetEquipmentSlots(GameItem containerItem)
