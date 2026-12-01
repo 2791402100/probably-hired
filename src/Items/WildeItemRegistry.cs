@@ -442,6 +442,7 @@ namespace WildeHumanMod.Items
                 var it = allModItems[i];
                 if (it == null || string.IsNullOrEmpty(it.identifier)) continue;
 
+                RestoreEquipmentFootprint(it, it.identifier);
                 switch (it.identifier)
                 {
                     case WildeItemIds.NutrientDispenser:
@@ -748,8 +749,38 @@ namespace WildeHumanMod.Items
                 WildeItemIds.TagEquipmentItem
             );
 
+            RestoreEquipmentFootprint(item, cfg.Identifier);
             WildeEquipmentTagService.SetItemDurability(item, cfg.IsOneShot ? 1 : Math.Max(1, cfg.MaxDurability));
             return item;
+        }
+
+        private static void RestoreEquipmentFootprint(GameItem item, string identifier)
+        {
+            int height;
+            switch (identifier)
+            {
+                case "wilde_posture_corrector":
+                case "wilde_exoskeleton":
+                    height = 2;
+                    break;
+                case "wilde_head_beautifier":
+                case "wilde_teleprompter_goggles":
+                    height = 1;
+                    break;
+                default:
+                    return;
+            }
+
+            if (item.shape.width == 2 && item.shape.height == height) return;
+            var footprint = new GridShapeBuilder().SetDataFill(2, height);
+            var placement = new GridShapeBuilder(footprint).SetTransform(item.modifiedShape);
+            if (item.parentInventory is GameGridInventory grid &&
+                !grid.CheckShapePlacement(item, placement, new List<GameItem>())) return;
+
+            item.modifiedShape = placement;
+            item.modifiedXOrigin = 0;
+            item.modifiedYOrigin = 0;
+            item.SetShape(footprint);
         }
 
         private static void AppendEquipmentTooltip(RichTextBuilder builder, GameItem item, EquipmentItemEntry cfg)
