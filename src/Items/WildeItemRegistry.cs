@@ -185,14 +185,13 @@ namespace WildeHumanMod.Items
                     {
                         waterName = WaterFeatureHelper.GUTTERFLOW_WATER_DISPLAY;
                     }
-                    string pct = $"{headPurity / 100f:0.#}%";
                     var pColor = headPurity < WaterFeatureHelper.RUST_WATER_PURITY
                         ? RenderHandler.ColorPalette.LightRed
                         : (headPurity < WaterFeatureHelper.BASE_WATER_PURITY
                             ? RenderHandler.ColorPalette.LightOrange
                             : RenderHandler.ColorPalette.LightCyan);
                     builder.AddLine(
-                        WildeText.Get("wilde_tip_dispenser_water_purity", waterName, pct),
+                        WildeLifeSupportService.FormatDispenserWaterPurity(waterName, headPurity),
                         ignoreEmpty: true,
                         pColor
                     );

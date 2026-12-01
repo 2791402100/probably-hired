@@ -51,43 +51,9 @@ namespace WildeHumanMod.Config
         {
             try
             {
-                string rawJson = null;
-
-                if (ModHelper.ModDataFileExists(modId, RelativeConfigPath))
-                {
-                    rawJson = ModHelper.ReadModDataFileText(modId, RelativeConfigPath);
-                    var existing = string.IsNullOrWhiteSpace(rawJson)
-                        ? null
-                        : JsonConvert.DeserializeObject<WildeEquipmentConfig>(rawJson);
-
-                    if (existing != null &&
-                        string.Equals(existing.Version, CurrentSchemaVersion, StringComparison.OrdinalIgnoreCase))
-                    {
-                        LoadedSource = "ModDataFolder";
-                    }
-                    else if (ModHelper.ModFileExists(modId, RelativeConfigPath))
-                    {
-                        rawJson = ModHelper.ReadModFileText(modId, RelativeConfigPath);
-                        LoadedSource = "ModBundleUpgradedToDataFolder";
-                        if (!string.IsNullOrWhiteSpace(rawJson))
-                        {
-                            ModHelper.WriteModDataFileText(modId, RelativeConfigPath, rawJson);
-                        }
-                    }
-                    else
-                    {
-                        rawJson = null;
-                    }
-                }
-                else if (ModHelper.ModFileExists(modId, RelativeConfigPath))
-                {
-                    rawJson = ModHelper.ReadModFileText(modId, RelativeConfigPath);
-                    LoadedSource = "ModBundleSeededToDataFolder";
-                    if (!string.IsNullOrWhiteSpace(rawJson))
-                    {
-                        ModHelper.WriteModDataFileText(modId, RelativeConfigPath, rawJson);
-                    }
-                }
+                string rawJson = WildeConfigFiles.ReadVersioned<WildeEquipmentConfig>(
+                    modId, RelativeConfigPath, CurrentSchemaVersion, config => config.Version, out var source);
+                if (source != null) LoadedSource = source;
 
                 if (!string.IsNullOrWhiteSpace(rawJson))
                 {
@@ -106,8 +72,7 @@ namespace WildeHumanMod.Config
 
                 Current = CreateDefault();
                 LoadedSource = "GeneratedDefault";
-                var fallbackJson = JsonConvert.SerializeObject(Current, Formatting.Indented);
-                ModHelper.WriteModDataFileText(modId, RelativeConfigPath, fallbackJson);
+                WildeConfigFiles.WriteDefault(modId, RelativeConfigPath, Current);
                 Debug.LogWarning($"[{ModEntry.ModDisplayName}] 未找到外部 {RelativeConfigPath}，已自动生成默认 v{Current.Version} 装备配置。");
             }
             catch (Exception ex)

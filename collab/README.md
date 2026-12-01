@@ -21,3 +21,5 @@
 3. `DECISIONS.md` / `BOARD.md` 只追加不删除；写错了在新条目里勘误。
 4. 任何一方新增共享事实，先查 `KNOWLEDGE_BASE.md` 与 `../DEV_NOTES.md` 是否已有（坑点 1~16 在 DEV_NOTES），去重后再写。
 5. 完成一批修复后：开发侧更新 `tasks/PROGRESS.md` → 审查侧复核 → 复核结论写回 `BOARD.md`。
+
+新增 ExtensionData 键须先登记在所属层的常量类（L1 WildeEmployeeKeys / L2 PimpEmployeeKeys），存档序列化字符串保持兼容。

@@ -1,3 +1,4 @@
+using WildeHumanMod.Api;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -590,16 +591,6 @@ namespace WildeHumanMod.Operations
             catch { }
         }
 
-        private static bool HasTagIgnoreCase(List<string> tags, string target)
-        {
-            if (tags == null || string.IsNullOrEmpty(target)) return false;
-            for (int i = 0; i < tags.Count; i++)
-            {
-                if (string.Equals(tags[i], target, StringComparison.OrdinalIgnoreCase)) return true;
-            }
-            return false;
-        }
-
         private static void BuildInfoBlock_Postfix(
             NegociationUIManager __instance,
             StoreClient __0,
@@ -742,7 +733,7 @@ namespace WildeHumanMod.Operations
 
                     float dislikePenalty = WildePricingAndDeploymentService.GetEffectiveTagDislikedPenalty(order.DislikedTag);
                     string dislikePctText = dislikePenalty >= 0f ? $"+{dislikePenalty:P0}" : $"{dislikePenalty:P0}";
-                    bool dislikedHit = empEligible && HasTagIgnoreCase(focusEmp.Tags, order.DislikedTag);
+                    bool dislikedHit = empEligible && WildeTagCollection.ContainsNonEmptyIgnoreCase(focusEmp.Tags, order.DislikedTag);
                     string dislikedLeft = WildeText.Get("wilde_negot_disliked", dislikedCn);
                     int prevDisCount = ___frame?.content != null ? ___frame.content.childCount : int.MaxValue;
                     _gunReqRowMethod.Invoke(__instance, new object[]

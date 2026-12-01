@@ -71,45 +71,9 @@ namespace WildeHumanMod.Config
         {
             try
             {
-                string rawJson = null;
-
-                if (ModHelper.ModDataFileExists(modId, RelativeConfigPath))
-                {
-                    rawJson = ModHelper.ReadModDataFileText(modId, RelativeConfigPath);
-                    var existing = string.IsNullOrWhiteSpace(rawJson)
-                        ? null
-                        : JsonConvert.DeserializeObject<WildeBalanceConfig>(rawJson);
-
-                    // 若数据目录仍为旧 schema 版本，优先用随包最新配置升级，否则用代码最新默认值平滑升级
-                    if (existing != null &&
-                        string.Equals(existing.Version, CurrentSchemaVersion, StringComparison.OrdinalIgnoreCase))
-                    {
-                        LoadedSource = "ModDataFolder";
-                    }
-                    else if (ModHelper.ModFileExists(modId, RelativeConfigPath))
-                    {
-                        rawJson = ModHelper.ReadModFileText(modId, RelativeConfigPath);
-                        LoadedSource = "ModBundleUpgradedToDataFolder";
-                        if (!string.IsNullOrWhiteSpace(rawJson))
-                        {
-                            ModHelper.WriteModDataFileText(modId, RelativeConfigPath, rawJson);
-                        }
-                    }
-                    else
-                    {
-                        rawJson = null;
-                    }
-                }
-                else if (ModHelper.ModFileExists(modId, RelativeConfigPath))
-                {
-                    rawJson = ModHelper.ReadModFileText(modId, RelativeConfigPath);
-                    LoadedSource = "ModBundleSeededToDataFolder";
-
-                    if (!string.IsNullOrWhiteSpace(rawJson))
-                    {
-                        ModHelper.WriteModDataFileText(modId, RelativeConfigPath, rawJson);
-                    }
-                }
+                string rawJson = WildeConfigFiles.ReadVersioned<WildeBalanceConfig>(
+                    modId, RelativeConfigPath, CurrentSchemaVersion, config => config.Version, out var source);
+                if (source != null) LoadedSource = source;
 
                 if (!string.IsNullOrWhiteSpace(rawJson))
                 {
@@ -133,8 +97,7 @@ namespace WildeHumanMod.Config
                 // 若两处都不存在，将内置标准结构序列化写入数据目录作为兜底
                 Current = CreateDefault();
                 LoadedSource = "GeneratedDefault";
-                var fallbackJson = JsonConvert.SerializeObject(Current, Formatting.Indented);
-                ModHelper.WriteModDataFileText(modId, RelativeConfigPath, fallbackJson);
+                WildeConfigFiles.WriteDefault(modId, RelativeConfigPath, Current);
                 Debug.LogWarning($"[{ModEntry.ModDisplayName}] 未找到外部 {RelativeConfigPath}，已在数据目录自动生成默认 v{Current.Version} 配置。");
             }
             catch (Exception ex)

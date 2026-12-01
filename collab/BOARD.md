@@ -647,3 +647,7 @@
 - **L1 `v0.9.39`**（源码 `cae1956`）：Release Rebuild 0 警告 0 错误，905 键文本审计通过。待部署包 ScanProbe `methodsScanned=1829, pendingCount=2, hardFlags=0, findings=0, REFUSED=False`，两条提示均为基线 Toast。DLL SHA-256 `983ADD2904CCB97BB7FC099EF58BF49ED950A34E3021568D96FC6EFCA6812E9C`。
 - 待部署包位于 `E:\AI\Antigravitymod\decisions27-v0.9.39-v0.8.4`，DLL 与本地 Release 逐字节一致。本会话写入 F 盘测试目录被拒绝。F 盘仍为 L1 `v0.9.38` / L2 `v0.8.3`，当前两份扫描结果仅对应待部署包。部署后需按下列哈希复核实装并进入实机复测。
 - 双仓完整回执见 L2 `collab/BOARD.md`。游戏内复测待测试部署后进行。
+
+---
+
+[开发] 2026-12-01 **building... H1–H7 Wave A**。两仓已立 pre-h1-h7 基线，准备提交工具、常量、台账及清理批次，随后按 L1 → L2 清洁重建。

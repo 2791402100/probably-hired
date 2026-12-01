@@ -1,3 +1,4 @@
+using WildeHumanMod.Api;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -17,7 +18,7 @@ namespace WildeHumanMod.Items
     /// </summary>
     public static class WildeEquipmentTagService
     {
-        public const string ExtKeyEquipmentTags = "wilde_equipment_tags";
+        public const string ExtKeyEquipmentTags = WildeEmployeeKeys.EquipmentTags;
 
         public static int GetItemDurability(GameItem item)
         {
@@ -143,7 +144,7 @@ namespace WildeHumanMod.Items
             for (int i = 0; i < desiredTags.Count; i++)
             {
                 string tag = desiredTags[i];
-                if (!ContainsIgnoreCase(emp.Tags, tag))
+                if (!WildeTagCollection.ContainsIgnoreCase(emp.Tags, tag))
                 {
                     emp.Tags.Add(tag);
                     changed = true;
@@ -206,13 +207,5 @@ namespace WildeHumanMod.Items
             map[key] = cur + shift;
         }
 
-        private static bool ContainsIgnoreCase(List<string> list, string target)
-        {
-            for (int i = 0; i < list.Count; i++)
-            {
-                if (string.Equals(list[i], target, StringComparison.OrdinalIgnoreCase)) return true;
-            }
-            return false;
-        }
     }
 }

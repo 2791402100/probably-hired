@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""文本润色 audit 工具 v3（TEXT_POLISH_PLAN §四 / LOCALIZATION_PLAN 收口判据）
+"""文本润色 audit 工具 v4（TEXT_POLISH_PLAN §四 / LOCALIZATION_PLAN 收口判据）
 用法: python text_audit.py <工程根目录>
 报告:
-  1. 缺失键    - 代码调用了 WildeText.Get/WildeLoc.T/GetLocalized 但 CSV 没有该键
+  1. 缺失键    - 代码调用了 WildeText.Get/PimpText.Get/WildeLoc.T/GetLocalized 但 CSV 没有该键
   2. 重复键    - 同键多行(官方解析后行覆盖前行, 必须保持唯一)
   3. 孤儿键    - CSV 有该键但代码从未调用
   4. 占位符提示- CSV 值含 {N} 的键清单, 人工核对调用实参数量
@@ -13,8 +13,9 @@ v3 变更(2026-11-26): 修复 v1 cjk 正则漏检含反斜杠转义(\n/\")的多
                      新增重复键检测与占位符提示。
 """
 import sys, os, re, glob
+from bisect import bisect_right
 
-CALL_RE = re.compile(r'(?:WildeText\.Get|WildeLoc\.T|GetLocalized)\s*\(\s*(?:"([^"]+)"|ModEntry\.ModId,\s*"([^"]+)")')
+CALL_RE = re.compile(r'\b(?:WildeText\.Get|PimpText\.Get|WildeLoc\.T|GetLocalized)\s*\(\s*(?:"([^"]+)"|ModEntry\.ModId,\s*"([^"]+)")')
 # 匹配含反斜杠转义(\n \")的完整字符串字面量, 再在其中找 CJK
 CJK_RE = re.compile(r'"((?:[^"\\\n]|\\.)*[\u4e00-\u9fff](?:[^"\\\n]|\\.)*)"')
 PH_RE = re.compile(r'\{(\d)\}')
@@ -41,11 +42,20 @@ def scan_code(root):
     used, literals = {}, []
     for f in glob.glob(os.path.join(root, 'src', '**', '*.cs'), recursive=True):
         base = os.path.basename(f)
-        for i, ln in enumerate(open(f, encoding='utf-8', errors='replace'), 1):
-            for m in CALL_RE.finditer(ln):
-                k = m.group(1) or m.group(2)
-                if k:
-                    used.setdefault(k, []).append('%s:%d' % (base, i))
+        with open(f, encoding='utf-8-sig', errors='replace') as source:
+            lines = source.readlines()
+        offsets = []
+        offset = 0
+        for line in lines:
+            offsets.append(offset)
+            offset += len(line)
+        for match in CALL_RE.finditer(''.join(lines)):
+            line_number = bisect_right(offsets, match.start())
+            if lines[line_number - 1].lstrip().startswith('//'):
+                continue
+            key = match.group(1) or match.group(2)
+            used.setdefault(key, []).append('%s:%d' % (base, line_number))
+        for i, ln in enumerate(lines, 1):
             if DEBUG_RE.search(ln):
                 continue
             if ln.lstrip().startswith('//'):
@@ -100,6 +110,7 @@ def main():
     print()
     ok = not missing and not dups
     print('AUDIT %s (缺失键/重复键必须清零; 孤儿键与占位符为人工核对项)' % ('PASS' if ok else 'FAIL'))
+    return 0 if ok else 1
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

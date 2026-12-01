@@ -1,3 +1,4 @@
+using WildeHumanMod.Api;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -27,9 +28,9 @@ namespace WildeHumanMod.Employees
     /// </summary>
     public static class WildeEmployeeProfileService
     {
-        public const string DimKeyPrefix = "wilde_dim_";
-        public const string ExtKeyEquipTierModifiers = "wilde_equip_tier_mods";
-        public const string ExtKeyAllowedDimensionIds = "wilde_allowed_dim_ids";
+        public const string DimKeyPrefix = WildeEmployeeKeys.DimensionPrefix;
+        public const string ExtKeyEquipTierModifiers = WildeEmployeeKeys.EquipmentTierModifiers;
+        public const string ExtKeyAllowedDimensionIds = WildeEmployeeKeys.AllowedDimensionIds;
 
         public static void InitializeAllLoadedEmployees()
         {
@@ -186,7 +187,7 @@ namespace WildeHumanMod.Employees
             for (int i = 0; i < desiredDimTags.Count; i++)
             {
                 string t = desiredDimTags[i];
-                if (!ContainsTagIgnoreCase(emp.Tags, t))
+                if (!WildeTagCollection.ContainsIgnoreCase(emp.Tags, t))
                 {
                     emp.Tags.Add(t);
                     changed = true;
@@ -322,13 +323,5 @@ namespace WildeHumanMod.Employees
                    tagId.StartsWith(DimKeyPrefix, StringComparison.OrdinalIgnoreCase);
         }
 
-        private static bool ContainsTagIgnoreCase(List<string> tags, string target)
-        {
-            for (int i = 0; i < tags.Count; i++)
-            {
-                if (string.Equals(tags[i], target, StringComparison.OrdinalIgnoreCase)) return true;
-            }
-            return false;
-        }
     }
 }

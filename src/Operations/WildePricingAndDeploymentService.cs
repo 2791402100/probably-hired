@@ -1,3 +1,4 @@
+using WildeHumanMod.Api;
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
@@ -57,16 +58,6 @@ namespace WildeHumanMod.Operations
                 return def.DislikedPricePenalty.Value;
             }
             return WildeBalanceConfig.Current.PricingAndEconomy.DislikedTagPricePenalty;
-        }
-
-        private static bool ContainsTagIgnoreCase(List<string> tags, string target)
-        {
-            if (tags == null || string.IsNullOrEmpty(target)) return false;
-            for (int i = 0; i < tags.Count; i++)
-            {
-                if (string.Equals(tags[i], target, StringComparison.OrdinalIgnoreCase)) return true;
-            }
-            return false;
         }
 
         public static DeploymentQuoteResult EvaluateDeploymentOffer(
@@ -153,7 +144,7 @@ namespace WildeHumanMod.Operations
             {
                 foreach (var t in buyerDislikedTags)
                 {
-                    if (ContainsTagIgnoreCase(empTags, t))
+                    if (WildeTagCollection.ContainsNonEmptyIgnoreCase(empTags, t))
                     {
                         float penalty = GetEffectiveTagDislikedPenalty(t);
                         mult += penalty;

@@ -582,9 +582,10 @@ namespace WildeHumanMod.LifeSupport
             return 0;
         }
 
-        private const string ExtKeyWaterDiscomfortDays = "wilde_water_discomfort_days";
-        private const string ExtKeyWaterLastPenaltyDay = "wilde_water_last_penalty_day";
-        public const string ExtKeyWaterLastBadPurity = "wilde_water_last_bad_purity";
+        public const string ExtKeyWaterLastBadPurity = WildeEmployeeKeys.WaterLastBadPurity;
+
+        internal static string FormatDispenserWaterPurity(string waterName, int purity) =>
+            WildeText.Get("wilde_tip_dispenser_water_purity", waterName, $"{purity / 100f:0.#}%");
 
         /// <summary>
         /// 获取维生饮水缓冲池队头批次（即下一口被消耗的水）纯度；池空返回 false，无纯度记录旧批次返回 true 且 purity = -1。
@@ -631,7 +632,7 @@ namespace WildeHumanMod.LifeSupport
             if (emp?.ExtensionData == null) return false;
 
             bool hasAny = false;
-            if (emp.ExtensionData.TryGetValue(ExtKeyWaterDiscomfortDays, out var dRaw) && int.TryParse(dRaw, out int d))
+            if (emp.ExtensionData.TryGetValue(WildeEmployeeKeys.WaterDiscomfortDays, out var dRaw) && int.TryParse(dRaw, out int d))
             {
                 daysRemaining = Math.Max(0, d);
                 hasAny = true;
@@ -742,12 +743,12 @@ namespace WildeHumanMod.LifeSupport
             if (fromNightlyPipeline)
             {
                 if (curDay >= 0 &&
-                    emp.ExtensionData.TryGetValue(ExtKeyWaterLastPenaltyDay, out var lastDay) &&
+                    emp.ExtensionData.TryGetValue(WildeEmployeeKeys.WaterLastPenaltyDay, out var lastDay) &&
                     string.Equals(lastDay, curDay.ToString(), StringComparison.Ordinal))
                 {
                     return;
                 }
-                if (curDay < 0 && emp.ExtensionData.ContainsKey(ExtKeyWaterDiscomfortDays))
+                if (curDay < 0 && emp.ExtensionData.ContainsKey(WildeEmployeeKeys.WaterDiscomfortDays))
                 {
                     return;
                 }
@@ -761,15 +762,15 @@ namespace WildeHumanMod.LifeSupport
             }
 
             int prevDays = 0;
-            if (emp.ExtensionData.TryGetValue(ExtKeyWaterDiscomfortDays, out var prevRaw))
+            if (emp.ExtensionData.TryGetValue(WildeEmployeeKeys.WaterDiscomfortDays, out var prevRaw))
             {
                 int.TryParse(prevRaw, out prevDays);
             }
-            emp.ExtensionData[ExtKeyWaterDiscomfortDays] = Math.Max(prevDays, days).ToString();
+            emp.ExtensionData[WildeEmployeeKeys.WaterDiscomfortDays] = Math.Max(prevDays, days).ToString();
             emp.ExtensionData[ExtKeyWaterLastBadPurity] = waterPurity.ToString();
             if (curDay >= 0)
             {
-                emp.ExtensionData[ExtKeyWaterLastPenaltyDay] = curDay.ToString();
+                emp.ExtensionData[WildeEmployeeKeys.WaterLastPenaltyDay] = curDay.ToString();
             }
 
             string waterName = WaterFeatureHelper.GetWaterDisplayName(waterPurity);
@@ -786,7 +787,7 @@ namespace WildeHumanMod.LifeSupport
             bool had = emp.HealthConditions != null && emp.HealthConditions.Remove(HealthConditionType.BodyDiscomfort);
             if (emp.ExtensionData != null)
             {
-                if (emp.ExtensionData.Remove(ExtKeyWaterDiscomfortDays)) had = true;
+                if (emp.ExtensionData.Remove(WildeEmployeeKeys.WaterDiscomfortDays)) had = true;
                 if (emp.ExtensionData.Remove(ExtKeyWaterLastBadPurity)) had = true;
             }
             return had;
@@ -1403,11 +1404,10 @@ namespace WildeHumanMod.LifeSupport
                         {
                             waterName = WildeText.Get("wilde_water_generic_name");
                         }
-                        string purityPct = $"{(headPurity / 100f):0.#}%";
                         string purityHex = headPurity < WaterFeatureHelper.RUST_WATER_PURITY
                             ? "#FF5A5A"
                             : (headPurity < WaterFeatureHelper.BASE_WATER_PURITY ? "#FFB347" : "#8BE9FD");
-                        purityLine = $"\n<color={purityHex}>{WildeText.Get("wilde_tip_dispenser_water_purity", waterName, purityPct)}</color>";
+                        purityLine = $"\n<color={purityHex}>{FormatDispenserWaterPurity(waterName, headPurity)}</color>";
                     }
                 }
                 string extra = string.IsNullOrEmpty(statusNote) ? "" : $"\n{statusNote}";
@@ -1674,7 +1674,7 @@ namespace WildeHumanMod.LifeSupport
                 if (emp.HealthConditions != null && emp.HealthConditions.Contains(HealthConditionType.BodyDiscomfort))
                 {
                     int remainDiscomfort = 0;
-                    if (emp.ExtensionData != null && emp.ExtensionData.TryGetValue(ExtKeyWaterDiscomfortDays, out var rawDays))
+                    if (emp.ExtensionData != null && emp.ExtensionData.TryGetValue(WildeEmployeeKeys.WaterDiscomfortDays, out var rawDays))
                     {
                         int.TryParse(rawDays, out remainDiscomfort);
                     }
@@ -1686,7 +1686,7 @@ namespace WildeHumanMod.LifeSupport
                     else
                     {
                         emp.ExtensionData ??= new Dictionary<string, string>();
-                        emp.ExtensionData[ExtKeyWaterDiscomfortDays] = remainDiscomfort.ToString();
+                        emp.ExtensionData[WildeEmployeeKeys.WaterDiscomfortDays] = remainDiscomfort.ToString();
                     }
                 }
 
