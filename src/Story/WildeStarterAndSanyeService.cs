@@ -673,7 +673,9 @@ namespace WildeHumanMod.Story
         }
 
         /// <summary>
-        /// 三叶死亡或被玩家主动提前辞退时，掉落专属遗物【断了一叶的四叶草发夹】
+        /// 三叶死亡或被玩家主动提前辞退时，掉落专属遗物【断了一叶的四叶草发夹】。
+        /// - 若处于夜间结算管线内（其后原版 ClearFrontInv 会清空前台柜台），记账待次晨或读档投递；
+        /// - 若处于日间主动辞退（ExecuteUnitExit 等），立即投递至主货架/后仓/前台。
         /// </summary>
         public static bool DropSanyeRelicIfEligible(EmployeeContainerData emp, GameItem containerOrBag = null)
         {
@@ -681,34 +683,103 @@ namespace WildeHumanMod.Story
                 return false;
 
             var save = WildeSaveRepository.Current;
-            if (save.SanyeRelicDropped) return false;
+            if (save.SanyeRelicDropped || save.PendingSanyeRelicDelivery) return false;
 
+            if (WildeHumanMod.Operations.WildeDailyBriefing.IsInNightlyPipeline)
+            {
+                save.PendingSanyeRelicDelivery = true;
+                WildeSaveRepository.MarkDirty();
+                WildeHumanMod.Operations.WildeDailyBriefing.AddLine(WildeText.Get("wilde_brief_sanye_relic"));
+                return true;
+            }
+
+            return DeliverSanyeRelicNow(save, showLog: true);
+        }
+
+        /// <summary>
+        /// 次晨醒来或读档补发三叶遗物，并兼容修复「旧档三叶已死但夜间前台被原版 ClearFrontInv 清空」的缺件状态。
+        /// </summary>
+        public static void OnMorningCheckPendingSanyeRelic()
+        {
+            if (!WildeTechTree.IsMinistry1Unlocked) return;
+            var save = WildeSaveRepository.Current;
+            if (save == null) return;
+
+            if (save.PendingSanyeRelicDelivery && !save.SanyeRelicDropped)
+            {
+                DeliverSanyeRelicNow(save, showLog: true);
+                return;
+            }
+
+            if (save.SanyeRelicDropped && !save.SanyeRelicDeliveryHealed)
+            {
+                if (IsPlayerHoldingSanyeRelic())
+                {
+                    save.SanyeRelicDeliveryHealed = true;
+                    WildeSaveRepository.MarkDirty();
+                    return;
+                }
+
+                bool sanyeDead = save.Employees != null &&
+                                 save.Employees.TryGetValue(SanyeEmployeeId, out var sanyeEmp) &&
+                                 sanyeEmp != null &&
+                                 sanyeEmp.VisualTier == EmployeeVisualTier.Grey_Dead;
+                bool sanyeGone = save.SanyeSpawned &&
+                                 (save.Employees == null || !save.Employees.ContainsKey(SanyeEmployeeId));
+                if (sanyeDead || sanyeGone)
+                {
+                    DeliverSanyeRelicNow(save, showLog: true);
+                }
+            }
+        }
+
+        private static bool DeliverSanyeRelicNow(WildeSaveState save, bool showLog)
+        {
+            if (save == null) return false;
             try
             {
                 var relic = ModHelper.SpawnItem(WildeItemIds.SanyeCloverHairpin);
-                if (relic != null)
-                {
-                    ModHelper.SetItemOwnerShip(relic, true);
-                    ModHelper.MoveItemToFrontCounter(relic);
-                    save.SanyeRelicDropped = true;
-                    WildeSaveRepository.MarkDirty();
+                if (relic == null) return false;
 
-                    if (PlayerStore.HasInstance)
+                ModHelper.SetItemOwnerShip(relic, true);
+                bool placed = false;
+                if (EmporiumEntry.Instance != null)
+                {
+                    if (EmporiumEntry.Instance.invElement != null &&
+                        GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, relic) > 0)
                     {
-                        PlayerStore.Instance.AddNightLog(
-                            WildeText.Get("wilde_brief_sanye_relic"),
-                            "#98FB98"
-                        );
+                        placed = true;
                     }
-                    return true;
+                    else if (EmporiumEntry.Instance.backInvinvElement != null &&
+                             GraphUtils.TryAcceptAll(EmporiumEntry.Instance.backInvinvElement, relic) > 0)
+                    {
+                        placed = true;
+                    }
                 }
+                if (!placed)
+                {
+                    ModHelper.MoveItemToFrontCounter(relic);
+                }
+
+                save.SanyeRelicDropped = true;
+                save.PendingSanyeRelicDelivery = false;
+                save.SanyeRelicDeliveryHealed = true;
+                WildeSaveRepository.MarkDirty();
+
+                if (showLog && PlayerStore.HasInstance)
+                {
+                    PlayerStore.Instance.AddNightLog(
+                        WildeText.Get("wilde_brief_sanye_relic"),
+                        "#98FB98"
+                    );
+                }
+                return true;
             }
             catch (Exception ex)
             {
                 Debug.LogError($"[{ModEntry.ModDisplayName}] 掉落三叶四叶草发夹失败: {ex.Message}");
+                return false;
             }
-
-            return false;
         }
 
         /// <summary>

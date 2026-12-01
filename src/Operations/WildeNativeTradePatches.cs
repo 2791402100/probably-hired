@@ -682,6 +682,21 @@ namespace WildeHumanMod.Operations
                     if (reqTags.Count > 1)
                     {
                         int maxShow = Math.Min(3, reqTags.Count);
+                        bool anyLikedHit = false;
+                        if (order.RequireAtLeastOneLikedTag && hasEmp)
+                        {
+                            for (int idx = 0; idx < maxShow; idx++)
+                            {
+                                string reqTag = reqTags[idx];
+                                if (!string.IsNullOrEmpty(reqTag) &&
+                                    WildeHumanMod.Config.WildeDimensionConfig.DoesEmployeeMatchPreferredTag(focusEmp.Tags, reqTag))
+                                {
+                                    anyLikedHit = true;
+                                    break;
+                                }
+                            }
+                        }
+
                         for (int idx = 0; idx < maxShow; idx++)
                         {
                             string reqTag = reqTags[idx];
@@ -692,7 +707,9 @@ namespace WildeHumanMod.Operations
                             bool hit = hasEmp && WildeHumanMod.Config.WildeDimensionConfig.DoesEmployeeMatchPreferredTag(focusEmp.Tags, reqTag);
                             string leftText = WildeText.Get("wilde_negot_req_tag", tagCn);
                             bool missed = hasEmp && !hit;
-                            bool hardMiss = missed && order.IsMultiConditionTagRequired(reqTag);
+                            bool hardMiss = missed && (order.RequireAtLeastOneLikedTag
+                                ? !anyLikedHit
+                                : order.IsMultiConditionTagRequired(reqTag));
                             if (hardMiss) leftText = ColorWrap(leftText, TabletStyle.RED);
                             string rightText = hardMiss
                                 ? ColorWrap(WildeText.Get("wilde_negot_missing"), TabletStyle.RED)

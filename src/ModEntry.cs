@@ -218,6 +218,7 @@ namespace WildeHumanMod
         {
             WildeLifeSupportService.RunMorningRefresh();
             WildeStarterAndSanyeService.OnMorningCheckStarterPack();
+            WildeStarterAndSanyeService.OnMorningCheckPendingSanyeRelic();
             WildeSaveRepository.SaveToCurrentSave(ModId);
         }
 
@@ -268,6 +269,7 @@ namespace WildeHumanMod
                 WildeSaveRepository.MarkDirty();
             }
             WildeEmployeeContainerService.RebindAllLoadedContainers();
+            WildeStarterAndSanyeService.OnMorningCheckPendingSanyeRelic();
             WildeItemRegistry.RebindAllLoadedColorSigns();
             WildeItemRegistry.RefreshAllLoadedModItemDescriptions();
             WildeLifeSupportService.RefreshAllDispenserVisuals();

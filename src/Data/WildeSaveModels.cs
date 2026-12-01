@@ -26,6 +26,12 @@ namespace WildeHumanMod.Data
         [JsonProperty("sanye_relic_dropped")]
         public bool SanyeRelicDropped { get; set; }
 
+        [JsonProperty("pending_sanye_relic_delivery")]
+        public bool PendingSanyeRelicDelivery { get; set; }
+
+        [JsonProperty("sanye_relic_delivery_healed")]
+        public bool SanyeRelicDeliveryHealed { get; set; }
+
         /// <summary>
         /// 员工手册唯一顺位表（存放 employee_id，外派员工保留原位）
         /// </summary>

@@ -970,3 +970,4 @@ wilde_brief_dispenser_drain_legacy,"Drained {0} mL (untracked legacy water as ba
 wilde_brief_dispenser_discard_done,"Discarded {0} mL; water buffer is now empty."
 wilde_feedback_carry_only,"This item is a carry-along supply; leave it in the supply slot—no need to use it."
 wilde_feedback_slot_empty,"Slot is empty; insert medicine or supplies first."
+wilde_reject_reason_wrong_tag_any,"Matches none of the buyer's preferred requirements"

@@ -970,3 +970,4 @@ wilde_brief_dispenser_drain_legacy,"已排水 {0} mL（旧档未记账水按基�
 wilde_brief_dispenser_discard_done,"已废弃排水 {0} mL，饮水池已清空。"
 wilde_feedback_carry_only,"该物品为外派/风月携带用品，放入用品栏即可，无需使用。"
 wilde_feedback_slot_empty,"该槽位为空，请先放入药品或日用品。"
+wilde_reject_reason_wrong_tag_any,"未命中买主任何一项偏好要求"

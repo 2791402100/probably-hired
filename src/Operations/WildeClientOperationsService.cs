@@ -56,6 +56,7 @@ namespace WildeHumanMod.Operations
         public List<string> LikedTags = new List<string>();
         public int ConditionCount => LikedTags != null ? LikedTags.Count : 0;
         internal bool UseL1OrderTemplate;
+        public bool RequireAtLeastOneLikedTag;
 
         internal bool IsMultiConditionTagRequired(string tagId) =>
             !UseL1OrderTemplate || WildeDimensionConfig.TryGetDimensionTierIndex(tagId, out _, out _);
@@ -452,7 +453,7 @@ namespace WildeHumanMod.Operations
             return likedResult;
         }
 
-        private static List<string> GetEffectiveOrderLikedTags(DeploymentBuyerOrder order)
+        public static List<string> GetEffectiveOrderLikedTags(DeploymentBuyerOrder order)
         {
             if (order == null) return new List<string>();
             if (order.LikedTags != null && order.LikedTags.Count > 0) return order.LikedTags;
@@ -1449,24 +1450,50 @@ namespace WildeHumanMod.Operations
                 return false;
             }
 
-            // L1-2B：单条件保持软性；L1 多条件只硬校验维度，共享旧模板仍逐条硬校验。
+            // L1-2B：单条件保持软性；L2 启用 RequireAtLeastOneLikedTag 时至少命中 1 条即可；L1 多条件只硬校验维度。
             order.MissingRequiredTag = string.Empty;
             var reqLikedTags = GetEffectiveOrderLikedTags(order);
             if (reqLikedTags.Count > 1)
             {
                 var empTags = emp.Tags ?? new List<string>();
-                for (int i = 0; i < reqLikedTags.Count; i++)
+                if (order.RequireAtLeastOneLikedTag)
                 {
-                    string reqTag = reqLikedTags[i];
-                    if (string.IsNullOrEmpty(reqTag) || !order.IsMultiConditionTagRequired(reqTag)) continue;
-                    bool hit = WildeDimensionConfig.DoesEmployeeMatchPreferredTag(empTags, reqTag);
-                    if (!hit)
+                    bool anyHit = false;
+                    for (int i = 0; i < reqLikedTags.Count; i++)
                     {
-                        order.MissingRequiredTag = reqTag;
+                        string reqTag = reqLikedTags[i];
+                        if (!string.IsNullOrEmpty(reqTag) &&
+                            WildeDimensionConfig.DoesEmployeeMatchPreferredTag(empTags, reqTag))
+                        {
+                            anyHit = true;
+                            break;
+                        }
+                    }
+
+                    if (!anyHit)
+                    {
+                        order.MissingRequiredTag = reqLikedTags[0] ?? string.Empty;
                         rejectCode = BuyerRejectCode.WrongTag;
-                        rejectReason = WildeText.Get("wilde_reject_reason_wrong_tag", GetTagDisplayName(reqTag));
+                        rejectReason = WildeText.Get("wilde_reject_reason_wrong_tag_any");
                         ApplyRejectDialogue(client, order, rejectCode);
                         return false;
+                    }
+                }
+                else
+                {
+                    for (int i = 0; i < reqLikedTags.Count; i++)
+                    {
+                        string reqTag = reqLikedTags[i];
+                        if (string.IsNullOrEmpty(reqTag) || !order.IsMultiConditionTagRequired(reqTag)) continue;
+                        bool hit = WildeDimensionConfig.DoesEmployeeMatchPreferredTag(empTags, reqTag);
+                        if (!hit)
+                        {
+                            order.MissingRequiredTag = reqTag;
+                            rejectCode = BuyerRejectCode.WrongTag;
+                            rejectReason = WildeText.Get("wilde_reject_reason_wrong_tag", GetTagDisplayName(reqTag));
+                            ApplyRejectDialogue(client, order, rejectCode);
+                            return false;
+                        }
                     }
                 }
             }
