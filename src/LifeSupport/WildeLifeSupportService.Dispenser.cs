@@ -153,6 +153,7 @@ namespace WildeHumanMod.LifeSupport
         {
             var item = dir.Empty();
             item.SetSpriteAndShapeFromMod(ModEntry.ModId, "wilde_nutrient_dispenser");
+            item.SetShape(new GridShapeBuilder().SetDataFill(3, 2));
             item.name = WildeText.Get("wilde_item_nutrient_dispenser_name");
             item.shortDescription = WildeText.Get("wilde_item_nutrient_dispenser_desc");
             item.flavorText = WildeText.Get("wilde_item_nutrient_dispenser_flavor");
@@ -171,6 +172,29 @@ namespace WildeHumanMod.LifeSupport
 
             BuildAndAttachDispenserWindow(item);
             return item;
+        }
+
+        internal static void RestoreDispenserFootprint(GameItem item)
+        {
+            if (item.shape == null || item.modifiedShape == null ||
+                (item.shape.width == 3 && item.shape.height == 2)) return;
+            var previous = item.modifiedShape;
+            var footprint = new GridShapeBuilder().SetDataFill(3, 2);
+            var placement = new GridShapeBuilder(footprint).SetTransform(previous);
+            if (item.parentInventory is GameGridInventory grid)
+            {
+                var ignored = new List<GameItem>();
+                if (!grid.CheckShapePlacement(item, placement, ignored))
+                {
+                    // Keep the former occupied rectangle in a tightly packed inventory.
+                    placement.SetOrientation(previous.orientation + 1);
+                    if (!grid.CheckShapePlacement(item, placement, ignored)) return;
+                }
+            }
+            item.modifiedShape = placement;
+            item.modifiedXOrigin = 0;
+            item.modifiedYOrigin = 0;
+            item.SetShape(footprint);
         }
 
         public static bool IsAutoFeedEnabled(GameItem dispenser)

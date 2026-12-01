@@ -445,6 +445,7 @@ namespace WildeHumanMod.Items
                 switch (it.identifier)
                 {
                     case WildeItemIds.NutrientDispenser:
+                        WildeLifeSupportService.RestoreDispenserFootprint(it);
                         it.name = WildeText.Get("wilde_item_nutrient_dispenser_name");
                         it.shortDescription = WildeText.Get("wilde_item_nutrient_dispenser_desc");
                         it.flavorText = WildeText.Get("wilde_item_nutrient_dispenser_flavor");

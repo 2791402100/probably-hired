@@ -34,6 +34,8 @@ namespace WildeHumanMod.Operations
             try
             {
                 _harmony = new Harmony(HarmonyId);
+                PatchIfFound(AccessTools.Method(typeof(GameItemElement), nameof(GameItemElement.ResolveSpriteByName)),
+                    nameof(ResolveItemSprite_Postfix));
 
                 // 1. NegociationUIManager（原版交易平板 UI — 必须直接传 typeof 字面量以通过 ModScanner 零权限静态校验）
                 _gunReqRowMethod = AccessTools.Method(
@@ -261,6 +263,29 @@ namespace WildeHumanMod.Operations
             if (_harmony == null) return;
             try { _harmony.UnpatchAll(HarmonyId); } catch { }
             _harmony = null;
+        }
+
+        // Keep the native sprite for grid/collision calculations. UI.Image.SetNativeSize
+        // uses pixelsPerUnit, so a denser display sprite occupies the same UI rectangle.
+        private static void ResolveItemSprite_Postfix(GameItemElement __instance, string __0, ref Sprite __result)
+        {
+            if (!__instance.useSpriteFromMod || __result == null ||
+                (__instance.spriteAtlasPath != ModEntry.ModId && __instance.spriteAtlasPath != "probably_pimp")) return;
+            var mod = ModLoader.Mods.Find(m => m.Manifest.ID == __instance.spriteAtlasPath);
+            string key = "detail_" + __0;
+            if (mod == null || !mod.Textures.TryGetValue(key, out var texture) || texture == null) return;
+            if (!mod.Sprites.TryGetValue(key, out var display) || display == null || display.texture != texture)
+            {
+                var rect = __result.rect;
+                float scale = texture.width / rect.width;
+                if (scale <= 0 || !Mathf.Approximately(texture.height, scale * rect.height)) return;
+                texture.wrapMode = TextureWrapMode.Clamp;
+                display = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                    new Vector2(__result.pivot.x / rect.width, __result.pivot.y / rect.height),
+                    __result.pixelsPerUnit * scale, 0, SpriteMeshType.FullRect);
+                mod.Sprites[key] = display;
+            }
+            __result = display;
         }
 
         private static void GetTypeDisplayName_Postfix(string __0, ref string __result)
