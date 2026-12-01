@@ -759,6 +759,7 @@ namespace WildeHumanMod.Items
             int height;
             switch (identifier)
             {
+                case "wilde_disguise_sticker":
                 case "wilde_posture_corrector":
                 case "wilde_exoskeleton":
                     height = 2;
