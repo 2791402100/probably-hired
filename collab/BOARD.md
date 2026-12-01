@@ -651,3 +651,17 @@
 ---
 
 [开发] 2026-12-01 **building... H1–H7 Wave A**。两仓已立 pre-h1-h7 基线，准备提交工具、常量、台账及清理批次，随后按 L1 → L2 清洁重建。
+
+---
+
+[开发自审] 2026-12-01 **Self-Review Receipt · H1–H7 Wave A**
+
+- L1 43e3df4、L2 b7bdbee 在提交后依次清洁重建，均 0 警告、0 错误。v4 文本审计 PASS，L1/L2 分别 905/478 键，分别识别 369/228 个直接调用键。
+- H2 归并六处集合查询和五个 L1 版本化配置读写模板。L2 默认值表及其加载器保持原样。H3 序列化字符串保留原值，L1 既有公开常量保留别名，L2 运行时访问已统一走常量。H4、H6 两仓在 collab/docs 登记状态和补丁。
+- H7 删除 L2 的 PickPleasureLikedFallback 及其仅有直接调用的两个双语键 pimp_line_buyer_liked_ll_1 / pimp_line_buyer_liked_rev_1。动态族和配置候选键保留。纯度内外显示共用水名、纯度百分比格式，保留各自既有未知值、替代水名和色值。
+- 待部署包 E:\AI\Antigravitymod\hygiene-wave-A，79 个文件逐项匹配原件。ScanProbe L1 1845 方法（2 条既有 Toast 提示）、L2 1300 方法（无提示），双端 capabilities=[]、hardFlags=0、findings=0、REFUSED=False。L2 减少 3 个方法，由 2 个重复集合查询及 1 个死方法删除解释。
+- DLL SHA-256：L1 C9C6CE397D90346601C025C0ED06E375A921E540B54547A863FFCB6FB2CAA54F，L2 4040714B168DB6D56036EE1348FD014353F648318EDCF4B0BE3AD95F4C5FB3E2。静态验证完成，游戏内冒烟待部署后进行。进入 Wave B。
+
+---
+
+[开发] 2026-12-01 **building... H1–H7 Wave B**。L1 四个热点已拆成 partial，准备提交后依次重建 L1/L2 并复验。
