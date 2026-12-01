@@ -3,6 +3,15 @@
 > 维护约定：重大状态变化时整文件更新，并在 BOARD.md 留一条变更记录。
 > 最后更新：2026-11-26（由开发 Agent 同步更新至 v0.9.8）
 
+## 2026-12-01 H1–H7 · 静态验证完成，待实机复测
+
+Git 前置基线标签为 pre-h1-h7，实施分支为 hygiene-h1-h7。最终待部署包位于 E:\AI\Antigravitymod\hygiene-wave-B，源码与包的对应关系以下列构建提交为准，后续文档提交不作为二进制来源。
+
+- L1 v0.9.39，构建提交 304cb32e896b0007ff8a9943a4ceb5884d08e07e，DLL SHA-256 8434285F1BD820F1319DD2AEFEDD0ECE921829CAF1BB1AAE62A6C9D50ADACB78。ScanProbe 1854 方法，2 条既有 Toast 提示，文本 905 键。
+- L2 v0.8.4，构建提交 b7bdbeea5c497a5a4639d523336d8e8e9a2889a0，DLL SHA-256 B10ECFB34DA4E086B043CC3F7FA696F016B849E53AEE4667B771D7A5DCAE6937。ScanProbe 1300 方法，0 提示，文本 478 键。
+
+两仓在提交后按 L1 → L2 清洁重建（0 警告、0 错误），v4 文本审计双 PASS，ScanProbe 双端 hardFlags=0、findings=0、REFUSED=False。版本、平衡配置和存档键值保持原样。游戏目录部署与招募 → 外派 → 归还 → 夜结算的实机冒烟待完成。
+
 ## 2026-12-01 DECISIONS #27 修复批 · 本批待部署
 
 待部署包位于 `E:\AI\Antigravitymod\decisions27-v0.9.39-v0.8.4`，DLL 与本地 Release 逐字节一致。本会话写入 F 盘测试目录被拒绝。F 盘仍为 L1 `v0.9.38` / L2 `v0.8.3`，当前两份扫描结果仅对应待部署包。部署后需按下列哈希复核实装并进入实机复测。

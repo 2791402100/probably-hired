@@ -18,10 +18,10 @@
 | WildeClientOperationsService | _useL1TemplateForNextBuyer | 签发下一张订单期间；调用结束 finally 恢复旧值 | 仅常规 L1 入口临时开启 |
 | WildeCompanionVisualService | _companionActive、_sec1Used、_sec2Used、_origSec1Sprite、_origSec2Sprite、_origSec1Id、_origSec2Id、_holdLeaveUntilRealtime | 客户伴随立绘会话；清逮捕状态、读档、新档 ClearAndRestoreSecSlots | 活动标记与对象、时间检查 |
 | WildeDailyBriefing | Entries、_totalCreditsDelta、_totalReputationDelta、_inNightlyPipeline | BeginNightlyReport 初始化，FlushToNightLog 结清 | 管线标记区分日间日志和夜间汇总 |
-| WildeNativeTradePatches | _harmony、_gunReqRowMethod | Install 注册；Uninstall 按 Owner 卸载并清引用 | 防重复安装、反射目标存在检查 |
+| WildeNativeTradePatches | _harmony、_gunReqRowMethod | Install 注册；Uninstall 按 Owner 卸载并清 _harmony，_gunReqRowMethod 由下次 Install 覆盖 | 防重复安装、反射目标存在检查 |
 | WildeSupplyAndVendorService | _lootTablesRegistered | 供货表注册到停用；ResetLootTableRegistrationFlag 复位 | 一次性注册标记 |
 | WildeStarterAndSanyeService | _scenarioRegistered、_cachedSanyeSprite | 开局方案卸载时复位；头像缓存按贴图替换 | 注册标记与贴图身份 |
 | WildeTechTree | _registered | 科技树注册与停用注销 | 注册标记及加载入口重绑 |
 | WildeDossierPanel | _loggedTitleHeight、_cachedPillSliced、PortraitHeadAnchorCache、LoggedPortraitDiagSprites | 标题和九宫图按进程缓存；头像缓存读档、新档清理 | 首次日志守卫、Unity 对象有效性 |
-| WildeEmployeeManualUI | _hostObject、_instance | 面板按需创建，关闭入口与停用销毁宿主 | Unity 有效对象及实例检查 |
+| WildeEmployeeManualUI | _hostObject、_instance | 面板按需创建，Close 仅关闭窗口，停用调用 TearDown 销毁宿主 | Unity 有效对象及实例检查 |
 | WildeToast | _activeToken、_overlayToastActive、_overlayCoroutine、_overlayHost、_fallbackCoroutine | 提示递增令牌，历次提示替换协程或由协程完成后释放可见状态 | 令牌、宿主和可见状态检查 |
