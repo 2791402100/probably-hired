@@ -206,7 +206,6 @@ namespace WildeHumanMod.Operations
                     traitPool.Add(d);
                 }
             }
-            if (!useL1OrderTemplate && likePool.Count == 0) likePool = new List<DispatchTagDefinition>(defs);
 
             // 人脉 3：L1 仅对维度池计算高档阈值；共用入口保留原池及权重。
             float highTierThreshold = float.MaxValue;
