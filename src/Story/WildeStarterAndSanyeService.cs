@@ -171,7 +171,7 @@ namespace WildeHumanMod.Story
 
                 if (_cachedSanyeSprite == null || _cachedSanyeSprite.texture != tex || (!_cachedSanyeHasRef && hasRef))
                 {
-                    float ppu = tex.height > 0 ? 100f * (tex.height / 176f) : 100f;
+                    float ppu = tex.height > 0 ? 100f * (tex.height / 211f) : 100f;
                     Vector2 pivot = new Vector2(0.5f, 0.5f);
 
                     if (hasRef)
