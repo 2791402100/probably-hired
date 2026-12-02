@@ -370,6 +370,7 @@ namespace WildeHumanMod.Items
             sign.shortDescription = WildeText.Get("wilde_item_color_sign_desc");
             sign.flavorText = string.Empty;
             sign.useSpriteFromMod = true;
+            RestoreColorSignFootprint(sign);
             try
             {
                 sign.SetSpriteQuick(ModEntry.ModId, targetSprite);
@@ -379,6 +380,29 @@ namespace WildeHumanMod.Items
                 try { sign.SetSpriteAndShapeFromMod(ModEntry.ModId, targetSprite); } catch { }
             }
             try { sign.Validate(); } catch { }
+        }
+
+        private static void RestoreColorSignFootprint(GameItem item)
+        {
+            const int width = 2;
+            const int height = 2;
+            var shape = item.shape;
+            bool solid = shape != null && shape.width == width && shape.height == height;
+            for (int y = 0; solid && y < height; y++)
+                for (int x = 0; solid && x < width; x++)
+                    solid = shape.GetLocal(x, y) != 0;
+            if (solid) return;
+
+            var footprint = new GridShapeBuilder().SetDataFill(width, height);
+            if (item.parentInventory is GameGridInventory grid)
+            {
+                var placement = new GridShapeBuilder(footprint).SetTransform(item.modifiedShape);
+                if (!grid.CheckShapePlacement(item, placement, new List<GameItem>())) return;
+                item.modifiedShape = placement;
+                item.modifiedXOrigin = 0;
+                item.modifiedYOrigin = 0;
+            }
+            item.SetShape(footprint);
         }
 
         public static bool IsColorSignInShowcase(GameItem sign)
