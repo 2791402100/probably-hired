@@ -2,7 +2,7 @@
 
 > **用途**：供代码侧做跨版本数值审计与难度平衡调优使用。本文档全程采用统一代号，不含任何敏感词与非脱敏业务细节。
 > **v1.1 修订说明**：已全盘吸纳代码侧 `BALANCE_DATA_DIGEST_V1_AUDIT.md`（`4f4d53d`）提出的 7 项源码级勘误，并同步纳入 `v1.1` 新增的特殊高预算客户（`Client-Spec-UL`）、天然无风险标签（`Spec-F1-True`）及柜台拒收不扣声望机制；第 6 节改写为待实测与需关注的结构层面问题。
-> **数据基准**：Layer-A `v0.9.40`（`wilde_balance v1.6.0`、`wilde_dimensions v1.0.0`、`wilde_equipment v1.1.0`、`wilde_tags v1.1.0`、`wilde_occupations v1.1.0`）；Layer-B `v0.8.5`（核心配置 `v2.8.0+`）；游戏本体难度规则提取自 `Assembly-CSharp.dll`（`Difficulty.Vanilla()` 与 `PlayerStore`）。
+> **数据基准**：Layer-A `v0.9.41`（`wilde_balance v1.6.0`、`wilde_dimensions v1.0.0`、`wilde_equipment v1.1.0`、`wilde_tags v1.1.0`、`wilde_occupations v1.1.0`）；Layer-B `v0.8.5`（核心配置 `v2.9.0`）；游戏本体难度规则提取自 `Assembly-CSharp.dll`（`Difficulty.Vanilla()` 与 `PlayerStore`）。
 
 ---
 

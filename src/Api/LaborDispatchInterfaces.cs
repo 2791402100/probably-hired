@@ -272,7 +272,7 @@ namespace WildeHumanMod.Api
     public class LaborDispatchRegistry : ILaborDispatchApi, IUnitRegistry
     {
         public const string ExposedServiceKey = "labor_dispatch_api";
-        public string FrameworkVersion => "0.9.16";
+        public string FrameworkVersion => "0.9.17";
         public IUnitRegistry Units => this;
 
         private readonly Dictionary<string, UnitTypeDefinition> _unitTypes =
