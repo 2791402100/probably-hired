@@ -20,7 +20,7 @@ namespace WildeHumanMod
     public class ModEntry : IMod
     {
         public const string ModId = "wilde_human_mod";
-        public const string ModDisplayName = "劳务派遣 / Human Resources";
+        public const string ModDisplayName = "劳务派遣 / PROBABLY HIRED";
 
         public static ModEntry Instance { get; private set; }
         public static WildeExtensionRegistry ExtensionRegistry { get; private set; }
