@@ -16,7 +16,7 @@ namespace WildeHumanMod.Config
     public class WildeEquipmentConfig
     {
         public const string RelativeConfigPath = "config/wilde_equipment.json";
-        public const string CurrentSchemaVersion = "1.1.0";
+        public const string CurrentSchemaVersion = "1.2.0";
         public const string EquipmentCategory = "equipment";
 
         public static readonly string[] OrderedSlotKeys =
@@ -103,7 +103,10 @@ namespace WildeHumanMod.Config
             string raw = ModHelper.ReadModDataFileText(modId, RelativeConfigPath);
             if (string.IsNullOrWhiteSpace(raw)) return null;
             var legacy = JsonConvert.DeserializeObject<WildeEquipmentConfig>(raw);
-            if (legacy?.Version != "1.0.0" || legacy.Equipment == null || legacy.Equipment.Count == 0) return null;
+            if (legacy == null || legacy.Equipment == null || legacy.Equipment.Count == 0) return null;
+            bool isV10 = string.Equals(legacy.Version, "1.0.0", StringComparison.OrdinalIgnoreCase);
+            bool isV11 = string.Equals(legacy.Version, "1.1.0", StringComparison.OrdinalIgnoreCase);
+            if (!isV10 && !isV11) return null;
 
             foreach (var item in CreateDefault().Equipment)
             {
@@ -124,6 +127,14 @@ namespace WildeHumanMod.Config
                     (item.Identifier == WildeItemIds.DisguiseSticker && existing.SpriteKey == WildeItemIds.SanyeCloverHairpin))
                 {
                     existing.SpriteKey = item.SpriteKey;
+                }
+
+                int legacyDefaultPrice = string.Equals(item.Identifier, WildeItemIds.DisguiseSticker, StringComparison.OrdinalIgnoreCase)
+                    ? 30
+                    : 120;
+                if (existing.Price == legacyDefaultPrice || existing.Price <= 0)
+                {
+                    existing.Price = item.Price;
                 }
             }
             legacy.Version = CurrentSchemaVersion;
@@ -309,7 +320,7 @@ namespace WildeHumanMod.Config
                         {
                             new EquipmentTierModifierRule { Dimension = "physique", TierShift = 1 }
                         },
-                        Price = 120,
+                        Price = 360,
                         SpriteKey = WildeItemIds.Exoskeleton
                     },
                     new EquipmentItemEntry
@@ -323,7 +334,7 @@ namespace WildeHumanMod.Config
                         MaxDurability = 1,
                         GrantTags = new List<string> { "equipment_disguise" },
                         TierModifiers = new List<EquipmentTierModifierRule>(),
-                        Price = 30,
+                        Price = 210,
                         SpriteKey = WildeItemIds.DisguiseSticker
                     },
                     new EquipmentItemEntry
@@ -339,7 +350,7 @@ namespace WildeHumanMod.Config
                         {
                             new EquipmentTierModifierRule { Dimension = "appearance", TierShift = 1 }
                         },
-                        Price = 120,
+                        Price = 280,
                         SpriteKey = WildeItemIds.HeadBeautifier
                     },
                     new EquipmentItemEntry
@@ -355,7 +366,7 @@ namespace WildeHumanMod.Config
                         {
                             new EquipmentTierModifierRule { Dimension = "presentability", TierShift = 1 }
                         },
-                        Price = 120,
+                        Price = 240,
                         SpriteKey = WildeItemIds.PostureCorrector
                     },
                     new EquipmentItemEntry
@@ -371,7 +382,7 @@ namespace WildeHumanMod.Config
                         {
                             new EquipmentTierModifierRule { Dimension = "eloquence", TierShift = 1 }
                         },
-                        Price = 120,
+                        Price = 310,
                         SpriteKey = WildeItemIds.TeleprompterGoggles
                     }
                 },

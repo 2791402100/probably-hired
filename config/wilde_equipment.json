@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "equipment": [
     {
       "identifier": "wilde_exoskeleton",
@@ -18,7 +18,7 @@
           "tier_shift": 1
         }
       ],
-      "price": 120,
+      "price": 360,
       "sprite_key": "wilde_exoskeleton"
     },
     {
@@ -33,7 +33,7 @@
         "equipment_disguise"
       ],
       "tier_modifiers": [],
-      "price": 30,
+      "price": 210,
       "sprite_key": "wilde_disguise_sticker"
     },
     {
@@ -51,7 +51,7 @@
           "tier_shift": 1
         }
       ],
-      "price": 120,
+      "price": 280,
       "sprite_key": "wilde_head_beautifier"
     },
     {
@@ -69,7 +69,7 @@
           "tier_shift": 1
         }
       ],
-      "price": 120,
+      "price": 240,
       "sprite_key": "wilde_posture_corrector"
     },
     {
@@ -87,7 +87,7 @@
           "tier_shift": 1
         }
       ],
-      "price": 120,
+      "price": 310,
       "sprite_key": "wilde_teleprompter_goggles"
     }
   ],

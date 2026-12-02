@@ -11,7 +11,7 @@ namespace WildeHumanMod.Config
     public class WildeBalanceConfig
     {
         public const string RelativeConfigPath = "config/wilde_balance.json";
-        public const string CurrentSchemaVersion = "1.6.0";
+        public const string CurrentSchemaVersion = "1.7.0";
 
         [JsonProperty("version")]
         public string Version { get; set; } = CurrentSchemaVersion;
@@ -136,6 +136,15 @@ namespace WildeHumanMod.Config
             if (Operations.PeerMerchantStock == null || Operations.PeerMerchantStock.Count == 0)
             {
                 Operations.PeerMerchantStock = OperationsBalance.CreateDefaultPeerMerchantStock();
+            }
+            if (Operations.PeerMerchantEquipmentPool == null)
+            {
+                Operations.PeerMerchantEquipmentPool = OperationsBalance.CreateDefaultPeerMerchantEquipmentPool();
+            }
+            if (Operations.PeerMerchantEquipmentMin < 0) Operations.PeerMerchantEquipmentMin = 0;
+            if (Operations.PeerMerchantEquipmentMax < Operations.PeerMerchantEquipmentMin)
+            {
+                Operations.PeerMerchantEquipmentMax = Operations.PeerMerchantEquipmentMin;
             }
             if (SatisfactionAndDefection.StarvationDailySatPenalties == null ||
                 SatisfactionAndDefection.StarvationDailySatPenalties.Length == 0)
@@ -547,6 +556,15 @@ namespace WildeHumanMod.Config
         [JsonProperty("peer_merchant_stock")]
         public List<PeerMerchantStockEntry> PeerMerchantStock { get; set; } = CreateDefaultPeerMerchantStock();
 
+        [JsonProperty("peer_merchant_equipment_min")]
+        public int PeerMerchantEquipmentMin { get; set; } = 1;
+
+        [JsonProperty("peer_merchant_equipment_max")]
+        public int PeerMerchantEquipmentMax { get; set; } = 2;
+
+        [JsonProperty("peer_merchant_equipment_pool")]
+        public List<string> PeerMerchantEquipmentPool { get; set; } = CreateDefaultPeerMerchantEquipmentPool();
+
         [JsonProperty("barter_contract_chance")]
         public float BarterContractChance { get; set; } = 1.0f;
 
@@ -570,30 +588,28 @@ namespace WildeHumanMod.Config
                 {
                     ItemId = "wilde_high_energy_pack",
                     MinCount = 2,
-                    MaxCount = 3,
+                    MaxCount = 2,
                     Chance = 1.0f
                 },
                 new PeerMerchantStockEntry
                 {
                     ItemId = "water_ration",
-                    MinCount = 2,
-                    MaxCount = 3,
-                    Chance = 1.0f
-                },
-                new PeerMerchantStockEntry
-                {
-                    ItemId = "wilde_anti_fatigue_drug",
                     MinCount = 3,
                     MaxCount = 3,
                     Chance = 1.0f
-                },
-                new PeerMerchantStockEntry
-                {
-                    ItemId = "wilde_exoskeleton",
-                    MinCount = 1,
-                    MaxCount = 1,
-                    Chance = 1.0f
                 }
+            };
+        }
+
+        public static List<string> CreateDefaultPeerMerchantEquipmentPool()
+        {
+            return new List<string>
+            {
+                "wilde_exoskeleton",
+                "wilde_disguise_sticker",
+                "wilde_head_beautifier",
+                "wilde_posture_corrector",
+                "wilde_teleprompter_goggles"
             };
         }
 

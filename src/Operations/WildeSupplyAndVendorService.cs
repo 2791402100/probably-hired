@@ -270,7 +270,7 @@ namespace WildeHumanMod.Operations
 
         /// <summary>
         /// 独立同行商人（原版商人立绘 + ClientIntent.SELLNBUY 双栖）：
-        /// - 售货：按 config/wilde_balance.json 的 peer_merchant_stock（默认高能营养包 2~3 + 水包 water_ration 2~3 + 疲惫清 3）及子 Mod "peer_merchant" 扩展池摆货；
+        /// - 售货：按 config/wilde_balance.json 的 peer_merchant_stock（默认高能食品×2 + 水包×3）与 peer_merchant_equipment_pool（随机 1~2 件不重复）及子 Mod "peer_merchant" 扩展池摆货；
         /// - 收货：按 30~45 信用点止损回收 Grey_Dead 灰字死亡档案箱（活员工拒收）。
         /// </summary>
         public static StoreClient CreatePeerMerchantClient()
@@ -351,12 +351,45 @@ namespace WildeHumanMod.Operations
                     }
                 }
 
-                if (UnityEngine.Random.value < 0.45f)
+                var ops = WildeBalanceConfig.Current.Operations;
+                var candidates = new List<string>();
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                if (ops.PeerMerchantEquipmentPool != null)
                 {
-                    int selection = UnityEngine.Random.Range(0, 3);
-                    string id = selection == 0 ? WildeItemIds.HeadBeautifier :
-                        selection == 1 ? WildeItemIds.PostureCorrector : WildeItemIds.TeleprompterGoggles;
-                    PlayerStore.Instance.TryAddDirectSellingItemToTable(id, false, false, true, 0);
+                    for (int i = 0; i < ops.PeerMerchantEquipmentPool.Count; i++)
+                    {
+                        string eqId = ops.PeerMerchantEquipmentPool[i]?.Trim();
+                        if (!string.IsNullOrEmpty(eqId) && seen.Add(eqId))
+                        {
+                            candidates.Add(eqId);
+                        }
+                    }
+                }
+                if (candidates.Count == 0 && WildeEquipmentConfig.Current?.Equipment != null)
+                {
+                    for (int i = 0; i < WildeEquipmentConfig.Current.Equipment.Count; i++)
+                    {
+                        string eqId = WildeEquipmentConfig.Current.Equipment[i]?.Identifier?.Trim();
+                        if (!string.IsNullOrEmpty(eqId) && seen.Add(eqId))
+                        {
+                            candidates.Add(eqId);
+                        }
+                    }
+                }
+
+                if (candidates.Count > 0)
+                {
+                    int minEq = Math.Max(0, ops.PeerMerchantEquipmentMin);
+                    int maxEq = Math.Max(minEq, ops.PeerMerchantEquipmentMax);
+                    int targetCount = Math.Min(candidates.Count, minEq == maxEq ? minEq : UnityEngine.Random.Range(minEq, maxEq + 1));
+                    for (int k = 0; k < targetCount; k++)
+                    {
+                        int pickIdx = UnityEngine.Random.Range(k, candidates.Count);
+                        string chosenId = candidates[pickIdx];
+                        candidates[pickIdx] = candidates[k];
+                        candidates[k] = chosenId;
+                        PlayerStore.Instance.TryAddDirectSellingItemToTable(chosenId, false, false, true, 0);
+                    }
                 }
 
                 // 预留给后续版本与子 Mod 通过 ILaborDispatchApi.RegisterVendorStock("peer_merchant", ...) 追加额外商品

@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "status_cause_tips": {
     "overdose": "wilde_tip_cause_overdose",
     "insomnia": "wilde_tip_cause_insomnia",
@@ -147,27 +147,24 @@
       {
         "item_id": "wilde_high_energy_pack",
         "min_count": 2,
-        "max_count": 3,
+        "max_count": 2,
         "chance": 1.0
       },
       {
         "item_id": "water_ration",
-        "min_count": 2,
-        "max_count": 3,
-        "chance": 1.0
-      },
-      {
-        "item_id": "wilde_anti_fatigue_drug",
         "min_count": 3,
         "max_count": 3,
         "chance": 1.0
-      },
-      {
-        "item_id": "wilde_exoskeleton",
-        "min_count": 1,
-        "max_count": 1,
-        "chance": 1.0
       }
+    ],
+    "peer_merchant_equipment_min": 1,
+    "peer_merchant_equipment_max": 2,
+    "peer_merchant_equipment_pool": [
+      "wilde_exoskeleton",
+      "wilde_disguise_sticker",
+      "wilde_head_beautifier",
+      "wilde_posture_corrector",
+      "wilde_teleprompter_goggles"
     ],
     "barter_contract_chance": 1.0,
     "barter_contract_days": 7,
