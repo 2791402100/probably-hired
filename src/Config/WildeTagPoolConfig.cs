@@ -30,6 +30,8 @@ namespace WildeHumanMod.Config
 
         public static WildeTagPoolConfig Current { get; private set; } = CreateDefault();
         public static string LoadedSource { get; private set; } = "DefaultFallback";
+        private static readonly Dictionary<string, string> RuntimeAliases =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         public static WildeTagPoolConfig LoadOrInitialize(string modId)
         {
@@ -82,14 +84,31 @@ namespace WildeHumanMod.Config
             }
         }
 
+        public static void RegisterRuntimeAlias(string aliasTagId, string canonicalTagId)
+        {
+            if (string.IsNullOrWhiteSpace(aliasTagId) || string.IsNullOrWhiteSpace(canonicalTagId)) return;
+            RuntimeAliases[aliasTagId.Trim()] = canonicalTagId.Trim();
+        }
+
+        public static void UnregisterRuntimeAlias(string aliasTagId)
+        {
+            if (string.IsNullOrWhiteSpace(aliasTagId)) return;
+            RuntimeAliases.Remove(aliasTagId.Trim());
+        }
+
         public static string ResolveAlias(string tagId)
         {
             if (string.IsNullOrWhiteSpace(tagId)) return string.Empty;
-            if (Current?.TagAliases != null && Current.TagAliases.TryGetValue(tagId, out var mapped) && !string.IsNullOrWhiteSpace(mapped))
+            string trimmed = tagId.Trim();
+            if (RuntimeAliases.TryGetValue(trimmed, out var runtimeMapped) && !string.IsNullOrWhiteSpace(runtimeMapped))
+            {
+                return runtimeMapped.Trim();
+            }
+            if (Current?.TagAliases != null && Current.TagAliases.TryGetValue(trimmed, out var mapped) && !string.IsNullOrWhiteSpace(mapped))
             {
                 return mapped.Trim();
             }
-            return tagId.Trim();
+            return trimmed;
         }
 
         public static string ResolveDisplayName(DispatchTagDefinition def)
