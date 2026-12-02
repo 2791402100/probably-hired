@@ -46,7 +46,7 @@ namespace WildeHumanMod.Story
                         () => WildeText.Get("wilde_scenario_start_5")
                     },
                     onStart: OnLaborDispatchScenarioStart,
-                    iconKey: $"{ModEntry.ModId}:{WildeItemIds.SpriteColorSignSolicit}",
+                    iconKey: $"{ModEntry.ModId}:{WildeItemIds.SpriteScenarioLaborDispatch}",
                     tag: () => WildeText.Get("wilde_scenario_tag"),
                     tagTone: StartingScenario.TagTone.Warning,
                     skipIntro: true,

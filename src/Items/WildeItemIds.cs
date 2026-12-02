@@ -17,6 +17,7 @@ namespace WildeHumanMod.Items
         // --- 双态灯牌贴图与模式常量 ---
         public const string SpriteColorSignSolicit = "wilde_color_sign_solicit";
         public const string SpriteColorSignRecruit = "wilde_color_sign_recruit";
+        public const string SpriteScenarioLaborDispatch = "wilde_scenario_labor_dispatch";
         public const string TagColorSignMode = "WILDE_SIGN_MODE_STR";
         public const string SignModeSolicit = "solicit";
         public const string SignModeRecruit = "recruit";
