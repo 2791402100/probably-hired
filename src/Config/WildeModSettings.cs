@@ -10,7 +10,7 @@ namespace WildeHumanMod.Config
     {
         // v0.9.20 已彻底移除遗留的独立 F9 IMGUI 调试窗（原版 F9 调试菜单保留官方 ModHelper.AddDebugFunction 按钮）
         public static bool DevMenuEnabled => false;
-        public static bool DebugLogEnabled => (ModHelper.GetConfig(ModEntry.ModId)?.Get("enable_debug_logs")?.BoxedValue as bool?) ?? true;
+        public static bool DebugLogEnabled => (ModHelper.GetConfig(ModEntry.ModId)?.Get("enable_debug_logs")?.BoxedValue as bool?) ?? false;
 
         private static bool _initialized;
         private static bool _sectionLocalized;
@@ -44,7 +44,7 @@ namespace WildeHumanMod.Config
 
             config.Define(
                 key: "enable_debug_logs",
-                defaultValue: true,
+                defaultValue: false,
                 section: section,
                 label: () => WildeText.Get("wilde_cfg_verbose"),
                 tooltip: () => WildeText.Get("wilde_cfg_verbose_tip"),
