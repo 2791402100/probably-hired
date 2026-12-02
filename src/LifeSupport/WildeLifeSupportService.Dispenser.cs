@@ -202,13 +202,15 @@ namespace WildeHumanMod.LifeSupport
             return dispenser != null && !dispenser.IsTag(TagAutoFeedDisabled);
         }
 
-        public static void BuildAndAttachDispenserWindow(GameItem dispenserItem)
+        public static void BuildAndAttachDispenserWindow(GameItem dispenserItem) => BuildDispenserWindow(dispenserItem, null);
+
+        private static void BuildDispenserWindow(GameItem dispenserItem, int? networkLevel)
         {
             if (dispenserItem == null) return;
 
             if (DispenserBindings.TryGetValue(dispenserItem, out var cached) && cached != null)
             {
-                RefreshDispenserVisual(dispenserItem);
+                RefreshDispenserStatus(dispenserItem, null, networkLevel);
                 return;
             }
 
@@ -217,7 +219,7 @@ namespace WildeHumanMod.LifeSupport
                 var existingRows = GraphUtils.FindAllChildrenType<MachineryPanelRow>(dispenserItem, null, null);
                 if (existingRows != null && existingRows.Count > 0)
                 {
-                    BindExistingDispenserRow(dispenserItem, existingRows[0]);
+                    BindExistingDispenserRow(dispenserItem, existingRows[0], networkLevel);
                     return;
                 }
 
@@ -305,7 +307,7 @@ namespace WildeHumanMod.LifeSupport
                 slotPower.onSlotRemoveItemEndFunc += (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
 
                 DispenserBindings[dispenserItem] = binding;
-                RefreshDispenserVisual(dispenserItem);
+                RefreshDispenserStatus(dispenserItem, null, networkLevel);
             }
             catch (Exception ex)
             {
@@ -313,7 +315,7 @@ namespace WildeHumanMod.LifeSupport
             }
         }
 
-        private static void BindExistingDispenserRow(GameItem dispenserItem, MachineryPanelRow row)
+        private static void BindExistingDispenserRow(GameItem dispenserItem, MachineryPanelRow row, int? networkLevel)
         {
             var binding = new DispenserUiBinding
             {
@@ -392,7 +394,7 @@ namespace WildeHumanMod.LifeSupport
             }
 
             DispenserBindings[dispenserItem] = binding;
-            RefreshDispenserVisual(dispenserItem);
+            RefreshDispenserStatus(dispenserItem, null, networkLevel);
         }
 
         private static GameGridInventory FindPanelGrid(MachineryPanel panel)
@@ -448,7 +450,10 @@ namespace WildeHumanMod.LifeSupport
             }
         }
 
-        public static void RefreshDispenserVisual(GameItem dispenserItem, string statusNote = null)
+        public static void RefreshDispenserVisual(GameItem dispenserItem, string statusNote = null) =>
+            RefreshDispenserStatus(dispenserItem, statusNote, null);
+
+        private static void RefreshDispenserStatus(GameItem dispenserItem, string statusNote, int? networkLevel)
         {
             if (dispenserItem == null) return;
             try
@@ -477,14 +482,15 @@ namespace WildeHumanMod.LifeSupport
                 var ls = WildeBalanceConfig.Current.LifeSupport;
                 int lv = GetDispenserUpgradeLevel(dispenserItem);
                 int maxLv = GetMaxUpgradeLevel();
-                int maxKcal = GetCurrentMaxEnergyKcal(dispenserItem);
-                int maxWater = GetCurrentMaxWaterMl(dispenserItem);
+                int level = networkLevel ?? GetEffectiveNetworkUpgradeLevel(dispenserItem);
+                int maxKcal = GetMaxEnergyKcalForLevel(level);
+                int maxWater = GetMaxWaterMlForLevel(level);
                 int inStoreCount = GetInStoreLivingEmployeeCount();
                 float dailyKcal = inStoreCount * ls.DailyNeedKcal;
                 int dailyWaterMl = inStoreCount * ls.DailyNeedWaterMl;
-                string daysKcal = dailyKcal > 0 ? $"{(save.LifeSupportEnergyKcal / dailyKcal):0.#}天" : "无员工";
-                string daysWater = dailyWaterMl > 0 ? $"{((float)save.LifeSupportWaterMl / dailyWaterMl):0.#}天" : "无员工";
-                string powerLabel = powered ? $"已通电(日耗{DailyPowerCost})" : $"未通电(需{DailyPowerCost}/天)";
+                string daysKcal = dailyKcal > 0 ? WildeText.Get("wilde_manual_contract_days", (save.LifeSupportEnergyKcal / dailyKcal).ToString("0.#")) : WildeText.Get("wilde_dispenser_no_staff");
+                string daysWater = dailyWaterMl > 0 ? WildeText.Get("wilde_manual_contract_days", ((float)save.LifeSupportWaterMl / dailyWaterMl).ToString("0.#")) : WildeText.Get("wilde_dispenser_no_staff");
+                string powerLabel = powered ? WildeText.Get("wilde_dispenser_power_on", DailyPowerCost) : WildeText.Get("wilde_dispenser_power_off", DailyPowerCost);
                 string purityLine = string.Empty;
                 if (TryGetBufferHeadPurity(out int headPurity))
                 {
@@ -508,10 +514,10 @@ namespace WildeHumanMod.LifeSupport
                 string extra = string.IsNullOrEmpty(statusNote) ? "" : $"\n{statusNote}";
 
                 b.StatusText.SetText(
-                    $"扩容 Lv.{lv}/{maxLv} | 电源: {powerLabel}\n" +
-                    $"在库活员: {inStoreCount}人 | 续航 粮{daysKcal}/水{daysWater}\n" +
-                    $"能量池: {save.LifeSupportEnergyKcal:N0} / {maxKcal:N0} kcal\n" +
-                    $"饮水池: {save.LifeSupportWaterMl:N0} / {maxWater:N0} mL{purityLine}{extra}"
+                    WildeText.Get("wilde_dispenser_level_power", lv, maxLv, powerLabel) + "\n" +
+                    WildeText.Get("wilde_dispenser_reserves", inStoreCount, daysKcal, daysWater) + "\n" +
+                    WildeText.Get("wilde_dispenser_energy", save.LifeSupportEnergyKcal.ToString("N0"), maxKcal.ToString("N0")) + "\n" +
+                    WildeText.Get("wilde_dispenser_water", save.LifeSupportWaterMl.ToString("N0"), maxWater.ToString("N0")) + purityLine + extra
                 );
             }
 
@@ -520,27 +526,13 @@ namespace WildeHumanMod.LifeSupport
 
         public static void RefreshAllDispenserVisuals()
         {
-            // 先刷新所有缓存中已绑定过的发放机实例（包含刚打开在前台手边的）
-            var visited = new HashSet<GameItem>();
-            foreach (var kv in new List<KeyValuePair<GameItem, DispenserUiBinding>>(DispenserBindings))
-            {
-                if (kv.Key != null && visited.Add(kv.Key))
-                {
-                    RefreshDispenserVisual(kv.Key);
-                }
-            }
-
-            // 再穿透扫描全店补齐读档尚未打开过的发放机
-            var dispensers = FindAllStoreItemsWithTag(WildeItemIds.TagNutrientDispenser);
-            foreach (var d in dispensers)
-            {
-                if (d == null) continue;
-                BuildAndAttachDispenserWindow(d);
-                if (visited.Add(d))
-                {
-                    RefreshDispenserVisual(d);
-                }
-            }
+            var machines = new HashSet<GameItem>(DispenserBindings.Keys);
+            machines.UnionWith(FindAllStoreItemsWithTag(WildeItemIds.TagNutrientDispenser));
+            int level = 0;
+            foreach (var machine in machines)
+                if (machine != null) level = Math.Max(level, GetDispenserUpgradeLevel(machine));
+            foreach (var machine in machines)
+                if (machine != null) BuildDispenserWindow(machine, level);
         }
     }
 }

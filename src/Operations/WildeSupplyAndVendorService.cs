@@ -379,8 +379,8 @@ namespace WildeHumanMod.Operations
 
                 if (candidates.Count > 0)
                 {
-                    int minEq = Math.Max(0, ops.PeerMerchantEquipmentMin);
-                    int maxEq = Math.Max(minEq, ops.PeerMerchantEquipmentMax);
+                    int minEq = Math.Min(candidates.Count, Math.Max(0, ops.PeerMerchantEquipmentMin));
+                    int maxEq = Math.Min(candidates.Count, Math.Max(minEq, ops.PeerMerchantEquipmentMax));
                     int targetCount = Math.Min(candidates.Count, minEq == maxEq ? minEq : UnityEngine.Random.Range(minEq, maxEq + 1));
                     for (int k = 0; k < targetCount; k++)
                     {

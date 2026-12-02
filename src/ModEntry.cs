@@ -53,7 +53,7 @@ namespace WildeHumanMod
 
             Debug.Log(
                 $"[{ModDisplayName}] Init 完成 " +
-                $"(ID={manifest?.ID ?? ModId}, Version={manifest?.ModVersion ?? "0.9.21"}, BalanceVer={WildeBalanceConfig.Current.Version}, TagPoolVer={WildeTagPoolConfig.Current.Version}, Tags={DispatchRegistry.RegisteredTags.Count})。"
+                $"(ID={manifest?.ID ?? ModId}, Version={manifest?.ModVersion ?? "1.0.0"}, BalanceVer={WildeBalanceConfig.Current.Version}, TagPoolVer={WildeTagPoolConfig.Current.Version}, Tags={DispatchRegistry.RegisteredTags.Count})。"
             );
         }
 

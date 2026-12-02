@@ -981,3 +981,10 @@ wilde_item_teleprompter_goggles_name,Teleprompter Goggles
 wilde_item_teleprompter_goggles_desc,"Mint-tinted HUD goggles worn on the head slot. Raises Eloquence by 1 tier while equipped (loses 1 durability per deployed night, max 5 nights)."
 wilde_item_teleprompter_goggles_flavor,Scrolls three hundred small-talk scripts and ledger jargon across the lens. Just don't read the stage directions aloud.
 wilde_tip_dispenser_upgrade_progress,Upgrade progress: {0}/{1} ({2} electronic parts remaining)
+wilde_dispenser_no_staff,"No staff"
+wilde_dispenser_power_on,"Powered ({0}/day)"
+wilde_dispenser_power_off,"Unpowered (needs {0}/day)"
+wilde_dispenser_level_power,"Expansion Lv.{0}/{1} | Power: {2}"
+wilde_dispenser_reserves,"Staff on site: {0} | Food: {1} / Water: {2}"
+wilde_dispenser_energy,"Energy: {0} / {1} kcal"
+wilde_dispenser_water,"Water: {0} / {1} mL"

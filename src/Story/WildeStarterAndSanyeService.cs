@@ -274,13 +274,24 @@ namespace WildeHumanMod.Story
             {
                 if (item == null) return;
                 ModHelper.SetItemOwnerShip(item, true);
-                if (preferMainInventory && EmporiumEntry.Instance != null && EmporiumEntry.Instance.invElement != null)
+                if (preferMainInventory)
                 {
-                    GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, item);
+                    if (EmporiumEntry.Instance != null && EmporiumEntry.Instance.invElement != null)
+                    {
+                        GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, item);
+                    }
+                    if (item.parentInventory == null)
+                    {
+                        ModHelper.MoveItemToFrontCounter(item);
+                    }
                 }
                 else
                 {
                     ModHelper.MoveItemToFrontCounter(item);
+                    if (item.parentInventory == null && EmporiumEntry.Instance != null && EmporiumEntry.Instance.invElement != null)
+                    {
+                        GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, item);
+                    }
                 }
                 spawned++;
             }

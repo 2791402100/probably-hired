@@ -354,8 +354,8 @@ namespace WildeHumanMod.UI
 
             int netLv = WildeLifeSupportService.GetEffectiveNetworkUpgradeLevel();
             int maxLv = WildeLifeSupportService.GetMaxUpgradeLevel();
-            int maxKcal = WildeLifeSupportService.GetCurrentMaxEnergyKcal();
-            int maxWater = WildeLifeSupportService.GetCurrentMaxWaterMl();
+            int maxKcal = WildeLifeSupportService.GetMaxEnergyKcalForLevel(netLv);
+            int maxWater = WildeLifeSupportService.GetMaxWaterMlForLevel(netLv);
 
             b.AddHeader(WildeText.Get("wilde_manual_fac_pool_header", netLv, maxLv));
             b.AddLabel(WildeText.Get(

@@ -6,7 +6,8 @@ namespace WildeHumanMod.Config
     internal static class WildeConfigFiles
     {
         internal static string ReadVersioned<T>(
-            string modId, string path, string schemaVersion, Func<T, string> getVersion, out string source) where T : class
+            string modId, string path, string schemaVersion, Func<T, string> getVersion, out string source,
+            Func<string, string> migrate = null) where T : class
         {
             source = null;
             bool hasSavedConfig = ModHelper.ModDataFileExists(modId, path);
@@ -18,6 +19,13 @@ namespace WildeHumanMod.Config
                 {
                     source = "ModDataFolder";
                     return savedJson;
+                }
+                string upgraded = existing == null ? null : migrate?.Invoke(savedJson);
+                if (upgraded != null)
+                {
+                    ModHelper.WriteModDataFileText(modId, path, upgraded);
+                    source = "MigratedModDataFolder";
+                    return upgraded;
                 }
             }
 

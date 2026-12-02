@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace WildeHumanMod.Config
@@ -72,7 +73,7 @@ namespace WildeHumanMod.Config
             try
             {
                 string rawJson = WildeConfigFiles.ReadVersioned<WildeBalanceConfig>(
-                    modId, RelativeConfigPath, CurrentSchemaVersion, config => config.Version, out var source);
+                    modId, RelativeConfigPath, CurrentSchemaVersion, config => config.Version, out var source, MigrateMerchantBalance);
                 if (source != null) LoadedSource = source;
 
                 if (!string.IsNullOrWhiteSpace(rawJson))
@@ -108,6 +109,31 @@ namespace WildeHumanMod.Config
             }
 
             return Current;
+        }
+
+        private static string MigrateMerchantBalance(string json)
+        {
+            var root = JObject.Parse(json);
+            if ((string)root["version"] != "1.6.0") return null;
+            var ops = root["operations"] as JObject;
+            if (ops != null)
+            {
+                // Only replace the complete previous default stock. Preserve custom rows and fields.
+                var previous = JArray.FromObject(new[]
+                {
+                    new PeerMerchantStockEntry { ItemId = "wilde_high_energy_pack", MinCount = 2, MaxCount = 3, Chance = 1f },
+                    new PeerMerchantStockEntry { ItemId = "water_ration", MinCount = 2, MaxCount = 3, Chance = 1f },
+                    new PeerMerchantStockEntry { ItemId = "wilde_anti_fatigue_drug", MinCount = 3, MaxCount = 3, Chance = 1f },
+                    new PeerMerchantStockEntry { ItemId = "wilde_exoskeleton", MinCount = 1, MaxCount = 1, Chance = 1f }
+                });
+                if (ops["peer_merchant_stock"] == null || JToken.DeepEquals(ops["peer_merchant_stock"], previous))
+                    ops["peer_merchant_stock"] = JArray.FromObject(OperationsBalance.CreateDefaultPeerMerchantStock());
+                ops["peer_merchant_equipment_pool"] ??= JArray.FromObject(OperationsBalance.CreateDefaultPeerMerchantEquipmentPool());
+                ops["peer_merchant_equipment_min"] ??= 1;
+                ops["peer_merchant_equipment_max"] ??= 2;
+            }
+            root["version"] = CurrentSchemaVersion;
+            return root.ToString(Formatting.Indented);
         }
 
         private void EnsureSectionsNonNull()
@@ -553,7 +579,7 @@ namespace WildeHumanMod.Config
         [JsonProperty("peer_merchant_daily_chance_on_weekday")]
         public float PeerMerchantDailyChanceOnWeekday { get; set; } = 1.0f;
 
-        [JsonProperty("peer_merchant_stock")]
+        [JsonProperty("peer_merchant_stock", ObjectCreationHandling = ObjectCreationHandling.Replace)]
         public List<PeerMerchantStockEntry> PeerMerchantStock { get; set; } = CreateDefaultPeerMerchantStock();
 
         [JsonProperty("peer_merchant_equipment_min")]
@@ -562,7 +588,7 @@ namespace WildeHumanMod.Config
         [JsonProperty("peer_merchant_equipment_max")]
         public int PeerMerchantEquipmentMax { get; set; } = 2;
 
-        [JsonProperty("peer_merchant_equipment_pool")]
+        [JsonProperty("peer_merchant_equipment_pool", ObjectCreationHandling = ObjectCreationHandling.Replace)]
         public List<string> PeerMerchantEquipmentPool { get; set; } = CreateDefaultPeerMerchantEquipmentPool();
 
         [JsonProperty("barter_contract_chance")]
