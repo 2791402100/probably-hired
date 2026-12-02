@@ -131,9 +131,9 @@ namespace WildeHumanMod.Story
         private static Sprite _cachedSanyeSprite;
 
         /// <summary>
-        /// 将 Textures/wilde_sanye_portrait.png 设为清晰点采样（Point），并按原版 NPC 立绘的真实世界高度与锚点
-        /// 精确计算 PPU 注册进 SpriteDict.Instance.spriteDictionary，保证三叶在柜台、伴随离场、集体归还、
-        /// 续约与员工管理手册 5 个场景尺寸 100% 统一。
+        /// 将 Textures/wilde_sanye_portrait.png 按纹理分辨率设置采样（高清大图 >200px 用 Bilinear，经典像素用 Point），
+        /// 并按原版 NPC 立绘的真实世界高度与锚点精确计算 PPU 注册进 SpriteDict.Instance.spriteDictionary，
+        /// 保证三叶在柜台、伴随离场、集体归还、续约与员工管理手册 5 个场景尺寸 100% 统一。
         /// </summary>
         public static Sprite EnsureSanyePortraitRegistered()
         {
@@ -148,7 +148,7 @@ namespace WildeHumanMod.Story
                     return _cachedSanyeSprite;
                 }
 
-                tex.filterMode = FilterMode.Point;
+                tex.filterMode = (tex.width > 200 || tex.height > 200) ? FilterMode.Bilinear : FilterMode.Point;
                 tex.wrapMode = TextureWrapMode.Clamp;
 
                 if (_cachedSanyeSprite == null || _cachedSanyeSprite.texture != tex)

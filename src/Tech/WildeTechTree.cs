@@ -46,7 +46,7 @@ namespace WildeHumanMod.Tech
             ModHelper.AddNetworkUpgrade(
                 modId: modId,
                 id: Ministry1,
-                cost: 300,
+                cost: 200,
                 subtitle: groupMinistry,
                 title: () => WildeText.Get("wilde_tech_ministry1_title"),
                 description: () => WildeText.JoinPipeForLabel(WildeText.Get("wilde_tech_ministry1_desc")),
@@ -80,7 +80,7 @@ namespace WildeHumanMod.Tech
             ModHelper.AddNetworkUpgrade(
                 modId: modId,
                 id: Ministry3,
-                cost: 2000,
+                cost: 1400,
                 subtitle: groupMinistry,
                 title: () => WildeText.Get("wilde_tech_ministry3_title"),
                 description: () => WildeText.JoinPipeForLabel(WildeText.Get("wilde_tech_ministry3_desc")),
@@ -98,7 +98,7 @@ namespace WildeHumanMod.Tech
             ModHelper.AddNetworkUpgrade(
                 modId: modId,
                 id: Dorm1,
-                cost: 250,
+                cost: 200,
                 subtitle: groupDorm,
                 title: () => WildeText.Get("wilde_tech_dorm1_title"),
                 description: () =>
@@ -141,7 +141,7 @@ namespace WildeHumanMod.Tech
             ModHelper.AddNetworkUpgrade(
                 modId: modId,
                 id: Dorm3,
-                cost: 1500,
+                cost: 1000,
                 subtitle: groupDorm,
                 title: () => WildeText.Get("wilde_tech_dorm3_title"),
                 description: () => WildeText.JoinPipeForLabel(WildeText.Get("wilde_tech_dorm3_desc")),
