@@ -129,6 +129,7 @@ namespace WildeHumanMod.Story
             Mathf.Max(10f, WildeBalanceConfig.Current.SentinelSyndrome.LethalDamageThreshold);
 
         private static Sprite _cachedSanyeSprite;
+        private static bool _cachedSanyeHasRef;
 
         /// <summary>
         /// 将 Textures/wilde_sanye_portrait.png 按纹理分辨率设置采样（高清大图 >200px 用 Bilinear，经典像素用 Point），
@@ -151,36 +152,37 @@ namespace WildeHumanMod.Story
                 tex.filterMode = (tex.width > 200 || tex.height > 200) ? FilterMode.Bilinear : FilterMode.Point;
                 tex.wrapMode = TextureWrapMode.Clamp;
 
-                if (_cachedSanyeSprite == null || _cachedSanyeSprite.texture != tex)
+                Sprite refSprite = null;
+                if (SpriteDict.Instance != null && SpriteDict.Instance.spriteDictionary != null)
                 {
-                    float ppu = 100f;
-                    Vector2 pivot = new Vector2(0.5f, 0.5f);
-                    Sprite refSprite = null;
-
-                    if (SpriteDict.Instance != null && SpriteDict.Instance.spriteDictionary != null)
+                    if (!SpriteDict.Instance.spriteDictionary.TryGetValue("femaleLower1", out refSprite) || refSprite == null)
                     {
-                        if (!SpriteDict.Instance.spriteDictionary.TryGetValue("femaleLower1", out refSprite) || refSprite == null)
+                        foreach (var kv in SpriteDict.Instance.spriteDictionary)
                         {
-                            foreach (var kv in SpriteDict.Instance.spriteDictionary)
+                            if (kv.Value != null && kv.Key != null && kv.Key.StartsWith("femaleLower", StringComparison.OrdinalIgnoreCase))
                             {
-                                if (kv.Value != null && kv.Key != null && kv.Key.StartsWith("femaleLower", StringComparison.OrdinalIgnoreCase))
-                                {
-                                    refSprite = kv.Value;
-                                    break;
-                                }
+                                refSprite = kv.Value;
+                                break;
                             }
                         }
+                    }
+                }
+                bool hasRef = refSprite != null && refSprite.bounds.size.y > 0.01f;
 
-                        if (refSprite != null && refSprite.bounds.size.y > 0.01f)
+                if (_cachedSanyeSprite == null || _cachedSanyeSprite.texture != tex || (!_cachedSanyeHasRef && hasRef))
+                {
+                    float ppu = tex.height > 0 ? 100f * (tex.height / 176f) : 100f;
+                    Vector2 pivot = new Vector2(0.5f, 0.5f);
+
+                    if (hasRef)
+                    {
+                        ppu = tex.height / refSprite.bounds.size.y;
+                        if (refSprite.rect.width > 0f && refSprite.rect.height > 0f)
                         {
-                            ppu = tex.height / refSprite.bounds.size.y;
-                            if (refSprite.rect.width > 0f && refSprite.rect.height > 0f)
-                            {
-                                pivot = new Vector2(
-                                    refSprite.pivot.x / refSprite.rect.width,
-                                    refSprite.pivot.y / refSprite.rect.height
-                                );
-                            }
+                            pivot = new Vector2(
+                                refSprite.pivot.x / refSprite.rect.width,
+                                refSprite.pivot.y / refSprite.rect.height
+                            );
                         }
                     }
 
@@ -193,10 +195,11 @@ namespace WildeHumanMod.Story
                         SpriteMeshType.FullRect
                     );
                     _cachedSanyeSprite.name = SanyePortraitKey;
+                    _cachedSanyeHasRef = hasRef;
 
                     if (WildeModSettings.DebugLogEnabled)
                     {
-                        string refInfo = refSprite != null
+                        string refInfo = hasRef
                             ? $"ref={refSprite.name}({refSprite.rect.width:0}x{refSprite.rect.height:0}, refPPU={refSprite.pixelsPerUnit:0.##}, worldH={refSprite.bounds.size.y:0.##})"
                             : "ref=none";
                         Debug.Log($"[{ModEntry.ModDisplayName}] 已注册三叶专属立绘 '{SanyePortraitKey}' ({tex.width}x{tex.height}, PPU={ppu:0.##}, Pivot=({pivot.x:0.##},{pivot.y:0.##}), {refInfo})。");
