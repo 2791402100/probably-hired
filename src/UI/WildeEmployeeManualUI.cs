@@ -39,6 +39,7 @@ namespace WildeHumanMod.UI
         public static void TearDown()
         {
             Close();
+            WildeToast.Clear();
             if (_hostObject != null)
             {
                 Destroy(_hostObject);
@@ -77,6 +78,7 @@ namespace WildeHumanMod.UI
 
         private void Update()
         {
+            WildeToast.Tick();
             if (Input.GetKeyDown(KeyCode.F10))
             {
                 Toggle();

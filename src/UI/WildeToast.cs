@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using UnityEngine;
 
 namespace WildeHumanMod.UI
@@ -9,16 +8,23 @@ namespace WildeHumanMod.UI
     /// - 统一切入原版 OverlayHandler.ShowTooltip 同一覆盖层通道，并通过 Harmony Prefix 拦截
     ///   ItemTooltipHandler.OnEventUpdate / OnEventReset（避免修改 InputActionHandler.enabled 而被
     ///   EmporiumEntry.Update 每帧调用 EnableAllHandlers() 触发 UpdateReset 覆写闪烁）；
-    /// - 2.5 秒、鼠标移动超过 12px 或开始拖拽时自动 HideTooltip 并解除拦截；
+    /// - 由 WildeEmployeeManualUI.Update 每帧驱动计时，2.5 秒、鼠标移动超过 12px 或开始拖拽时自动 HideTooltip；
     /// - OverlayHandler 不可用时安全回退至 TooltipManager._instance.SetAndShowTooltip。
     /// </summary>
     public static class WildeToast
     {
-        private static int _activeToken;
+        private const float MoveThresholdSqr = 12f * 12f;
+
         private static bool _overlayToastActive;
-        private static Coroutine _overlayCoroutine;
         private static OverlayHandler _overlayHost;
-        private static Coroutine _fallbackCoroutine;
+        private static Vector3 _overlayAnchorMouse;
+        private static float _overlayDeadline;
+        private static int _overlayStartFrame;
+
+        private static bool _fallbackActive;
+        private static TooltipManager _fallbackHost;
+        private static string _fallbackExpectedText;
+        private static float _fallbackDeadline;
 
         public static bool IsOverlayToastActive => _overlayToastActive;
 
@@ -29,12 +35,13 @@ namespace WildeHumanMod.UI
         {
             if (string.IsNullOrWhiteSpace(text)) return false;
 
+            WildeEmployeeManualUI.EnsureInstalled();
+
             float safeDuration = Mathf.Max(0.5f, durationSeconds);
             var overlay = OverlayHandler.current;
             if (overlay != null)
             {
-                StopFallbackCoroutine();
-                StopOverlayCoroutine(overlay);
+                ClearFallbackState();
 
                 try
                 {
@@ -43,10 +50,10 @@ namespace WildeHumanMod.UI
                     Vector3 anchorMouse = Input.mousePosition;
                     overlay.ShowTooltip(anchorMouse, new Vector2(16f, 16f), richText, 80);
 
-                    int token = ++_activeToken;
                     _overlayHost = overlay;
-                    _overlayCoroutine = overlay.StartCoroutine(
-                        AutoHideOverlayRoutine(overlay, token, anchorMouse, safeDuration));
+                    _overlayAnchorMouse = anchorMouse;
+                    _overlayDeadline = Time.realtimeSinceStartup + safeDuration;
+                    _overlayStartFrame = Time.frameCount;
                     return true;
                 }
                 catch
@@ -67,6 +74,8 @@ namespace WildeHumanMod.UI
             var tm = TooltipManager._instance;
             if (tm == null) return false;
 
+            DismissOverlay(_overlayHost);
+
             string formatted = palette != RenderHandler.ColorPalette.None
                 ? $"<color=#{(int)palette:X6}>{text}</color>"
                 : text;
@@ -74,114 +83,82 @@ namespace WildeHumanMod.UI
             try
             {
                 tm.SetAndShowTooltip(formatted, tm);
-                int token = ++_activeToken;
-                StopFallbackCoroutine();
-                _fallbackCoroutine = tm.StartCoroutine(
-                    AutoHideFallbackRoutine(tm, token, formatted, safeDuration));
+                _fallbackActive = true;
+                _fallbackHost = tm;
+                _fallbackExpectedText = formatted;
+                _fallbackDeadline = Time.realtimeSinceStartup + safeDuration;
                 return true;
             }
             catch
             {
+                ClearFallbackState();
                 return false;
             }
         }
 
-        private static IEnumerator AutoHideOverlayRoutine(
-            OverlayHandler overlay,
-            int token,
-            Vector3 anchorMousePos,
-            float delay)
+        internal static void Tick()
         {
-            float deadline = Time.realtimeSinceStartup + delay;
-            const float moveThresholdSqr = 12f * 12f;
-
-            yield return null;
-
-            while (_activeToken == token)
+            if (_overlayToastActive && Time.frameCount > _overlayStartFrame)
             {
-                if (Time.realtimeSinceStartup >= deadline || UIDragHandler.isDraggingAnyUI)
+                Vector3 delta = Input.mousePosition - _overlayAnchorMouse;
+                if (_overlayHost == null ||
+                    Time.realtimeSinceStartup >= _overlayDeadline ||
+                    UIDragHandler.isDraggingAnyUI ||
+                    (delta.x * delta.x + delta.y * delta.y) > MoveThresholdSqr)
                 {
-                    break;
+                    DismissOverlay(_overlayHost);
                 }
-                Vector3 delta = Input.mousePosition - anchorMousePos;
-                if ((delta.x * delta.x + delta.y * delta.y) > moveThresholdSqr)
-                {
-                    break;
-                }
-                yield return null;
             }
 
-            if (_activeToken == token)
+            if (_fallbackActive && Time.realtimeSinceStartup >= _fallbackDeadline)
             {
-                DismissOverlay(overlay);
-                _overlayCoroutine = null;
-                _overlayHost = null;
+                var tm = _fallbackHost != null ? _fallbackHost : TooltipManager._instance;
+                string expected = _fallbackExpectedText;
+                ClearFallbackState();
+                HideFallbackIfMatches(tm, expected);
             }
         }
 
-        private static IEnumerator AutoHideFallbackRoutine(
-            TooltipManager tm,
-            int token,
-            string expectedText,
-            float delay)
+        private static void HideFallbackIfMatches(TooltipManager tm, string expected)
         {
-            yield return new WaitForSecondsRealtime(delay);
             try
             {
-                if (_activeToken == token &&
-                    tm != null &&
+                if (tm != null &&
                     tm.tooltipGameobject != null &&
                     tm.tooltipGameobject.activeSelf &&
                     tm.content != null &&
-                    string.Equals(tm.content.text, expectedText, StringComparison.Ordinal))
+                    string.Equals(tm.content.text, expected, StringComparison.Ordinal))
                 {
                     tm.HideTooltip(tm);
                 }
             }
             catch { }
-            if (_activeToken == token)
-            {
-                _fallbackCoroutine = null;
-            }
         }
 
-        private static void StopOverlayCoroutine(OverlayHandler fallbackHost)
+        private static void ClearFallbackState(bool hideTooltip = false)
         {
-            if (_overlayCoroutine == null) return;
-            try
-            {
-                var host = _overlayHost != null ? _overlayHost : fallbackHost;
-                if (host != null)
-                {
-                    host.StopCoroutine(_overlayCoroutine);
-                }
-            }
-            catch { }
-            _overlayCoroutine = null;
-            _overlayHost = null;
-        }
+            var tm = _fallbackHost != null ? _fallbackHost : TooltipManager._instance;
+            string expected = _fallbackExpectedText;
+            bool wasActive = _fallbackActive;
 
-        private static void StopFallbackCoroutine()
-        {
-            if (_fallbackCoroutine == null) return;
-            try
+            _fallbackActive = false;
+            _fallbackHost = null;
+            _fallbackExpectedText = null;
+            _fallbackDeadline = 0f;
+
+            if (hideTooltip && wasActive)
             {
-                var tm = TooltipManager._instance;
-                if (tm != null)
-                {
-                    tm.StopCoroutine(_fallbackCoroutine);
-                }
+                HideFallbackIfMatches(tm, expected);
             }
-            catch { }
-            _fallbackCoroutine = null;
         }
 
         private static void DismissOverlay(OverlayHandler overlay)
         {
             _overlayToastActive = false;
+            var target = overlay != null ? overlay : (_overlayHost != null ? _overlayHost : OverlayHandler.current);
+            _overlayHost = null;
             try
             {
-                var target = overlay != null ? overlay : OverlayHandler.current;
                 target?.HideTooltip();
             }
             catch { }
@@ -189,10 +166,8 @@ namespace WildeHumanMod.UI
 
         public static void Clear()
         {
-            _activeToken++;
-            StopOverlayCoroutine(OverlayHandler.current);
-            DismissOverlay(OverlayHandler.current);
-            StopFallbackCoroutine();
+            DismissOverlay(_overlayHost);
+            ClearFallbackState(hideTooltip: true);
         }
     }
 }
