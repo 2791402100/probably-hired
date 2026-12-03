@@ -370,8 +370,11 @@ namespace WildeHumanMod.Story
                         ls.StarterBatteryChargeKj,
                         ls.StarterWaterRationCount
                     )));
-                    b.AddSpace(8f);
-                    b.AddLabel($"<color=#98FB98>{WildeText.JoinPipeForLabel(WildeText.Get("wilde_story_sanye_preview"))}</color>");
+                    if (StoreStation.GetDayCounter() <= 2 && !HasAdoptedSanye(WildeSaveRepository.Current))
+                    {
+                        b.AddSpace(8f);
+                        b.AddLabel($"<color=#98FB98>{WildeText.JoinPipeForLabel(WildeText.Get("wilde_story_sanye_preview"))}</color>");
+                    }
                     b.AddCloseButton(null, "btn_starter_ok");
                     b.Show();
                 }
@@ -382,7 +385,7 @@ namespace WildeHumanMod.Story
         }
 
         /// <summary>
-        /// 阶段四队首注入：若人脉 1 已解锁且尚未触发三叶开局事件，将“三叶”作为当日第 1 位强制来访顾客注入队列
+        /// 首次周二营业时，为已解锁人脉 1 的存档安排三叶来访。
         /// </summary>
         public static void OnGenerateCustomerVeryEarly(StoreClientManager manager)
         {
@@ -390,7 +393,9 @@ namespace WildeHumanMod.Story
             if (!WildeTechTree.IsMinistry1Unlocked) return;
 
             var save = WildeSaveRepository.Current;
-            if (save.SanyeSpawned) return;
+            int day = StoreStation.GetDayCounter();
+            if (!IsSanyeVisitDue(save, day) || save.SanyeQueuedDay == day) return;
+            save.SanyeQueuedDay = day;
 
             // 预留外部角色包覆写钩子：若外部包接管了开局引导事件，则跳过默认三叶
             if (ModEntry.ExtensionRegistry != null && ModEntry.ExtensionRegistry.TryRunSanyeOpeningOverride())
@@ -402,7 +407,7 @@ namespace WildeHumanMod.Story
 
             try
             {
-                var client = CreateSanyeOpeningClient();
+                var client = CreateSanyeOpeningClient(save);
                 manager.AddNextClient(client);
                 if (WildeModSettings.DebugLogEnabled)
                 {
@@ -411,11 +416,19 @@ namespace WildeHumanMod.Story
             }
             catch (Exception ex)
             {
+                save.SanyeQueuedDay = 0;
                 Debug.LogError($"[{ModEntry.ModDisplayName}] 注入三叶开局顾客失败: {ex}");
             }
         }
 
-        private static StoreClient CreateSanyeOpeningClient()
+        private static bool HasAdoptedSanye(WildeSaveState save) =>
+            save.SanyeSpawned || save.Employees.ContainsKey(SanyeEmployeeId) ||
+            save.SanyeRelicDropped || save.PendingSanyeRelicDelivery;
+
+        private static bool IsSanyeVisitDue(WildeSaveState save, int day) =>
+            day > 0 && day == save.SanyeNextVisitDay && !HasAdoptedSanye(save);
+
+        private static StoreClient CreateSanyeOpeningClient(WildeSaveState owner)
         {
             var customSprite = EnsureSanyePortraitRegistered();
             string sanyePortrait = customSprite != null ? SanyePortraitKey : string.Empty;
@@ -435,94 +448,81 @@ namespace WildeHumanMod.Story
                 client.spriteName = sanyePortrait;
                 client.possibleSprites = new List<string> { sanyePortrait };
             }
+            client.clientIntent = StoreClient.ClientIntent.DIALOGUE;
+            client.dismissable = false;
+            client.nonShootable = true;
             client.isBargainAvailable = false;
             client.staysAfterFailedBargain = true;
-            // 强制不可拒绝：拦截提前驱赶
-            client.tryInterceptDismiss = () =>
-            {
-                ShowSanyeAdoptionDialog(client, sanyePortrait);
-                return true;
-            };
+            client.mainDialogue = BuildSanyeDialogue(owner, client, sanyePortrait);
             client.OnArrival = () =>
             {
-                ShowSanyeAdoptionDialog(client, sanyePortrait);
+                if (ReferenceEquals(owner, WildeSaveRepository.Current) && IsSanyeVisitDue(owner, StoreStation.GetDayCounter())) return;
+                client.mainDialogue = null;
+                DismissSanye(client);
             };
             client.CompleteClientCreation(true);
             return client;
         }
 
-        /// <summary>
-        /// 弹出三叶强制收留剧情平板窗（玩家无法拒绝，点击收留后直接交付 2×3 三叶容器）
-        /// </summary>
+        private static Dialogue BuildSanyeDialogue(WildeSaveState owner, StoreClient client, string portrait)
+        {
+            int day = StoreStation.GetDayCounter();
+            string speaker = WildeText.Get("wilde_sanye_name");
+            var opening = WildeText.BuildMultiSentenceDialogue(speaker, day == 2
+                ? WildeText.Get("wilde_sanye_counter_dialogue") : WildeText.Get("wilde_sanye_return_greeting"));
+            var last = WildeText.GetLastDialogueNode(opening);
+            bool selected = false;
+            bool IsCurrent() => ReferenceEquals(owner, WildeSaveRepository.Current) &&
+                StoreStation.GetDayCounter() == day &&
+                (client == null || PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint() == client);
+
+            void AddResponse(string label, string reply, int nextDay)
+            {
+                bool chosen = false;
+                var choice = new Dialogue().SetText("PLAYER", label);
+                choice.NextDialogue().SetText(speaker, reply).SetEndAction(() =>
+                {
+                    if (!chosen || !IsCurrent()) return;
+                    chosen = false;
+                    DismissSanye(client);
+                });
+                last.AddChoice(DirectoryMaster.Item("$"), label, "", choice, () =>
+                {
+                    if (selected || !IsCurrent() || !IsSanyeVisitDue(owner, day)) return;
+                    selected = chosen = true;
+                    if (nextDay < 0)
+                    {
+                        // Deliver at acceptance so saving or skipping the thank-you line cannot lose the file.
+                        CompleteSanyeAdoption(null, portrait);
+                    }
+                    else
+                    {
+                        owner.SanyeNextVisitDay = nextDay;
+                        WildeSaveRepository.MarkDirty();
+                        WildeSaveRepository.SaveToCurrentSave(ModEntry.ModId, force: true);
+                    }
+                });
+            }
+
+            AddResponse(WildeText.Get("wilde_story_sanye_accept"), WildeText.Get("wilde_sanye_reply_accept"), -1);
+            AddResponse(WildeText.Get("wilde_sanye_later"), WildeText.Get("wilde_sanye_reply_later"), day + 7);
+            AddResponse(WildeText.Get("wilde_sanye_decline"), WildeText.Get("wilde_sanye_reply_decline"), 0);
+            return opening;
+        }
+
         public static void ShowSanyeAdoptionDialog(StoreClient activeClient = null, string fixedPortraitKey = null)
         {
-            var save = WildeSaveRepository.Current;
-            if (save.SanyeSpawned && save.Employees.ContainsKey(SanyeEmployeeId))
-            {
-                return;
-            }
+            var owner = WildeSaveRepository.Current;
+            if (IsSanyeVisitDue(owner, StoreStation.GetDayCounter()) && DialogUIManager.Instance != null)
+                DialogUIManager.Instance.StartDialogue(BuildSanyeDialogue(owner, activeClient, fixedPortraitKey));
+        }
 
-            var mgr = CustomUIManager.Instance;
-            if (mgr == null)
-            {
-                CompleteSanyeAdoption(activeClient, fixedPortraitKey);
-                return;
-            }
-
-            try
-            {
-                if (mgr.IsOpen(SanyeDialogWindowId)) mgr.CloseWindow(SanyeDialogWindowId);
-
-                var customSprite = EnsureSanyePortraitRegistered();
-                string portraitKey = customSprite != null
-                    ? SanyePortraitKey
-                    : (!string.IsNullOrEmpty(fixedPortraitKey) ? fixedPortraitKey : SpriteDict.GetRandomLowerFemaleSpriteName());
-                Sprite portrait = customSprite;
-                if (portrait == null)
-                {
-                    try { portrait = SpriteDict.Instance?.GetSprite(portraitKey); } catch { }
-                }
-
-                var b = CustomUIManager.Window(SanyeDialogWindowId, WildeText.Get("wilde_sanye_window_title"), null)
-                    .SetSize(620f, 380f)
-                    .Center()
-                    .SetDraggable(true)
-                    .SetCloseOnEscape(false);
-
-                b.BeginRow(12f, TextAnchor.UpperLeft);
-                if (portrait != null)
-                {
-                    b.AddImage(portrait, 96f, 118f, "sanye_dialog_portrait");
-                }
-
-                b.BeginColumn(6f, TextAnchor.UpperLeft);
-                b.AddHeader(WildeText.Get("wilde_sanye_window_header"));
-                b.AddLabel(WildeText.JoinPipeForLabel(WildeText.Get("wilde_sanye_window_body")));
-                b.AddSpace(6f);
-                b.AddLabel(
-                    $"<color=#98FB98>{WildeText.Get("wilde_sanye_term_special")}</color>\n" +
-                    $"<color=#BB86FC>{WildeText.JoinPipeForLabel(WildeText.Get("wilde_sanye_term_sentinel"))}</color>"
-                );
-                b.End();
-                b.End();
-
-                b.AddSpace(10f);
-                b.BeginRow(8f, TextAnchor.MiddleRight);
-                b.AddFlexibleSpace();
-                b.AddButton(WildeText.Get("wilde_story_sanye_accept"), () =>
-                {
-                    mgr.CloseWindow(SanyeDialogWindowId);
-                    CompleteSanyeAdoption(activeClient, portraitKey);
-                }, "btn_adopt_sanye");
-                b.End();
-
-                b.Show();
-            }
-            catch (Exception ex)
-            {
-                Debug.LogError($"[{ModEntry.ModDisplayName}] 显示三叶剧情窗异常，直接完成收留: {ex.Message}");
-                CompleteSanyeAdoption(activeClient);
-            }
+        private static void DismissSanye(StoreClient client)
+        {
+            if (client == null || !PlayerStore.HasInstance ||
+                PlayerStore.Instance.currentClientInstance?.GetClientBlueprint() != client) return;
+            client.tryInterceptDismiss = null;
+            PlayerStore.Instance.DismissCurrentClient(true, true, true);
         }
 
         /// <summary>
@@ -533,45 +533,42 @@ namespace WildeHumanMod.Story
             var save = WildeSaveRepository.Current;
             var bal = WildeBalanceConfig.Current;
 
-            if (!save.Employees.TryGetValue(SanyeEmployeeId, out var sanye))
+            if (!IsSanyeVisitDue(save, StoreStation.GetDayCounter())) return null;
+            var customSprite = EnsureSanyePortraitRegistered();
+            string resolvedPortrait = customSprite != null ? SanyePortraitKey : (portraitKey ?? string.Empty);
+            var sanye = new EmployeeContainerData
             {
-                var customSprite = EnsureSanyePortraitRegistered();
-                string resolvedPortrait = customSprite != null ? SanyePortraitKey : (portraitKey ?? string.Empty);
-                sanye = new EmployeeContainerData
-                {
-                    EmployeeId = SanyeEmployeeId,
-                    DisplayName = "三叶",
-                    PortraitKey = resolvedPortrait,
-                    CargoCategory = CargoCategory.Human,
-                    AppearanceBasePrice = bal.PricingAndEconomy.SanyeBaseDailyPrice,
-                    ContractDaysRemaining = -1, // 无限期
-                    IsNeverDefect = true,       // 0% 叛逃
-                    Satisfaction = bal.SatisfactionAndDefection.InitialSatisfactionSanye,
-                    HungerValue = 100,
-                    HydrationValue = 100,
-                    HasSentinelSyndrome = true,
-                    SentinelSafeDaysRemaining = Math.Max(1, bal.SentinelSyndrome.SafePeriodDays),
-                    SentinelIrreversibleDamage = 0f,
-                    Tags = new List<string> { "gentle", "tidy" }
-                };
-            }
+                EmployeeId = SanyeEmployeeId,
+                DisplayName = WildeText.Get("wilde_sanye_name"),
+                PortraitKey = resolvedPortrait,
+                CargoCategory = CargoCategory.Human,
+                AppearanceBasePrice = bal.PricingAndEconomy.SanyeBaseDailyPrice,
+                ContractDaysRemaining = -1, // 无限期
+                IsNeverDefect = true,       // 0% 叛逃
+                Satisfaction = bal.SatisfactionAndDefection.InitialSatisfactionSanye,
+                HungerValue = 100,
+                HydrationValue = 100,
+                HasSentinelSyndrome = true,
+                SentinelSafeDaysRemaining = Math.Max(1, bal.SentinelSyndrome.SafePeriodDays),
+                SentinelIrreversibleDamage = 0f,
+                Tags = new List<string> { "gentle", "tidy" }
+            };
 
             var container = WildeEmployeeContainerService.SpawnEmployeeContainer(sanye, moveToFrontCounter: true);
+            if (container == null)
+            {
+                save.Employees.Remove(SanyeEmployeeId);
+                save.PriorityList.Remove(SanyeEmployeeId);
+                save.SanyeQueuedDay = 0;
+                DismissSanye(activeClient);
+                return null;
+            }
             save.SanyeSpawned = true;
             save.IsSystemUnlocked = true;
             WildeSaveRepository.MarkDirty();
             WildeSaveRepository.SaveToCurrentSave(ModEntry.ModId, force: true);
 
-            // 若当前三叶正站在柜台外，收留后和平结束本次接待
-            if (activeClient != null && PlayerStore.HasInstance)
-            {
-                try
-                {
-                    activeClient.tryInterceptDismiss = null;
-                    PlayerStore.Instance.DismissCurrentClient(true, true, true);
-                }
-                catch { }
-            }
+            DismissSanye(activeClient);
 
             if (PlayerStore.HasInstance)
             {

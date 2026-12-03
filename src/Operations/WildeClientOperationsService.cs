@@ -325,6 +325,17 @@ namespace WildeHumanMod.Operations
             }
         }
 
+        public static Func<List<GameItem>> GetExtensionShowcaseSigns { get; set; }
+        public static Action<StoreClientManager, GameItem> QueueExtensionSignVisitor { get; set; }
+
+        private static int SelectSignVisits(bool local, bool extension)
+        {
+            if (!local) return extension ? 2 : 0;
+            if (!extension) return 1;
+            int mask = UnityEngine.Random.Range(0, 4);
+            return mask != 0 ? mask : UnityEngine.Random.Range(1, 3);
+        }
+
         public static void OnGenerateCustomerNormal(StoreClientManager manager)
         {
             if (manager == null) return;
@@ -338,38 +349,20 @@ namespace WildeHumanMod.Operations
 
             // 1. 遵循原版招牌效果：仅扫描放置于店前展示橱窗（showcaseElement）内的可变色人力灯牌
             var activeSigns = WildeItemRegistry.GetActiveShowcaseColorSigns();
-            bool hasSolicitSign = false;
-            bool hasRecruitSign = false;
-            for (int i = 0; i < activeSigns.Count; i++)
+            var extensionSigns = GetExtensionShowcaseSigns?.Invoke();
+            bool hasLocal = activeSigns.Count > 0;
+            bool hasExtension = extensionSigns != null && extensionSigns.Count > 0 && QueueExtensionSignVisitor != null;
+            int visits = SelectSignVisits(hasLocal, hasExtension);
+            if ((visits & 1) != 0)
             {
-                if (WildeItemRegistry.IsColorSignRecruitMode(activeSigns[i]))
-                {
-                    hasRecruitSign = true;
-                }
-                else
-                {
-                    hasSolicitSign = true;
-                }
+                var sign = activeSigns[UnityEngine.Random.Range(0, activeSigns.Count)];
+                manager.AddClient(WildeItemRegistry.IsColorSignRecruitMode(sign)
+                    ? CreateRecruitCandidateClient() : CreateNativeDeploymentBuyerClient());
             }
-
-            // 粉红招揽灯牌：按配置概率与人数生成外派雇主（即使店内暂无在库员工也照常生成）
-            if (hasSolicitSign && (ops.SignSolicitDailyChance >= 1f || UnityEngine.Random.value < ops.SignSolicitDailyChance))
+            if ((visits & 2) != 0)
             {
-                int buyerCount = Math.Max(1, ops.SignSolicitBuyersCount);
-                for (int i = 0; i < buyerCount; i++)
-                {
-                    manager.AddClient(CreateNativeDeploymentBuyerClient());
-                }
-            }
-
-            // 蓝色招募灯牌：按配置概率与人数生成求职签约者
-            if (hasRecruitSign && (ops.SignRecruitDailyChance >= 1f || UnityEngine.Random.value < ops.SignRecruitDailyChance))
-            {
-                int recruitCount = Math.Max(1, ops.SignRecruitCandidatesCount);
-                for (int i = 0; i < recruitCount; i++)
-                {
-                    manager.AddClient(CreateRecruitCandidateClient());
-                }
+                var sign = extensionSigns[UnityEngine.Random.Range(0, extensionSigns.Count)];
+                QueueExtensionSignVisitor(manager, sign);
             }
 
             // 2. 同行商人（职业补给 + 灰字回收）：解锁人脉 1 后每周一（day % 7 == 1）固定来访一次

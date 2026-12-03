@@ -535,11 +535,7 @@ namespace WildeHumanMod.Items
         {
             bool isRecruit = IsColorSignRecruitMode(sign);
             bool inShowcase = IsColorSignInShowcase(sign);
-            var ops = WildeBalanceConfig.Current.Operations;
-
-            int pct = isRecruit
-                ? Mathf.Clamp(Mathf.RoundToInt(ops.SignRecruitDailyChance * 100f), 0, 100)
-                : Mathf.Clamp(Mathf.RoundToInt(ops.SignSolicitDailyChance * 100f), 0, 100);
+            string chance = WildeHumanMod.Operations.WildeClientOperationsService.GetExtensionShowcaseSigns?.Invoke()?.Count > 0 ? "62.5%" : "100%";
 
             var modeColor = isRecruit ? RenderHandler.ColorPalette.LightBlue : RenderHandler.ColorPalette.LightRed;
             string modeLabel = WildeText.Get(isRecruit ? "wilde_tip_sign_mode_recruit" : "wilde_tip_sign_mode_solicit");
@@ -547,7 +543,7 @@ namespace WildeHumanMod.Items
             builder.Add(modeLabel, modeColor, "", bold: true);
             if (inShowcase)
             {
-                builder.AddLine($" ({pct}%)", ignoreEmpty: true, modeColor, bold: true);
+                builder.AddLine($" ({chance})", ignoreEmpty: true, modeColor, bold: true);
             }
             else
             {

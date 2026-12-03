@@ -23,6 +23,8 @@ namespace WildeHumanMod.Employees
         {
             if (containerItem == null) return;
 
+            containerItem.EnableTag(ContainerHelper.STORABLE_PACKAGE_TAG, true);
+
             // 若当前会话已绑定过 UI，直接刷新避免覆盖丢失引用
             if (UiBindings.TryGetValue(containerItem, out var existingBinding) && existingBinding != null)
             {

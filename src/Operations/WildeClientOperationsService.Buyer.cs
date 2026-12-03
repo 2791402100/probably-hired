@@ -148,7 +148,7 @@ namespace WildeHumanMod.Operations
             client.allDoneDialogue = WildeText.SetChainPriority(
                 StoreClientDialogList.GetRandomDialogDone().SetEndAction(() =>
                 {
-                    if (PlayerStore.HasInstance && PlayerStore.Instance != null)
+                    if (PlayerStore.HasInstance && PlayerStore.Instance.currentClientInstance?.GetClientBlueprint() == client)
                     {
                         PlayerStore.Instance.DismissCurrentClient(callNextWhenPossible: false);
                     }
@@ -788,6 +788,17 @@ namespace WildeHumanMod.Operations
             );
 
             int paid = finalPrice > 0 ? finalPrice : q.TotalPrice;
+            if (!WildePricingAndDeploymentService.StartDeployment(
+                emp,
+                item,
+                q,
+                order.RiskBuyer,
+                out _,
+                handledByNativeTrade: true,
+                nativeFinalPrice: paid,
+                buyerFaction: order.BuyerFaction
+            )) return;
+
             order.SoldCount++;
             order.RemainingBudget = Math.Max(0, order.RemainingBudget - paid);
             if (order.SoldCount >= order.MaxEmployees || order.RemainingBudget <= 0)
@@ -799,17 +810,6 @@ namespace WildeHumanMod.Operations
             order.TableItemsOrdered.Remove(item);
             ActiveQuoteOverrides.Remove(item);
             PurgeNonContainerOrderResidues(order);
-
-            WildePricingAndDeploymentService.StartDeployment(
-                emp,
-                item,
-                q,
-                order.RiskBuyer,
-                out _,
-                handledByNativeTrade: true,
-                nativeFinalPrice: paid,
-                buyerFaction: order.BuyerFaction
-            );
 
             // 触发伴随立绘演出：员工立绘按官方动画走到雇主身侧，随雇主一起离开
             WildeCompanionVisualService.ShowDeployedEmployeeBesideBuyer(emp);

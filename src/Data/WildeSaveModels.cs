@@ -20,6 +20,14 @@ namespace WildeHumanMod.Data
         [JsonProperty("starter_pack_granted")]
         public bool StarterPackGranted { get; set; }
 
+        // The native customer queue is rebuilt on load. Only completed adoption is persistent.
+        [JsonIgnore]
+        public int SanyeQueuedDay { get; set; }
+
+        // Zero means the invitation was declined. Missing in older saves means the first Tuesday.
+        [JsonProperty("sanye_next_visit_day")]
+        public int SanyeNextVisitDay { get; set; } = 2;
+
         [JsonProperty("sanye_spawned")]
         public bool SanyeSpawned { get; set; }
 

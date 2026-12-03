@@ -53,7 +53,7 @@ namespace WildeHumanMod
 
             Debug.Log(
                 $"[{ModDisplayName}] Init 完成 " +
-                $"(ID={manifest?.ID ?? ModId}, Version={manifest?.ModVersion ?? "1.0.0"}, BalanceVer={WildeBalanceConfig.Current.Version}, TagPoolVer={WildeTagPoolConfig.Current.Version}, Tags={DispatchRegistry.RegisteredTags.Count})。"
+                $"(ID={manifest?.ID ?? ModId}, Version={manifest?.ModVersion ?? "1.0.1"}, BalanceVer={WildeBalanceConfig.Current.Version}, TagPoolVer={WildeTagPoolConfig.Current.Version}, Tags={DispatchRegistry.RegisteredTags.Count})。"
             );
         }
 
@@ -259,6 +259,11 @@ namespace WildeHumanMod
             WildeEmployeeProfileService.InitializeAllLoadedEmployees();
             if (WildeSaveRepository.Current.Employees.TryGetValue(WildeStarterAndSanyeService.SanyeEmployeeId, out var loadedSanye) && loadedSanye != null)
             {
+                if (!WildeSaveRepository.Current.SanyeSpawned)
+                {
+                    WildeSaveRepository.Current.SanyeSpawned = true;
+                    WildeSaveRepository.MarkDirty();
+                }
                 WildeEmployeeContainerService.EnsurePortraitKey(loadedSanye);
             }
             WildePricingAndDeploymentService.RunOrphanUnitTypeSweep();
