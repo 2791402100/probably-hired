@@ -216,10 +216,20 @@ namespace WildeHumanMod
 
         private void HandleWakingUpEarly()
         {
-            WildeLifeSupportService.RunMorningRefresh();
-            WildeStarterAndSanyeService.OnMorningCheckStarterPack();
-            WildeStarterAndSanyeService.OnMorningCheckPendingSanyeRelic();
+            RunMorningStep("employee refresh", WildeLifeSupportService.RunMorningRefresh);
+            RunMorningStep("dispenser refresh", WildeLifeSupportService.RefreshAllDispenserVisuals);
+            RunMorningStep("starter pack", WildeStarterAndSanyeService.OnMorningCheckStarterPack);
+            RunMorningStep("Sanye relic", WildeStarterAndSanyeService.OnMorningCheckPendingSanyeRelic);
             WildeSaveRepository.SaveToCurrentSave(ModId);
+        }
+
+        private static void RunMorningStep(string step, Action run)
+        {
+            try { run(); }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[{ModDisplayName}] Morning {step} failed: {ex}");
+            }
         }
 
         private void HandleGenerateCustomerVeryEarly(StoreClientManager manager)

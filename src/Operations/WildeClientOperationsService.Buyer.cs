@@ -73,7 +73,8 @@ namespace WildeHumanMod.Operations
 
             var likedTags = RollMultipleLikedTags(buyerFaction, occupation, actualConds, ministryTier, useL1OrderTemplate, out string disliked);
             string liked = likedTags.Count > 0 ? likedTags[0] : string.Empty;
-            bool riskBuyer = UnityEngine.Random.value < ops.BuyerRiskChance;
+            int reputation = StoreReputation.GetStoreReputation(buyerFaction)?.GetReputation() ?? 0;
+            bool riskBuyer = UnityEngine.Random.value < (ops.BuyerRiskByReputation ?? BuyerRiskCurve.Default).Evaluate(reputation);
 
             int maxEmps = Math.Max(1, ops.BuyerMaxEmployeesPerOrder);
             int budget = Mathf.Max(

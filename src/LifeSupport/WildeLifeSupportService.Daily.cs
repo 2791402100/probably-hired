@@ -524,7 +524,6 @@ namespace WildeHumanMod.LifeSupport
             }
 
             WildeSaveRepository.MarkDirty();
-            RefreshAllDispenserVisuals();
         }
     }
 }

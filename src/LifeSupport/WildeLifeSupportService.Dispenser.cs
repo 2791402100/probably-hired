@@ -307,6 +307,7 @@ namespace WildeHumanMod.LifeSupport
                 slotPower.onSlotRemoveItemEndFunc += (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
 
                 DispenserBindings[dispenserItem] = binding;
+                window.openCallback += () => RefreshDispenserVisual(dispenserItem);
                 RefreshDispenserStatus(dispenserItem, null, networkLevel);
             }
             catch (Exception ex)
@@ -394,6 +395,8 @@ namespace WildeHumanMod.LifeSupport
             }
 
             DispenserBindings[dispenserItem] = binding;
+            if (dispenserItem.contentWindow is PixelWindow window)
+                window.openCallback += () => RefreshDispenserVisual(dispenserItem);
             RefreshDispenserStatus(dispenserItem, null, networkLevel);
         }
 
@@ -463,65 +466,77 @@ namespace WildeHumanMod.LifeSupport
             catch { }
             if (!DispenserBindings.TryGetValue(dispenserItem, out var b) || b == null) return;
 
-            bool autoOn = IsAutoFeedEnabled(dispenserItem);
-            bool powered = HasValidPowerSource(b.SlotPower, DailyPowerCost);
-            try
+            RefreshOpenDispenserWindow(dispenserItem.contentWindow, () =>
             {
+                bool autoOn = IsAutoFeedEnabled(dispenserItem);
+                bool powered = HasValidPowerSource(b.SlotPower, DailyPowerCost);
                 if (b.BtnToggleAuto != null && b.BtnToggleAuto.handler != null)
                 {
                     b.BtnToggleAuto.SetText(autoOn
                         ? WildeText.Get("wilde_ui_dispenser_auto_on")
                         : WildeText.Get("wilde_ui_dispenser_auto_off"));
                 }
-            }
-            catch { }
 
-            if (b.StatusText != null)
-            {
-                var save = WildeSaveRepository.Current;
-                var ls = WildeBalanceConfig.Current.LifeSupport;
-                int lv = GetDispenserUpgradeLevel(dispenserItem);
-                int maxLv = GetMaxUpgradeLevel();
-                int level = networkLevel ?? GetEffectiveNetworkUpgradeLevel(dispenserItem);
-                int maxKcal = GetMaxEnergyKcalForLevel(level);
-                int maxWater = GetMaxWaterMlForLevel(level);
-                int inStoreCount = GetInStoreLivingEmployeeCount();
-                float dailyKcal = inStoreCount * ls.DailyNeedKcal;
-                int dailyWaterMl = inStoreCount * ls.DailyNeedWaterMl;
-                string daysKcal = dailyKcal > 0 ? WildeText.Get("wilde_manual_contract_days", (save.LifeSupportEnergyKcal / dailyKcal).ToString("0.#")) : WildeText.Get("wilde_dispenser_no_staff");
-                string daysWater = dailyWaterMl > 0 ? WildeText.Get("wilde_manual_contract_days", ((float)save.LifeSupportWaterMl / dailyWaterMl).ToString("0.#")) : WildeText.Get("wilde_dispenser_no_staff");
-                string powerLabel = powered ? WildeText.Get("wilde_dispenser_power_on", DailyPowerCost) : WildeText.Get("wilde_dispenser_power_off", DailyPowerCost);
-                string purityLine = string.Empty;
-                if (TryGetBufferHeadPurity(out int headPurity))
+                if (b.StatusText != null)
                 {
-                    if (headPurity < 0)
+                    var save = WildeSaveRepository.Current;
+                    var ls = WildeBalanceConfig.Current.LifeSupport;
+                    int lv = GetDispenserUpgradeLevel(dispenserItem);
+                    int maxLv = GetMaxUpgradeLevel();
+                    int level = networkLevel ?? GetEffectiveNetworkUpgradeLevel(dispenserItem);
+                    int maxKcal = GetMaxEnergyKcalForLevel(level);
+                    int maxWater = GetMaxWaterMlForLevel(level);
+                    int inStoreCount = GetInStoreLivingEmployeeCount();
+                    float dailyKcal = inStoreCount * ls.DailyNeedKcal;
+                    int dailyWaterMl = inStoreCount * ls.DailyNeedWaterMl;
+                    string daysKcal = dailyKcal > 0 ? WildeText.Get("wilde_manual_contract_days", (save.LifeSupportEnergyKcal / dailyKcal).ToString("0.#")) : WildeText.Get("wilde_dispenser_no_staff");
+                    string daysWater = dailyWaterMl > 0 ? WildeText.Get("wilde_manual_contract_days", ((float)save.LifeSupportWaterMl / dailyWaterMl).ToString("0.#")) : WildeText.Get("wilde_dispenser_no_staff");
+                    string powerLabel = powered ? WildeText.Get("wilde_dispenser_power_on", DailyPowerCost) : WildeText.Get("wilde_dispenser_power_off", DailyPowerCost);
+                    string purityLine = string.Empty;
+                    if (TryGetBufferHeadPurity(out int headPurity))
                     {
-                        purityLine = $"\n<color=#B8B8B8>{WildeText.Get("wilde_tip_dispenser_water_purity_unknown")}</color>";
-                    }
-                    else
-                    {
-                        string waterName = WaterFeatureHelper.GetWaterDisplayName(headPurity);
-                        if (string.IsNullOrEmpty(waterName))
+                        if (headPurity < 0)
                         {
-                            waterName = WildeText.Get("wilde_water_generic_name");
+                            purityLine = $"\n<color=#B8B8B8>{WildeText.Get("wilde_tip_dispenser_water_purity_unknown")}</color>";
                         }
-                        string purityHex = headPurity < WaterFeatureHelper.RUST_WATER_PURITY
-                            ? "#FF5A5A"
-                            : (headPurity < WaterFeatureHelper.BASE_WATER_PURITY ? "#FFB347" : "#8BE9FD");
-                        purityLine = $"\n<color={purityHex}>{FormatDispenserWaterPurity(waterName, headPurity)}</color>";
+                        else
+                        {
+                            string waterName = WaterFeatureHelper.GetWaterDisplayName(headPurity);
+                            if (string.IsNullOrEmpty(waterName))
+                            {
+                                waterName = WildeText.Get("wilde_water_generic_name");
+                            }
+                            string purityHex = headPurity < WaterFeatureHelper.RUST_WATER_PURITY
+                                ? "#FF5A5A"
+                                : (headPurity < WaterFeatureHelper.BASE_WATER_PURITY ? "#FFB347" : "#8BE9FD");
+                            purityLine = $"\n<color={purityHex}>{FormatDispenserWaterPurity(waterName, headPurity)}</color>";
+                        }
                     }
+                    string extra = string.IsNullOrEmpty(statusNote) ? "" : $"\n{statusNote}";
+
+                    b.StatusText.SetText(
+                        WildeText.Get("wilde_dispenser_level_power", lv, maxLv, powerLabel) + "\n" +
+                        WildeText.Get("wilde_dispenser_reserves", inStoreCount, daysKcal, daysWater) + "\n" +
+                        WildeText.Get("wilde_dispenser_energy", save.LifeSupportEnergyKcal.ToString("N0"), maxKcal.ToString("N0")) + "\n" +
+                        WildeText.Get("wilde_dispenser_water", save.LifeSupportWaterMl.ToString("N0"), maxWater.ToString("N0")) + purityLine + extra
+                    );
                 }
-                string extra = string.IsNullOrEmpty(statusNote) ? "" : $"\n{statusNote}";
+                b.Row?.Validate();
+            });
+        }
 
-                b.StatusText.SetText(
-                    WildeText.Get("wilde_dispenser_level_power", lv, maxLv, powerLabel) + "\n" +
-                    WildeText.Get("wilde_dispenser_reserves", inStoreCount, daysKcal, daysWater) + "\n" +
-                    WildeText.Get("wilde_dispenser_energy", save.LifeSupportEnergyKcal.ToString("N0"), maxKcal.ToString("N0")) + "\n" +
-                    WildeText.Get("wilde_dispenser_water", save.LifeSupportWaterMl.ToString("N0"), maxWater.ToString("N0")) + purityLine + extra
-                );
+        private static void RefreshOpenDispenserWindow(PixelWindow window, Action refresh)
+        {
+            try
+            {
+                var render = window?.handler;
+                if (render == null || render.gameObject == null || !render.gameObject.activeInHierarchy) return;
+                refresh();
             }
-
-            try { b.Row?.Validate(); } catch { }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[{ModEntry.ModDisplayName}] Dispenser UI refresh failed: {ex.Message}");
+            }
         }
 
         public static void RefreshAllDispenserVisuals()
@@ -532,7 +547,14 @@ namespace WildeHumanMod.LifeSupport
             foreach (var machine in machines)
                 if (machine != null) level = Math.Max(level, GetDispenserUpgradeLevel(machine));
             foreach (var machine in machines)
-                if (machine != null) BuildDispenserWindow(machine, level);
+            {
+                if (machine == null) continue;
+                try { BuildDispenserWindow(machine, level); }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"[{ModEntry.ModDisplayName}] Could not refresh dispenser: {ex.Message}");
+                }
+            }
         }
     }
 }

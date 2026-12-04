@@ -995,3 +995,7 @@ wilde_sanye_reply_accept,"Thank you, boss. Here is my file."
 wilde_sanye_reply_later,"Then I will check back next week."
 wilde_sanye_reply_decline,"I understand… I will not bother you again."
 wilde_sanye_return_greeting,"I came back as promised, boss. Have you had a chance to decide?"
+
+wilde_return_security_officer,"Security Officer"
+wilde_return_security_single,"We found this at a murder scene. Pretty sure it belongs to you."
+wilde_return_security_batch,"We found {0} files at the scene. Please sign for them."

@@ -995,3 +995,7 @@ wilde_sanye_reply_accept,"谢谢你，老板。这是我的档案，请收好。
 wilde_sanye_reply_later,"那下周我再来看看。"
 wilde_sanye_reply_decline,"我知道了……我不会再打扰你。"
 wilde_sanye_return_greeting,"老板，我按约回来了。你想好了吗？"
+
+wilde_return_security_officer,"治安官"
+wilde_return_security_single,"我们在一桩谋杀现场发现了这个，大概是你的东西。"
+wilde_return_security_batch,"我们在谋杀现场找到了 {0} 份档案，请你签收。"

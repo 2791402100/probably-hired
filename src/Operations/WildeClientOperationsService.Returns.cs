@@ -24,6 +24,7 @@ namespace WildeHumanMod.Operations
 
         public static StoreClient CreateReturnClient(List<string> empIds, bool isCollective)
         {
+            if (empIds == null || empIds.Count == 0) return null;
             var save = WildeSaveRepository.Current;
             var bal = WildeBalanceConfig.Current.Operations;
             int repCount = Math.Min(empIds.Count, Math.Max(1, Math.Min(3, bal.BatchReturnMaxRepresentatives)));
@@ -35,19 +36,27 @@ namespace WildeHumanMod.Operations
             {
                 if (save.Employees.TryGetValue(id, out var e) && e != null)
                 {
+                    if (e.VisualTier == EmployeeVisualTier.Grey_Dead) continue;
                     WildeEmployeeContainerService.EnsurePortraitKey(e);
                     if (string.IsNullOrEmpty(firstPortrait))
                     {
                         firstPortrait = e.PortraitKey;
                     }
                     empObjects.Add(e);
-                    names.Add(e.VisualTier == EmployeeVisualTier.Grey_Dead ? $"{e.DisplayName}(已故)" : e.DisplayName);
+                    names.Add(e.DisplayName);
                 }
             }
 
+            bool securityHandover = IsDeceasedReturn(save, empIds[0]);
             string speaker = empIds.Count > 1
                 ? $"{string.Join("、", names)}（共{repCount}人归队）"
                 : (names.Count > 0 ? names[0] : "归队员工");
+            if (securityHandover)
+            {
+                speaker = WildeText.Get("wilde_return_security_officer");
+                firstPortrait = SpriteDict.GetRandomSecOffSpriteName();
+                if (string.IsNullOrEmpty(firstPortrait)) firstPortrait = SpriteDict.GetRandomSecSpriteName();
+            }
             bool handedOver = false;
 
             var client = new StoreClient();
@@ -69,8 +78,12 @@ namespace WildeHumanMod.Operations
             {
                 if (handedOver) return;
                 handedOver = true;
-                ExecuteReturnHandover(empIds);
-                DismissClientSafely(client);
+                try { ExecuteReturnHandover(empIds); }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"[{ModEntry.ModDisplayName}] Return handover failed: {ex}");
+                }
+                finally { DismissClientSafely(client); }
             }
 
             string returnFaction = (empObjects.Count > 0 && !string.IsNullOrEmpty(empObjects[0].LastDeploymentFaction))
@@ -90,7 +103,7 @@ namespace WildeHumanMod.Operations
             string returnText = null;
             try
             {
-                returnText = CustomReturnDialogueResolver?.Invoke(empObjects, isCollective, returnFactionCode, totalPendingTip);
+                if (!securityHandover) returnText = CustomReturnDialogueResolver?.Invoke(empObjects, isCollective, returnFactionCode, totalPendingTip);
             }
             catch (Exception ex)
             {
@@ -98,7 +111,13 @@ namespace WildeHumanMod.Operations
                 returnText = null;
             }
 
-            if (string.IsNullOrEmpty(returnText))
+            if (securityHandover)
+            {
+                returnText = empIds.Count == 1
+                    ? WildeText.Get("wilde_return_security_single")
+                    : WildeText.Get("wilde_return_security_batch", empIds.Count);
+            }
+            else if (string.IsNullOrEmpty(returnText))
             {
                 string returnPrefix = isCollective
                     ? $"wilde_line_return_batch_{returnFactionCode}"
@@ -125,8 +144,9 @@ namespace WildeHumanMod.Operations
 
             client.tryInterceptDismiss = () =>
             {
-                DoHandoverOnce();
-                return false;
+                if (handedOver) DismissClientSafely(client);
+                else DoHandoverOnce();
+                return true;
             };
             client.OnArrival = () =>
             {
@@ -153,7 +173,7 @@ namespace WildeHumanMod.Operations
                     return;
                 }
 
-                if (empObjects.Count > 1)
+                if (!securityHandover && empObjects.Count > 1)
                 {
                     WildeCompanionVisualService.ShowCollectiveReturnCompanions(empObjects);
                 }
@@ -175,9 +195,49 @@ namespace WildeHumanMod.Operations
             foreach (var id in empIds)
             {
                 QueuedReturnEmployeeIds.Remove(id);
-                // B2：严格防重——仅处理当前仍在 PendingReturns 队列中的员工，避免重复刷出容器
-                if (!save.PendingReturns.Remove(id)) continue;
+                if (!save.PendingReturns.Contains(id)) continue;
                 if (!save.Employees.TryGetValue(id, out var emp) || emp == null) continue;
+
+                GameItem container = null;
+                try
+                {
+                    container = WildeEmployeeContainerService.SpawnEmployeeContainer(emp, moveToFrontCounter: false);
+                    if (container != null)
+                    {
+                        ModHelper.MoveItemToFrontCounter(container);
+                        if (container.parentInventory == null && EmporiumEntry.Instance != null)
+                            GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, container);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"[{ModEntry.ModDisplayName}] Return placement failed for {id}: {ex}");
+                }
+                if (container?.parentInventory == null)
+                {
+                    if (container is GameItemElement element && element.IsDestroyed())
+                        WildeEmployeeContainerService.ForgetContainerBinding(container);
+                    else
+                        WildeEmployeeContainerService.UnbindAndSafeDestroyContainer(container);
+                    Debug.LogWarning($"[{ModEntry.ModDisplayName}] Return remains pending for {id}: no dossier placement.");
+                    continue;
+                }
+
+                save.PendingReturns.Remove(id);
+                emp.IsDeployed = false;
+                WildeSaveRepository.MarkDirty();
+                handedCount++;
+                try
+                {
+                    RestoreSnapshotItemsIntoContainer(container, emp.InternalGridItems ?? new List<InternalSlotItemSnapshot>());
+                    emp.InternalGridItems?.Clear();
+                    WildeEquipmentTagService.SyncEquipmentTags(emp, container);
+                    WildeEmployeeContainerService.RefreshContainerLayoutAndVisuals(container);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"[{ModEntry.ModDisplayName}] Return contents could not be fully restored for {id}: {ex}");
+                }
 
                 int pendingTip = Math.Max(0, emp.PendingReturnTip);
                 if (pendingTip > 0)
@@ -198,25 +258,12 @@ namespace WildeHumanMod.Operations
                     }
                 }
 
-                emp.IsDeployed = false;
-                var container = WildeEmployeeContainerService.SpawnEmployeeContainer(emp, moveToFrontCounter: true);
-                if (container != null && emp.InternalGridItems != null && emp.InternalGridItems.Count > 0)
-                {
-                    RestoreSnapshotItemsIntoContainer(container, emp.InternalGridItems);
-                }
-                if (container != null)
-                {
-                    WildeEquipmentTagService.SyncEquipmentTags(emp, container);
-                    WildeEmployeeContainerService.RefreshContainerLayoutAndVisuals(container);
-                }
-                emp.InternalGridItems?.Clear();
-                handedCount++;
             }
 
-            WildeSaveRepository.MarkDirty();
+            if (handedCount == 0) return;
             WildeLifeSupportService.RefreshAllDispenserVisuals();
 
-            if (handedCount > 0 && PlayerStore.HasInstance)
+            if (PlayerStore.HasInstance)
             {
                 PlayerStore.Instance.AddNightLog(WildeText.Get("wilde_brief_return_handover", handedCount), "#52F2C2");
             }

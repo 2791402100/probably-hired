@@ -405,37 +405,45 @@ namespace WildeHumanMod.Items
             item.SetShape(footprint);
         }
 
-        public static bool IsColorSignInShowcase(GameItem sign)
-        {
-            if (sign == null || EmporiumEntry.Instance == null || EmporiumEntry.Instance.showcaseElement == null)
-            {
-                return false;
-            }
-            var items = EmporiumEntry.Instance.showcaseElement.childItems;
-            if (items == null) return false;
-            for (int i = 0; i < items.Count; i++)
-            {
-                if (items[i] == sign) return true;
-            }
-            return false;
-        }
+        public static bool IsColorSignInShowcase(GameItem sign) =>
+            sign != null && GetActiveShowcaseColorSigns().Contains(sign);
 
-        public static List<GameItem> GetActiveShowcaseColorSigns()
+        public static List<GameItem> GetActiveShowcaseColorSigns() =>
+            GetActiveShowcaseSigns(WildeItemIds.ColorSign, WildeItemIds.TagColorSign);
+
+        // PawnshopBillboards exposes its active count through the native showcase query
+        // and its hanging instances through the native owned-item query.
+        public static List<GameItem> GetActiveShowcaseSigns(string itemId, string signTag)
         {
             var active = new List<GameItem>();
-            if (EmporiumEntry.Instance == null || EmporiumEntry.Instance.showcaseElement == null)
+            var store = EmporiumEntry.Instance;
+            if (store == null) return active;
+            var seen = new HashSet<GameItem>();
+            var showcase = store.showcaseElement?.childItems;
+            if (showcase != null)
             {
-                return active;
-            }
-            var items = EmporiumEntry.Instance.showcaseElement.childItems;
-            if (items == null) return active;
-            for (int i = 0; i < items.Count; i++)
-            {
-                var it = items[i];
-                if (it != null && it.IsTag(WildeItemIds.TagColorSign))
+                int displayed = 0;
+                foreach (var item in showcase)
                 {
-                    active.Add(it);
+                    if (item == null) continue;
+                    if (string.Equals(item.identifier, itemId, StringComparison.Ordinal)) displayed++;
+                    if (item.IsTag(signTag) && seen.Add(item)) active.Add(item);
                 }
+                if (ShowcaseHelper.GetShowCaseContainItemCount(itemId) <= displayed) return active;
+            }
+
+            foreach (var item in store.GetAllOwnedItems())
+            {
+                if (item == null || !string.Equals(item.identifier, itemId, StringComparison.Ordinal) ||
+                    !item.IsTag(signTag) || item.unitCount <= 0 ||
+                    !string.Equals(item.parentInventory?.identifier, "billboards.hanging.inventory", StringComparison.Ordinal) ||
+                    !GeneralHelper.IsItemOwned(item)) continue;
+
+                if (item.state?.dict != null &&
+                    item.state.dict.TryGetValue("billboards.item.lighting.v1", out var lighting) &&
+                    lighting != null && !lighting.valueBool) continue;
+
+                if (seen.Add(item)) active.Add(item);
             }
             return active;
         }

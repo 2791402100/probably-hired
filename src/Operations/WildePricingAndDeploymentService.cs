@@ -519,53 +519,65 @@ namespace WildeHumanMod.Operations
             var hooks = ModEntry.DispatchRegistry?.LifeCycleHooks;
 
             // Step 1: 维生与能耗结算（人类食水/床位；子 Mod 单位走自定义通道）
-            string s1 = WildeLifeSupportService.RunNightlyLifeSupportAndBeds();
-            if (!string.IsNullOrEmpty(s1)) WildeDailyBriefing.AddLine(s1);
-            if (hooks != null)
+            RunNightlyStep(1, () =>
             {
-                foreach (var h in hooks) { try { h?.OnNightlyStep1_Maintenance(hookLogs); } catch { } }
-            }
+                string s1 = WildeLifeSupportService.RunNightlyLifeSupportAndBeds();
+                if (!string.IsNullOrEmpty(s1)) WildeDailyBriefing.AddLine(s1);
+                if (hooks != null)
+                {
+                    foreach (var h in hooks) { try { h?.OnNightlyStep1_Maintenance(hookLogs); } catch { } }
+                }
+            });
 
             // Step 2: 状态与损耗衰减（哨兵综合征 + 槽位磨损）
-            string s2 = WildeStarterAndSanyeService.ProcessDailySentinelSyndrome();
-            if (!string.IsNullOrEmpty(s2) && s2 != "当前无哨兵综合征超期事件。") WildeDailyBriefing.AddLine(s2);
-            if (hooks != null)
+            RunNightlyStep(2, () =>
             {
-                var save = WildeSaveRepository.Current;
-                foreach (var kv in save.Employees)
+                string s2 = WildeStarterAndSanyeService.ProcessDailySentinelSyndrome();
+                if (!string.IsNullOrEmpty(s2) && s2 != "当前无哨兵综合征超期事件。") WildeDailyBriefing.AddLine(s2);
+                if (hooks != null)
                 {
-                    var emp = kv.Value;
-                    if (emp == null || emp.VisualTier == WildeHumanMod.Data.EmployeeVisualTier.Grey_Dead) continue;
-                    if (ModEntry.DispatchRegistry != null)
+                    var save = WildeSaveRepository.Current;
+                    foreach (var kv in save.Employees)
                     {
-                        ModEntry.DispatchRegistry.TryGetUnitType(emp.UnitTypeId, out var typeDef);
-                        foreach (var sp in ModEntry.DispatchRegistry.SlotProviders)
+                        var emp = kv.Value;
+                        if (emp == null || emp.VisualTier == WildeHumanMod.Data.EmployeeVisualTier.Grey_Dead) continue;
+                        if (ModEntry.DispatchRegistry != null)
                         {
-                            if (sp != null && sp.AppliesTo(emp, typeDef))
+                            ModEntry.DispatchRegistry.TryGetUnitType(emp.UnitTypeId, out var typeDef);
+                            foreach (var sp in ModEntry.DispatchRegistry.SlotProviders)
                             {
-                                try { sp.OnNightlyWearAndTear(emp, emp.InternalGridItems, hookLogs); } catch { }
+                                if (sp != null && sp.AppliesTo(emp, typeDef))
+                                {
+                                    try { sp.OnNightlyWearAndTear(emp, emp.InternalGridItems, hookLogs); } catch { }
+                                }
                             }
                         }
                     }
+                    foreach (var h in hooks) { try { h?.OnNightlyStep2_DecayAndWear(hookLogs); } catch { } }
                 }
-                foreach (var h in hooks) { try { h?.OnNightlyStep2_DecayAndWear(hookLogs); } catch { } }
-            }
+            });
 
             // Step 3: 外派事件与副产物（在途结算、阵营小费/副产物）
-            string s3 = RunPhase1DeployedSettlement();
-            if (!string.IsNullOrEmpty(s3)) WildeDailyBriefing.AddLine(s3);
-            if (hooks != null)
+            RunNightlyStep(3, () =>
             {
-                foreach (var h in hooks) { try { h?.OnNightlyStep3_DeploymentEvents(hookLogs); } catch { } }
-            }
+                string s3 = RunPhase1DeployedSettlement();
+                if (!string.IsNullOrEmpty(s3)) WildeDailyBriefing.AddLine(s3);
+                if (hooks != null)
+                {
+                    foreach (var h in hooks) { try { h?.OnNightlyStep3_DeploymentEvents(hookLogs); } catch { } }
+                }
+            });
 
             // Step 4: 归还、5 种退场与风控清算
-            string s4 = RunPhase2DeathDefectionAndContracts();
-            if (!string.IsNullOrEmpty(s4)) WildeDailyBriefing.AddLine(s4);
-            if (hooks != null)
+            RunNightlyStep(4, () =>
             {
-                foreach (var h in hooks) { try { h?.OnNightlyStep4_ReturnsAndExits(hookLogs); } catch { } }
-            }
+                string s4 = RunPhase2DeathDefectionAndContracts();
+                if (!string.IsNullOrEmpty(s4)) WildeDailyBriefing.AddLine(s4);
+                if (hooks != null)
+                {
+                    foreach (var h in hooks) { try { h?.OnNightlyStep4_ReturnsAndExits(hookLogs); } catch { } }
+                }
+            });
 
             // Step 5: 固定开支钩子（L1 房租已整合入周租，此处仅向子 Mod 暴露维护费钩子）
             if (hooks != null)
@@ -575,6 +587,15 @@ namespace WildeHumanMod.Operations
 
             foreach (var l in hookLogs) WildeDailyBriefing.AddLine(l);
             return WildeDailyBriefing.FlushToNightLog();
+        }
+
+        private static void RunNightlyStep(int step, Action run)
+        {
+            try { run(); }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[{ModEntry.ModDisplayName}] Nightly settlement step {step} failed: {ex}");
+            }
         }
 
         /// <summary>

@@ -12,7 +12,7 @@ namespace WildeHumanMod.Config
     public class WildeBalanceConfig
     {
         public const string RelativeConfigPath = "config/wilde_balance.json";
-        public const string CurrentSchemaVersion = "1.7.0";
+        public const string CurrentSchemaVersion = "1.8.0";
 
         [JsonProperty("version")]
         public string Version { get; set; } = CurrentSchemaVersion;
@@ -73,7 +73,7 @@ namespace WildeHumanMod.Config
             try
             {
                 string rawJson = WildeConfigFiles.ReadVersioned<WildeBalanceConfig>(
-                    modId, RelativeConfigPath, CurrentSchemaVersion, config => config.Version, out var source, MigrateMerchantBalance);
+                    modId, RelativeConfigPath, CurrentSchemaVersion, config => config.Version, out var source, MigrateBalance);
                 if (source != null) LoadedSource = source;
 
                 if (!string.IsNullOrWhiteSpace(rawJson))
@@ -111,12 +111,17 @@ namespace WildeHumanMod.Config
             return Current;
         }
 
-        private static string MigrateMerchantBalance(string json)
+        private static string MigrateBalance(string json)
         {
-            var root = JObject.Parse(json);
-            if ((string)root["version"] != "1.6.0") return null;
+            var root = JsonConvert.DeserializeObject<JObject>(json, new JsonSerializerSettings
+            {
+                FloatParseHandling = FloatParseHandling.Decimal,
+                DateParseHandling = DateParseHandling.None
+            });
+            string version = (string)root?["version"];
+            if (version != "1.6.0" && version != "1.7.0") return null;
             var ops = root["operations"] as JObject;
-            if (ops != null)
+            if (version == "1.6.0" && ops != null)
             {
                 // Only replace the complete previous default stock. Preserve custom rows and fields.
                 var previous = JArray.FromObject(new[]
@@ -126,12 +131,20 @@ namespace WildeHumanMod.Config
                     new PeerMerchantStockEntry { ItemId = "wilde_anti_fatigue_drug", MinCount = 3, MaxCount = 3, Chance = 1f },
                     new PeerMerchantStockEntry { ItemId = "wilde_exoskeleton", MinCount = 1, MaxCount = 1, Chance = 1f }
                 });
-                if (ops["peer_merchant_stock"] == null || JToken.DeepEquals(ops["peer_merchant_stock"], previous))
+                var reader = new JsonTextReader(new System.IO.StringReader(previous.ToString(Formatting.None)))
+                {
+                    FloatParseHandling = FloatParseHandling.Decimal
+                };
+                if (ops["peer_merchant_stock"] == null || JToken.DeepEquals(ops["peer_merchant_stock"], JArray.Load(reader)))
                     ops["peer_merchant_stock"] = JArray.FromObject(OperationsBalance.CreateDefaultPeerMerchantStock());
                 ops["peer_merchant_equipment_pool"] ??= JArray.FromObject(OperationsBalance.CreateDefaultPeerMerchantEquipmentPool());
                 ops["peer_merchant_equipment_min"] ??= 1;
                 ops["peer_merchant_equipment_max"] ??= 2;
             }
+            var deathChance = ops?["risk_buyer_daily_death_chance"];
+            if (deathChance != null && (deathChance.Type == JTokenType.Integer || deathChance.Type == JTokenType.Float) &&
+                deathChance.Value<decimal>() == 0.25m)
+                ops["risk_buyer_daily_death_chance"] = 0.01m;
             root["version"] = CurrentSchemaVersion;
             return root.ToString(Formatting.Indented);
         }
@@ -654,8 +667,11 @@ namespace WildeHumanMod.Config
         [JsonProperty("buyer_risk_chance")]
         public float BuyerRiskChance { get; set; } = 0.08f;
 
+        [JsonProperty("buyer_risk_by_reputation")]
+        public BuyerRiskCurve BuyerRiskByReputation { get; set; } = new BuyerRiskCurve();
+
         [JsonProperty("risk_buyer_daily_death_chance")]
-        public float RiskBuyerDailyDeathChance { get; set; } = 0.25f;
+        public float RiskBuyerDailyDeathChance { get; set; } = 0.01f;
 
         [JsonProperty("forgery_exposure_chance")]
         public float ForgeryExposureChance { get; set; } = 0.35f;

@@ -76,6 +76,13 @@ namespace WildeHumanMod.Operations
                     AccessTools.Method(typeof(PlayerStore), "CanSellThisItem", new[] { typeof(GameItem), typeof(bool) }),
                     nameof(CanSellThisItem_Postfix)
                 );
+                var singleSale = AccessTools.Method(typeof(PlayerStore), nameof(PlayerStore.SellItemFromTable));
+                if (singleSale != null)
+                {
+                    _harmony.Patch(singleSale,
+                        prefix: new HarmonyMethod(typeof(WildeNativeTradePatches), nameof(SellItemFromTable_Prefix)),
+                        postfix: new HarmonyMethod(typeof(WildeNativeTradePatches), nameof(SellItemFromTable_Postfix)));
+                }
                 var mReinspect = AccessTools.Method(typeof(PlayerStore), "TryReinspectBeforeSale", new[] { typeof(GameItem) });
                 if (mReinspect != null)
                 {
@@ -508,6 +515,26 @@ namespace WildeHumanMod.Operations
             var client = GetActiveClient();
             if (client == null) return;
             WildeClientOperationsService.NotifyItemRemovedFromBuyerTable(client, __0);
+        }
+
+        private static void SellItemFromTable_Prefix(out (StoreClient Buyer, int SoldCount) __state)
+        {
+            var buyer = GetActiveClient();
+            __state = WildeClientOperationsService.TryGetBuyerOrder(buyer, out var order)
+                ? (buyer, order.SoldCount) : (null, 0);
+        }
+
+        private static void SellItemFromTable_Postfix(PlayerStore __instance, (StoreClient Buyer, int SoldCount) __state)
+        {
+            var buyer = __state.Buyer;
+            if (buyer == null || buyer != GetActiveClient() || buyer.acceptDealDialoguePlayed ||
+                !WildeClientOperationsService.TryGetBuyerOrder(buyer, out var order) ||
+                order.SoldCount <= __state.SoldCount ||
+                (order.SoldCount < order.MaxEmployees && order.RemainingBudget > 0)) return;
+
+            // Native dismissal clears the current client before starting the leave animation.
+            // Still matching this buyer means no native dismissal has run for this sale.
+            __instance.DismissCurrentClient(callNextWhenPossible: false);
         }
 
         private static void OnItemsSold_Postfix(List<GameItem> __0)

@@ -1,5 +1,5 @@
 {
-  "version": "1.7.0",
+  "version": "1.8.0",
   "status_cause_tips": {
     "overdose": "wilde_tip_cause_overdose",
     "insomnia": "wilde_tip_cause_insomnia",
@@ -176,7 +176,14 @@
     "buyer_max_employees_per_order": 1,
     "buyer_budget_margin": 1.3,
     "buyer_risk_chance": 0.08,
-    "risk_buyer_daily_death_chance": 0.25,
+    "buyer_risk_by_reputation": {
+      "at_60_and_above": 0.01,
+      "at_0": 0.02,
+      "at_minus_60": 0.08,
+      "at_minus_120": 0.16,
+      "at_minus_200": 0.28
+    },
+    "risk_buyer_daily_death_chance": 0.01,
     "forgery_exposure_chance": 0.35,
     "forgery_exposure_reputation_penalty": 10,
     "toy_damage_chance": 0.30,

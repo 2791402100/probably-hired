@@ -308,20 +308,46 @@ namespace WildeHumanMod.Operations
 
             if (day >= 0) _lastReturnInjectDay = day;
 
-            // 无论归还人数多少，统一进行集体分批归还：每批容器上限读配置，立绘代表数封顶 3 人（原版柜台最多 3 站位）；
-            // 多批时按倒序插入队首（AddNextClient），确保严格按「批 1 → 批 2 → ... → 雇主/常规客 → 续约」顺序接待。
-            int maxPerBatch = Math.Max(1, bal.BatchReturnMaxContainers);
-            var batches = new List<List<string>>();
-            for (int i = 0; i < validIds.Count; i += maxPerBatch)
+            QueueReturnGroups(manager, save, validIds);
+        }
+
+        private static bool IsDeceasedReturn(WildeSaveState save, string id) =>
+            save.Employees.TryGetValue(id, out var employee) && employee?.VisualTier == EmployeeVisualTier.Grey_Dead;
+
+        private static void QueueReturnGroups(StoreClientManager manager, WildeSaveState save, List<string> ids)
+        {
+            int maxPerBatch = Math.Max(1, WildeBalanceConfig.Current.Operations.BatchReturnMaxContainers);
+            var living = ids.FindAll(id => !IsDeceasedReturn(save, id));
+            var deceased = ids.FindAll(id => IsDeceasedReturn(save, id));
+            // AddNextClient inserts at the head. Queue the security handover first,
+            // then the living batches, so living employees keep their previous priority.
+            QueueReturnGroup(manager, deceased, maxPerBatch);
+            QueueReturnGroup(manager, living, maxPerBatch);
+        }
+
+        private static void QueueReturnGroup(StoreClientManager manager, List<string> ids, int maxPerBatch)
+        {
+            if (ids.Count == 0) return;
+            for (int start = (ids.Count - 1) / maxPerBatch * maxPerBatch; start >= 0; start -= maxPerBatch)
+                QueueReturnBatch(manager, ids.GetRange(start, Math.Min(maxPerBatch, ids.Count - start)));
+        }
+
+        private static void QueueReturnBatch(StoreClientManager manager, List<string> employees)
+        {
+            try
             {
-                int count = Math.Min(maxPerBatch, validIds.Count - i);
-                batches.Add(validIds.GetRange(i, count));
+                var client = CreateReturnClient(employees, isCollective: employees.Count > 1);
+                manager.AddNextClient(client);
+                if (!manager.clientStack.Contains(client))
+                {
+                    Debug.LogWarning($"[{ModEntry.ModDisplayName}] Return queue declined {client.identifier}.");
+                    return;
+                }
+                foreach (string id in employees) QueuedReturnEmployeeIds.Add(id);
             }
-            for (int bIdx = batches.Count - 1; bIdx >= 0; bIdx--)
+            catch (Exception ex)
             {
-                var batch = batches[bIdx];
-                foreach (var bid in batch) QueuedReturnEmployeeIds.Add(bid);
-                manager.AddNextClient(CreateReturnClient(batch, isCollective: batch.Count > 1));
+                Debug.LogError($"[{ModEntry.ModDisplayName}] Could not queue returns for {string.Join(", ", employees)}: {ex}");
             }
         }
 
@@ -485,19 +511,7 @@ namespace WildeHumanMod.Operations
             int day = GetCurrentGameDay();
             if (day >= 0) _lastReturnInjectDay = day;
 
-            int maxPerBatch = Math.Max(1, WildeBalanceConfig.Current.Operations.BatchReturnMaxContainers);
-            var subBatches = new List<List<string>>();
-            for (int i = 0; i < batch.Count; i += maxPerBatch)
-            {
-                int count = Math.Min(maxPerBatch, batch.Count - i);
-                subBatches.Add(batch.GetRange(i, count));
-            }
-            for (int bIdx = subBatches.Count - 1; bIdx >= 0; bIdx--)
-            {
-                var subBatch = subBatches[bIdx];
-                foreach (var sid in subBatch) QueuedReturnEmployeeIds.Add(sid);
-                mgr.AddNextClient(CreateReturnClient(subBatch, isCollective: subBatch.Count > 1));
-            }
+            QueueReturnGroups(mgr, save, batch);
             if (!PlayerStore.Instance.IsClientPresent())
             {
                 try { PlayerStore.Instance.TryCallNextClient(); } catch { }
@@ -508,7 +522,8 @@ namespace WildeHumanMod.Operations
 
         private static void DismissClientSafely(StoreClient activeClient)
         {
-            if (activeClient != null && PlayerStore.HasInstance)
+            if (activeClient != null && PlayerStore.HasInstance &&
+                PlayerStore.Instance.currentClientInstance?.GetClientBlueprint() == activeClient)
             {
                 try
                 {

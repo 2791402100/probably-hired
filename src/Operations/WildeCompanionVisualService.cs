@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using WildeHumanMod.Api;
 using WildeHumanMod.Config;
 using WildeHumanMod.Data;
 using WildeHumanMod.Employees;
@@ -39,7 +40,7 @@ namespace WildeHumanMod.Operations
             if (ui.secGameObject == null) return;
 
             WildeEmployeeContainerService.EnsurePortraitKey(emp);
-            Sprite sprite = ResolvePortraitSprite(emp.PortraitKey);
+            Sprite sprite = LaborDispatchRegistry.ResolveCounterSprite(emp.PortraitKey, emp.SourceModId);
             if (sprite == null) return;
 
             try
@@ -86,7 +87,7 @@ namespace WildeHumanMod.Operations
                 {
                     var emp2 = returningEmployees[1];
                     WildeEmployeeContainerService.EnsurePortraitKey(emp2);
-                    var sp2 = ResolvePortraitSprite(emp2.PortraitKey);
+                    var sp2 = LaborDispatchRegistry.ResolveCounterSprite(emp2.PortraitKey, emp2.SourceModId);
                     if (sp2 != null)
                     {
                         ApplySpriteToSecSlot(ui.secGameObject, sp2, $"wilde_ret_{emp2.EmployeeId}");
@@ -101,7 +102,7 @@ namespace WildeHumanMod.Operations
                 {
                     var emp3 = returningEmployees[2];
                     WildeEmployeeContainerService.EnsurePortraitKey(emp3);
-                    var sp3 = ResolvePortraitSprite(emp3.PortraitKey);
+                    var sp3 = LaborDispatchRegistry.ResolveCounterSprite(emp3.PortraitKey, emp3.SourceModId);
                     if (sp3 != null)
                     {
                         ApplySpriteToSecSlot(ui.secGameObject2, sp3, $"wilde_ret_{emp3.EmployeeId}");
@@ -244,24 +245,6 @@ namespace WildeHumanMod.Operations
             if (slot.image != null)
             {
                 slot.image.sprite = sprite;
-            }
-        }
-
-        private static Sprite ResolvePortraitSprite(string portraitKey)
-        {
-            if (string.IsNullOrEmpty(portraitKey)) return null;
-            try
-            {
-                if (CustomUIManager.Instance != null)
-                {
-                    var modSp = CustomUIManager.Instance.GetModSprite(ModEntry.ModId, portraitKey, true);
-                    if (modSp != null) return modSp;
-                }
-                return SpriteDict.Instance?.GetSprite(portraitKey);
-            }
-            catch
-            {
-                return null;
             }
         }
     }

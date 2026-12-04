@@ -140,6 +140,8 @@ namespace WildeHumanMod.Employees
             return false;
         }
 
+        internal static void ForgetContainerBinding(GameItem item) => UiBindings.Remove(item);
+
         /// <summary>
         /// 统一安全销毁员工容器：先从 UiBindings 注销避免清晨/全店扫描碰到幽灵面板，再隔离执行关窗、弹出与销毁
         /// </summary>
@@ -296,8 +298,8 @@ namespace WildeHumanMod.Employees
                 ModHelper.MoveItemToFrontCounter(item);
             }
 
-            // 同步刷新全店已打开的营养膏发放机在库人数与续航显示
-            WildeLifeSupportService.RefreshAllDispenserVisuals();
+            try { WildeLifeSupportService.RefreshAllDispenserVisuals(); }
+            catch (Exception ex) { Debug.LogWarning($"[{ModEntry.ModDisplayName}] Dispenser refresh after dossier creation failed: {ex}"); }
 
             return item;
         }

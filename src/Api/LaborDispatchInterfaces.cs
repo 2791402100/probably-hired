@@ -591,21 +591,22 @@ namespace WildeHumanMod.Api
             foreach (var k in dropBindings) _vendorBindings.Remove(k);
         }
 
-        /// <summary>统一视觉资产解析器：优先加载 Mod 自定义立绘，未命中自动安全回退原版 SpriteDict</summary>
+        /// <summary>Resolve owned Mod assets and leave native portrait keys to SpriteDict.</summary>
         public static Sprite ResolveVisualSprite(string portraitKey, string sourceModId = null)
         {
             if (string.IsNullOrEmpty(portraitKey)) return null;
             try
             {
-                if (CustomUIManager.Instance != null)
+                var ui = CustomUIManager.Instance;
+                if (ui != null)
                 {
-                    if (!string.IsNullOrEmpty(sourceModId))
+                    var sprite = FindOwnedPortrait(ui, sourceModId, portraitKey);
+                    if (sprite != null) return sprite;
+                    if (sourceModId != ModEntry.ModId)
                     {
-                        var subSprite = CustomUIManager.Instance.GetModSprite(sourceModId, portraitKey, true);
-                        if (subSprite != null) return subSprite;
+                        sprite = FindOwnedPortrait(ui, ModEntry.ModId, portraitKey);
+                        if (sprite != null) return sprite;
                     }
-                    var modSprite = CustomUIManager.Instance.GetModSprite(ModEntry.ModId, portraitKey, true);
-                    if (modSprite != null) return modSprite;
                 }
                 return SpriteDict.Instance?.GetSprite(portraitKey);
             }
@@ -613,6 +614,41 @@ namespace WildeHumanMod.Api
             {
                 return null;
             }
+        }
+
+        internal static Sprite ResolveCounterSprite(string portraitKey, string sourceModId)
+        {
+            if (string.IsNullOrEmpty(portraitKey)) return null;
+
+            // Portrait Studio may substitute a UI composition on the generic lookup path.
+            // The secondary counter slots are world renderers, so read the registered art.
+            if (ModHelper.IsModRunning("PortraitStudio"))
+            {
+                var sprite = FindOwnedPortrait(null, sourceModId, portraitKey);
+                if (sprite != null) return sprite;
+                if (sourceModId != ModEntry.ModId)
+                {
+                    sprite = FindOwnedPortrait(null, ModEntry.ModId, portraitKey);
+                    if (sprite != null) return sprite;
+                }
+
+                var portraits = SpriteDict.Instance?.spriteDictionary;
+                if (portraits != null && portraits.TryGetValue(portraitKey, out sprite))
+                    return sprite;
+            }
+            return ResolveVisualSprite(portraitKey, sourceModId);
+        }
+
+        private static Sprite FindOwnedPortrait(CustomUIManager ui, string owner, string key)
+        {
+            if (string.IsNullOrEmpty(owner)) return null;
+            var mod = ModLoader.Mods.Find(entry => entry?.Manifest?.ID == owner);
+            if (mod == null) return null;
+            if (mod.Sprites != null && mod.Sprites.TryGetValue(key, out var sprite))
+                return ui == null ? sprite : ui.GetModSprite(owner, key, true);
+            if (mod.PaperSprites != null && mod.PaperSprites.TryGetValue(key, out sprite))
+                return ui == null ? sprite : ui.GetModSprite(owner, key, true);
+            return null;
         }
     }
 }
