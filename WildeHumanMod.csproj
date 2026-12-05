@@ -11,7 +11,8 @@
     <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
     <NuGetAudit>false</NuGetAudit>
     <DefaultItemExcludes>$(DefaultItemExcludes);submods\**;.local_ref\**;collab\**</DefaultItemExcludes>
-    <GameDir>F:\SteamLibrary\steamapps\common\Probably Stolen</GameDir>
+    <!-- override with: dotnet build -p:GameDir="<your install>" -->
+    <GameDir Condition="'$(GameDir)' == ''">F:\SteamLibrary\steamapps\common\Probably Stolen</GameDir>
     <ManagedDir>$(GameDir)\Probably Stolen_Data\Managed</ManagedDir>
   </PropertyGroup>
 

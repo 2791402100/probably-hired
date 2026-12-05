@@ -14,3 +14,7 @@ obj/
 Thumbs.db
 Desktop.ini
 *.log
+
+# Python 缓存（text_audit 工具）
+__pycache__/
+*.pyc
