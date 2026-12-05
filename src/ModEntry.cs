@@ -22,6 +22,31 @@ namespace WildeHumanMod
         public const string ModId = "wilde_human_mod";
         public const string ModDisplayName = "劳务派遣 / PROBABLY HIRED";
 
+        /// <summary>
+        /// 编译期版本号，取自 csproj 的 Version 字段。manifest 读不到时用它兜底，
+        /// 避免日志与 manifest 版本漂移（历史问题：日志硬编码 1.0.1，manifest 已是 1.0.2）。
+        /// </summary>
+        private static string BuildVersion
+        {
+            get
+            {
+                try
+                {
+                    var attr = (System.Reflection.AssemblyInformationalVersionAttribute)
+                        System.Attribute.GetCustomAttribute(
+                            typeof(ModEntry).Assembly,
+                            typeof(System.Reflection.AssemblyInformationalVersionAttribute));
+                    if (attr != null && !string.IsNullOrEmpty(attr.InformationalVersion))
+                        return attr.InformationalVersion;
+
+                    var v = typeof(ModEntry).Assembly.GetName().Version;
+                    if (v != null) return v.ToString(3);
+                }
+                catch (Exception) { }
+                return "unknown";
+            }
+        }
+
         public static ModEntry Instance { get; private set; }
         public static WildeExtensionRegistry ExtensionRegistry { get; private set; }
         public static LaborDispatchRegistry DispatchRegistry { get; private set; }
@@ -53,7 +78,7 @@ namespace WildeHumanMod
 
             Debug.Log(
                 $"[{ModDisplayName}] Init 完成 " +
-                $"(ID={manifest?.ID ?? ModId}, Version={manifest?.ModVersion ?? "1.0.1"}, BalanceVer={WildeBalanceConfig.Current.Version}, TagPoolVer={WildeTagPoolConfig.Current.Version}, Tags={DispatchRegistry.RegisteredTags.Count})。"
+                $"(ID={manifest?.ID ?? ModId}, Version={manifest?.ModVersion ?? BuildVersion}, BalanceVer={WildeBalanceConfig.Current.Version}, TagPoolVer={WildeTagPoolConfig.Current.Version}, Tags={DispatchRegistry.RegisteredTags.Count})。"
             );
         }
 
