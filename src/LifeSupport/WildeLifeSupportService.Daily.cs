@@ -466,14 +466,15 @@ namespace WildeHumanMod.LifeSupport
         }
 
         /// <summary>
-        /// 阶段三：次日清晨载入（清零每日护理限次、记录昨日无疲惫完整休养、疲惫 -1、刷新四档状态）
+        /// 阶段三：跨日休养结算（在入睡存档前执行：清零每日护理限次、记录昨日无疲惫完整休养、疲惫 -1、刷新四档状态）
         /// </summary>
         public static void RunMorningRefresh()
         {
             var save = WildeSaveRepository.Current;
             if (save.Employees.Count == 0) return;
 
-            var inStoreContainers = ScanInStoreLivingEmployeeContainers();
+            int curDay = WildeHumanMod.Api.VanillaSecurityBridge.GetCurrentDay();
+            if (curDay >= 0 && save.LastMorningRefreshSleepDay == curDay) return;
 
             foreach (var kv in save.Employees)
             {
@@ -496,7 +497,7 @@ namespace WildeHumanMod.LifeSupport
                     }
                 }
 
-                // L1-3：水质导致的「身体不适」每日清晨递减，归零即自然消除
+                // L1-3：水质导致的「身体不适」每日跨日递减，归零即自然消除
                 if (emp.HealthConditions != null && emp.HealthConditions.Contains(HealthConditionType.BodyDiscomfort))
                 {
                     int remainDiscomfort = 0;
@@ -517,13 +518,22 @@ namespace WildeHumanMod.LifeSupport
                 }
 
                 WildeEmployeeContainerService.RefreshVisualTier(emp);
-                if (inStoreContainers.TryGetValue(emp.EmployeeId, out var c))
-                {
-                    WildeEmployeeContainerService.RefreshContainerLayoutAndVisuals(c);
-                }
             }
 
+            if (curDay >= 0) save.LastMorningRefreshSleepDay = curDay;
             WildeSaveRepository.MarkDirty();
+
+            foreach (var pair in ScanInStoreLivingEmployeeContainers())
+            {
+                try
+                {
+                    WildeEmployeeContainerService.RefreshContainerLayoutAndVisuals(pair.Value);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"[{ModEntry.ModDisplayName}] Employee container refresh failed ({pair.Key}): {ex.Message}");
+                }
+            }
         }
     }
 }

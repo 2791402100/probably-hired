@@ -10,6 +10,7 @@ using WildeHumanMod.LifeSupport;
 using WildeHumanMod.Story;
 using WildeHumanMod.Tech;
 using WildeHumanMod.Text;
+using WildeHumanMod.UI;
 
 namespace WildeHumanMod.Operations
 {
@@ -313,7 +314,44 @@ namespace WildeHumanMod.Operations
 
         #endregion
 
-        #region 4. 队尾续约（零硬编码倍率 + 击毙防重复容器）
+        #region 4. 队尾续约（零硬编码倍率 + 击毙防重复容器 + 零卡死退出护栏）
+
+        public static void CloseRenewalWindowSafely()
+        {
+            _suppressRenewalOnCloseDismiss = true;
+            try
+            {
+                var mgr = CustomUIManager.Instance;
+                if (mgr != null && mgr.GetWindow(RenewalWindowId) != null)
+                {
+                    mgr.CloseWindow(RenewalWindowId);
+                }
+            }
+            catch { }
+            finally
+            {
+                _suppressRenewalOnCloseDismiss = false;
+            }
+        }
+
+        /// <summary>
+        /// 当玩家在员工手册辞退、孕期解约或其他渠道退场时，若该员工正处于柜台续约流程，立即关闭续约弹窗并送离柜台，避免卡死。
+        /// </summary>
+        public static void DismissRenewalClientIfActive(string empId)
+        {
+            if (string.IsNullOrEmpty(empId)) return;
+            if (_activeRenewalClient == null ||
+                !string.Equals(_activeRenewalEmpId, empId, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            var targetClient = _activeRenewalClient;
+            CloseRenewalWindowSafely();
+            _activeRenewalClient = null;
+            _activeRenewalEmpId = null;
+            DismissClientSafely(targetClient);
+        }
 
         public static StoreClient CreateRenewalClient(string empId)
         {
@@ -322,6 +360,7 @@ namespace WildeHumanMod.Operations
             string speaker = emp != null ? emp.DisplayName : "到期员工";
 
             var client = new StoreClient();
+            client.identifier = $"wilde_renewal_{empId}";
             client.AddTag("wilde_client_renewal");
             client.displayName = WildeText.Get("wilde_renewal_title", speaker);
             client.realName = speaker;
@@ -336,7 +375,7 @@ namespace WildeHumanMod.Operations
             }
             client.clientIntent = StoreClient.ClientIntent.DIALOGUE;
             client.isBargainAvailable = false;
-            client.dismissable = false;
+            client.dismissable = true;
 
             var dlg = WildeText.BuildMultiSentenceDialogue(
                 speaker,
@@ -345,8 +384,60 @@ namespace WildeHumanMod.Operations
             );
 
             client.mainDialogue = dlg;
+            client.OnArrival = () =>
+            {
+                var curSave = WildeSaveRepository.Current;
+                if (curSave == null ||
+                    !curSave.PendingRenewals.Contains(empId) ||
+                    !curSave.Employees.TryGetValue(empId, out var curEmp) ||
+                    curEmp == null ||
+                    curEmp.VisualTier == EmployeeVisualTier.Grey_Dead ||
+                    curEmp.IsDeployed)
+                {
+                    client.mainDialogue = null;
+                    DismissClientSafely(client);
+                    return;
+                }
+
+                _activeRenewalClient = client;
+                _activeRenewalEmpId = empId;
+            };
+            client.OnDismiss = () =>
+            {
+                bool wasActive = ReferenceEquals(_activeRenewalClient, client);
+                if (wasActive)
+                {
+                    CloseRenewalWindowSafely();
+                    _activeRenewalClient = null;
+                    _activeRenewalEmpId = null;
+                }
+
+                var curSave = WildeSaveRepository.Current;
+                if (curSave != null &&
+                    curSave.PendingRenewals.Contains(empId) &&
+                    curSave.Employees.TryGetValue(empId, out var curEmp) &&
+                    curEmp != null &&
+                    curEmp.VisualTier != EmployeeVisualTier.Grey_Dead)
+                {
+                    try
+                    {
+                        WildeToast.Show(WildeText.Get("wilde_toast_renew_deferred", curEmp.DisplayName),
+                            RenderHandler.ColorPalette.LightOrange);
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.LogWarning($"[{ModEntry.ModDisplayName}] Renewal notification failed: {ex.Message}");
+                    }
+                }
+            };
             client.onShotDead = () =>
             {
+                if (ReferenceEquals(_activeRenewalClient, client))
+                {
+                    CloseRenewalWindowSafely();
+                    _activeRenewalClient = null;
+                    _activeRenewalEmpId = null;
+                }
                 if (emp != null) HandleEmployeeClientShotDead(emp);
                 save.PendingRenewals.Remove(empId);
             };
@@ -358,30 +449,47 @@ namespace WildeHumanMod.Operations
         {
             var mgr = CustomUIManager.Instance;
             var save = WildeSaveRepository.Current;
+            if (PlayerStore.HasInstance &&
+                PlayerStore.Instance.currentClientInstance?.GetClientBlueprint() != activeClient)
+            {
+                return;
+            }
             if (mgr == null || !save.PendingRenewals.Contains(empId) || !save.Employees.TryGetValue(empId, out var emp) || emp == null)
             {
                 DismissClientSafely(activeClient);
                 return;
             }
 
+            _activeRenewalClient = activeClient;
+            _activeRenewalEmpId = empId;
+
             var ops = WildeBalanceConfig.Current.Operations;
             int renew7 = Mathf.RoundToInt(emp.AppearanceBasePrice * ops.RenewalCostMultiplier7d);
             int renew14 = Mathf.RoundToInt(emp.AppearanceBasePrice * ops.RenewalCostMultiplier14d);
             int renewLife = Mathf.RoundToInt(emp.AppearanceBasePrice * ops.RenewalCostMultiplierLifetime);
             int tier = WildeTechTree.GetMinistryTier();
+            int currentCash = PlayerStore.HasInstance ? PlayerStore.Instance.GetCash() : 0;
 
             try
             {
-                if (mgr.IsOpen(RenewalWindowId)) mgr.CloseWindow(RenewalWindowId);
+                CloseRenewalWindowSafely();
 
-                var b = CustomUIManager.Window(RenewalWindowId, WildeText.Get("wilde_ui_renew_window_title", emp.DisplayName), null)
-                    .SetSize(580f, 250f)
+                var b = CustomUIManager.Window(RenewalWindowId, WildeText.Get("wilde_ui_renew_window_title", emp.DisplayName), "overlay")
+                    .SetSize(620f, 300f)
                     .Center()
                     .SetDraggable(true)
-                    .SetCloseOnEscape(false);
+                    .SetCloseOnEscape(true)
+                    .OnClose(() =>
+                    {
+                        if (!_suppressRenewalOnCloseDismiss)
+                        {
+                            DismissClientSafely(activeClient);
+                        }
+                    });
 
                 b.AddHeader(WildeText.Get("wilde_ui_renew_header", emp.DisplayName, emp.AppearanceBasePrice, emp.Satisfaction));
                 b.AddLabel(WildeText.JoinPipeForLabel(WildeText.Get("wilde_ui_renew_prompt")));
+                b.AddLabel(WildeText.Get("wilde_ui_renew_cash", currentCash), "lbl_renew_status");
                 b.AddSpace(8f);
 
                 b.BeginRow(6f, TextAnchor.MiddleRight);
@@ -389,11 +497,32 @@ namespace WildeHumanMod.Operations
                 b.AddButton(WildeText.Get("wilde_ui_renew_7", renew7), () => TryConfirmRenewal(emp, 7, renew7, activeClient), "btn_ren_7");
                 if (tier >= 2) b.AddButton(WildeText.Get("wilde_ui_renew_14", renew14), () => TryConfirmRenewal(emp, 14, renew14, activeClient), "btn_ren_14");
                 if (tier >= 3) b.AddButton(WildeText.Get("wilde_ui_renew_life", renewLife), () => TryConfirmRenewal(emp, -1, renewLife, activeClient), "btn_ren_life");
+                b.End();
+
+                b.AddSpace(6f);
+
+                b.BeginRow(6f, TextAnchor.MiddleRight);
+                b.AddFlexibleSpace();
+                b.AddButton(WildeText.Get("wilde_ui_renew_defer"), () =>
+                {
+                    if (IsCurrentRenewal(emp, activeClient)) DismissClientSafely(activeClient);
+                }, "btn_ren_defer");
                 b.AddButton(WildeText.Get("wilde_ui_renew_peace"), () =>
                 {
-                    WildePricingAndDeploymentService.PeacefulEndContract(emp.EmployeeId);
-                    mgr.CloseWindow(RenewalWindowId);
-                    DismissClientSafely(activeClient);
+                    if (!IsCurrentRenewal(emp, activeClient)) return;
+                    try
+                    {
+                        WildePricingAndDeploymentService.PeacefulEndContract(emp.EmployeeId);
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.LogError($"[{ModEntry.ModDisplayName}] 和平解约执行异常: {ex}");
+                    }
+                    finally
+                    {
+                        CloseRenewalWindowSafely();
+                        DismissClientSafely(activeClient);
+                    }
                 }, "btn_ren_peace");
                 b.End();
 
@@ -401,39 +530,66 @@ namespace WildeHumanMod.Operations
             }
             catch
             {
+                CloseRenewalWindowSafely();
                 DismissClientSafely(activeClient);
             }
         }
 
+        private static bool IsCurrentRenewal(EmployeeContainerData emp, StoreClient client)
+        {
+            var save = WildeSaveRepository.Current;
+            return client != null && ReferenceEquals(client, _activeRenewalClient) && PlayerStore.HasInstance &&
+                ReferenceEquals(client, PlayerStore.Instance.currentClientInstance?.GetClientBlueprint()) &&
+                emp != null && emp.ContractDaysRemaining == 0 && !emp.IsDeployed &&
+                emp.VisualTier != EmployeeVisualTier.Grey_Dead && save.PendingRenewals.Contains(emp.EmployeeId) &&
+                save.Employees.TryGetValue(emp.EmployeeId, out var current) && ReferenceEquals(current, emp);
+        }
+
         private static void TryConfirmRenewal(EmployeeContainerData emp, int days, int cost, StoreClient activeClient)
         {
-            if (PlayerStore.HasInstance && !PlayerStore.Instance.HasCredit(cost))
+            if (!IsCurrentRenewal(emp, activeClient)) return;
+            if (!PlayerStore.Instance.HasCredit(cost))
             {
-                PlayerStore.Instance.AddNightLog(
-                    WildeText.Get("wilde_brief_renew_fail", cost, PlayerStore.Instance.GetCash()),
-                    "#FFAA44"
-                );
+                string failMsg = WildeText.Get("wilde_brief_renew_fail", cost, PlayerStore.Instance.GetCash());
+                PlayerStore.Instance.AddNightLog(failMsg, "#FFAA44");
+                WildeToast.Show(failMsg, RenderHandler.ColorPalette.LightOrange);
+                try
+                {
+                    var statusEl = CustomUIManager.Instance?.GetElement(RenewalWindowId, "lbl_renew_status");
+                    statusEl?.SetText($"<color=#FF7755>{failMsg}</color>");
+                }
+                catch { }
                 return;
             }
 
-            ModHelper.AddCredit(-cost, true);
-            emp.ContractDaysRemaining = days;
-            WildeSaveRepository.Current.PendingRenewals.Remove(emp.EmployeeId);
-            WildeSaveRepository.MarkDirty();
-
-            if (PlayerStore.HasInstance)
+            try
             {
-                string term = days < 0
-                    ? WildeText.Get("wilde_manual_contract_forever")
-                    : WildeText.Get("wilde_manual_contract_days", days);
-                PlayerStore.Instance.AddNightLog(
-                    WildeText.Get("wilde_brief_renew_done", emp.DisplayName, term, cost),
-                    "#98FB98"
-                );
-            }
+                // Vanilla changes the balance before playing UI audio. Keep the debit independent of the UI.
+                ModHelper.AddCredit(-cost, false);
+                emp.ContractDaysRemaining = days;
+                WildeSaveRepository.Current.PendingRenewals.Remove(emp.EmployeeId);
+                WildeSaveRepository.MarkDirty();
 
-            CustomUIManager.Instance?.CloseWindow(RenewalWindowId);
-            DismissClientSafely(activeClient);
+                if (PlayerStore.HasInstance)
+                {
+                    string term = days < 0
+                        ? WildeText.Get("wilde_manual_contract_forever")
+                        : WildeText.Get("wilde_manual_contract_days", days);
+                    PlayerStore.Instance.AddNightLog(
+                        WildeText.Get("wilde_brief_renew_done", emp.DisplayName, term, cost),
+                        "#98FB98"
+                    );
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[{ModEntry.ModDisplayName}] 确认续约执行异常: {ex}");
+            }
+            finally
+            {
+                CloseRenewalWindowSafely();
+                DismissClientSafely(activeClient);
+            }
         }
 
         /// <summary>

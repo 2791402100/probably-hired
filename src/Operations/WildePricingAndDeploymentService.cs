@@ -647,6 +647,7 @@ namespace WildeHumanMod.Operations
 
             WildeSaveRepository.MarkDirty();
             WildeLifeSupportService.RefreshAllDispenserVisuals();
+            WildeClientOperationsService.DismissRenewalClientIfActive(empId);
             string msg = $"[{emp.DisplayName}] 已执行退场({exitType})，声望 {(repPenalty > 0 ? $"-{repPenalty}" : "0")}。";
             WildeDailyBriefing.AddLine(msg, 0, -repPenalty);
             return msg;
@@ -850,6 +851,7 @@ namespace WildeHumanMod.Operations
             save.PendingRenewals.Remove(empId);
             WildeSaveRepository.MarkDirty();
             WildeLifeSupportService.RefreshAllDispenserVisuals();
+            WildeClientOperationsService.DismissRenewalClientIfActive(empId);
 
             string msg = WildeText.Get("wilde_brief_dismiss_early", emp.DisplayName, penalty);
             if (PlayerStore.HasInstance) PlayerStore.Instance.AddNightLog(msg, "#FFAA44");
@@ -868,6 +870,7 @@ namespace WildeHumanMod.Operations
             save.PendingRenewals.Remove(empId);
             WildeSaveRepository.MarkDirty();
             WildeLifeSupportService.RefreshAllDispenserVisuals();
+            WildeClientOperationsService.DismissRenewalClientIfActive(empId);
 
             string msg = WildeText.Get("wilde_brief_peaceful_end", emp.DisplayName);
             if (PlayerStore.HasInstance) PlayerStore.Instance.AddNightLog(msg, "#98FB98");

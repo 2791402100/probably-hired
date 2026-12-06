@@ -241,7 +241,6 @@ namespace WildeHumanMod
 
         private void HandleWakingUpEarly()
         {
-            RunMorningStep("employee refresh", WildeLifeSupportService.RunMorningRefresh);
             RunMorningStep("dispenser refresh", WildeLifeSupportService.RefreshAllDispenserVisuals);
             RunMorningStep("starter pack", WildeStarterAndSanyeService.OnMorningCheckStarterPack);
             RunMorningStep("Sanye relic", WildeStarterAndSanyeService.OnMorningCheckPendingSanyeRelic);
@@ -349,6 +348,9 @@ namespace WildeHumanMod
 
         private void HandleGoingSleepLate()
         {
+            // 原版 EndOfDayUIManager 在 EndNight() -> BeginDay() -> SaveGame() 之后才触发 OnWakingUpEarly；
+            // 因此员工疲惫衰减与每日护理次数重置必须在 SaveGame() 落盘前完成并写入 ModDataStore，避免读档回滚多一天疲惫。
+            RunMorningStep("employee refresh", WildeLifeSupportService.RunMorningRefresh);
             WildeSaveRepository.SaveToCurrentSave(ModId);
         }
 

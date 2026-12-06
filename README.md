@@ -113,7 +113,7 @@ Dependent mods get a typed handle without reflection:
 
 ## Status
 
-`v1.0.2` is the current release line; the mod is played and reported on by the
+`v1.0.3` is the current release line; the mod is played and reported on by the
 game's Chinese modding community. `main` tracks development.
 
 ## License

@@ -116,6 +116,11 @@ namespace WildeHumanMod.Operations
         private static readonly HashSet<string> QueuedReturnEmployeeIds =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        // 当前在柜台办理续约的员工客户跟踪（用于关闭弹窗/手动辞退/按铃跳过时同步收尾，防止锁死）
+        private static StoreClient _activeRenewalClient;
+        private static string _activeRenewalEmpId;
+        private static bool _suppressRenewalOnCloseDismiss;
+
         private static readonly string[] CandidateNames =
         {
             "林雾", "苏汐", "白露", "沈星", "江晚", "顾念", "叶蓁", "温梨",
@@ -180,6 +185,9 @@ namespace WildeHumanMod.Operations
             _lastReturnInjectDay = -1;
             _lastNormalInjectDay = -1;
             _lastRenewalInjectDay = -1;
+            CloseRenewalWindowSafely();
+            _activeRenewalClient = null;
+            _activeRenewalEmpId = null;
             LegacyBridgeTagDisplayNames.Clear();
         }
 

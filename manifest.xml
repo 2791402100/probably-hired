@@ -3,8 +3,8 @@
   <ID>wilde_human_mod</ID>
   <Name>劳务派遣 / PROBABLY HIRED</Name>
   <Author>WildeTeam</Author>
-  <ModVersion>1.0.2</ModVersion>
-  <Description>《深空当铺》L1 通用劳务派遣与员工管理底座框架（v1.0.2 正式版）。</Description>
+  <ModVersion>1.0.3</ModVersion>
+  <Description>《深空当铺》L1 通用劳务派遣与员工管理底座框架（v1.0.3 正式版）。</Description>
   <GameVersions>
     <Version>0.46D</Version>
     <Version>1.0.0.6</Version>

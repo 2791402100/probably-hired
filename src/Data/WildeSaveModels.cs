@@ -82,6 +82,12 @@ namespace WildeHumanMod.Data
         [JsonProperty("life_support_water_batches")]
         public List<WaterBufferBatch> LifeSupportWaterBatches { get; set; } = new List<WaterBufferBatch>();
 
+        /// <summary>
+        /// 已完成跨日疲惫/护理重置结算的入睡日编号（在 SaveGame 落盘前执行，防止同夜重复扣减）
+        /// </summary>
+        [JsonProperty("last_morning_refresh_sleep_day")]
+        public int LastMorningRefreshSleepDay { get; set; } = -1;
+
         public void EnsureCollectionsNonNull()
         {
             PriorityList ??= new List<string>();
