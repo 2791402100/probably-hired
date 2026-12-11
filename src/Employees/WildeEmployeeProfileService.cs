@@ -283,7 +283,7 @@ namespace WildeHumanMod.Employees
             return map;
         }
 
-        private static int GetRawDimensionValue(EmployeeContainerData emp, DimensionConfigEntry dim)
+        internal static int GetRawDimensionValue(EmployeeContainerData emp, DimensionConfigEntry dim)
         {
             if (emp?.ExtensionData != null &&
                 emp.ExtensionData.TryGetValue(DimKeyPrefix + dim.DimensionId, out var raw) &&

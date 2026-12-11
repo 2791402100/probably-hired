@@ -500,7 +500,7 @@ namespace WildeHumanMod.Operations
                     var rec = save.Deployments.Find(d => d != null && string.Equals(d.EmployeeId, kv.Key, StringComparison.OrdinalIgnoreCase));
                     if (rec != null)
                     {
-                        emp.FatigueDaysRemaining += Math.Max(1, rec.DaysTotal);
+                        emp.FatigueDaysRemaining += WildeDispatchEconomy.GetReturnFatigue(emp, rec.DaysTotal);
                         emp.AntiFatigueDosesThisCycle = 0;
                         save.Deployments.Remove(rec);
                     }

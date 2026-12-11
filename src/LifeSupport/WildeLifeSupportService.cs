@@ -59,14 +59,31 @@ namespace WildeHumanMod.LifeSupport
 
         public static bool IsConvertibleFood(GameItem item)
         {
-            if (item == null) return false;
+            if (item == null || HopperHelper.IsHopper(item)) return false;
             if (item.IsTag(WildeItemIds.TagEmployeeContainer)) return false;
             if (item.IsTag(WildeItemIds.TagNutrientPack) || item.identifier == WildeItemIds.HighEnergyPack)
                 return true;
-            return item.IsTag("FOOD") || item.IsTag("PROCESSED_FOOD") || item.IsTag("TREAT");
+            return item.ReadTagInt(FoodItemHelper.CALORIE_VALUE_TAG) > 0 ||
+                item.IsTag("FOOD") || item.IsTag("PROCESSED_FOOD") || item.IsTag("TREAT");
         }
 
         public const string ExtKeyWaterLastBadPurity = WildeEmployeeKeys.WaterLastBadPurity;
+
+        private static float LoadFoodIntoBuffer(GameItem item, float current, float target, float capacity)
+        {
+            if (current >= target || item == null || item.unitCount <= 0) return current;
+            float calories = EstimateFoodKcal(item);
+            if (calories <= 0f) return current;
+
+            while (current < target)
+            {
+                bool lastUnit = item.unitCount <= 1;
+                WildeEmployeeContainerService.RemoveConsumableAfterUse(item);
+                current = Mathf.Min(capacity, current + calories);
+                if (lastUnit) break;
+            }
+            return current;
+        }
 
         private static void ConvertAllInHopper(GameItem dispenserItem, GameGridInventory hopper)
         {
@@ -94,7 +111,7 @@ namespace WildeHumanMod.LifeSupport
 
             foreach (var it in snapshot)
             {
-                if (it == null) continue;
+                if (it == null || HopperHelper.IsHopper(it)) continue;
 
                 if (IsLiquidContainerItem(it))
                 {
@@ -116,16 +133,9 @@ namespace WildeHumanMod.LifeSupport
 
                 if (IsConvertibleFood(it))
                 {
-                    while (curKcal < maxKcal && it != null)
-                    {
-                        float gain = EstimateFoodKcal(it);
-                        float actualGain = Mathf.Min(gain, maxKcal - curKcal);
-                        curKcal += actualGain;
-                        addedKcal += actualGain;
-                        bool willDestroy = it.unitCount <= 1;
-                        WildeEmployeeContainerService.RemoveConsumableAfterUse(it);
-                        if (willDestroy) break;
-                    }
+                    float previous = curKcal;
+                    curKcal = LoadFoodIntoBuffer(it, curKcal, maxKcal, maxKcal);
+                    addedKcal += curKcal - previous;
                     if (curKcal >= maxKcal) hitFoodCap = true;
                     continue;
                 }
@@ -204,6 +214,12 @@ namespace WildeHumanMod.LifeSupport
                     }
                 }
                 catch { }
+
+                foreach (var item in HiddenStashHelper.GetParkedItems())
+                {
+                    if (item != null && GeneralHelper.IsItemOwned(item) && item.IsTag(tag) && seen.Add(item))
+                        result.Add(item);
+                }
             }
 
             // 针对员工容器追加极轻量的当前会话缓存兜底（避免拖拽瞬态漏检）

@@ -279,6 +279,7 @@ namespace WildeHumanMod.Employees
 
             EnsurePortraitKey(data);
             WildeEmployeeProfileService.EnsureEmployeeProfileInitialized(data);
+            WildeDispatchEconomy.CaptureEntryDailyPrice(data);
             RefreshVisualTier(data);
             WildeSaveRepository.Current.Employees[data.EmployeeId] = data;
             if (!WildeSaveRepository.Current.PriorityList.Contains(data.EmployeeId))
@@ -335,6 +336,7 @@ namespace WildeHumanMod.Employees
             PendingCandidates.Remove(candidate.EmployeeId);
             EnsurePortraitKey(candidate);
             WildeEmployeeProfileService.EnsureEmployeeProfileInitialized(candidate);
+            WildeDispatchEconomy.CaptureEntryDailyPrice(candidate);
             RefreshVisualTier(candidate);
 
             var save = WildeSaveRepository.Current;

@@ -215,7 +215,7 @@ namespace WildeHumanMod.LifeSupport
                 var snapshot = new List<GameItem>(b.HopperGrid.childItems);
                 foreach (var it in snapshot)
                 {
-                    if (it == null) continue;
+                    if (it == null || HopperHelper.IsHopper(it)) continue;
 
                     if (save.LifeSupportWaterMl < targetWater && IsWaterContainerOrDrink(it))
                     {
@@ -229,13 +229,7 @@ namespace WildeHumanMod.LifeSupport
                         continue;
                     }
 
-                    while (save.LifeSupportEnergyKcal < targetKcal && IsConvertibleFood(it))
-                    {
-                        save.LifeSupportEnergyKcal = Mathf.Min(maxKcal, save.LifeSupportEnergyKcal + EstimateFoodKcal(it));
-                        bool willDestroy = it.unitCount <= 1;
-                        WildeEmployeeContainerService.RemoveConsumableAfterUse(it);
-                        if (willDestroy) break;
-                    }
+                    save.LifeSupportEnergyKcal = LoadFoodIntoBuffer(it, save.LifeSupportEnergyKcal, targetKcal, maxKcal);
                 }
             }
 
@@ -454,7 +448,7 @@ namespace WildeHumanMod.LifeSupport
                 !string.IsNullOrEmpty(briefLine) &&
                 PlayerStore.HasInstance)
             {
-                PlayerStore.Instance.AddNightLog($"[劳务维生] {briefLine}", "#FFAA44");
+                PlayerStore.Instance.AddNightLog($"[劳务维生] {briefLine}", "#683813");
             }
 
             if (WildeModSettings.DebugLogEnabled)

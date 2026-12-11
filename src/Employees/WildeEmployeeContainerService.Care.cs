@@ -47,9 +47,6 @@ namespace WildeHumanMod.Employees
             if (item == null) return false;
             var id = item.identifier ?? string.Empty;
             if (string.IsNullOrWhiteSpace(id)) return false;
-            if (string.Equals(id, WildeItemIds.AntiFatigueLite, StringComparison.OrdinalIgnoreCase))
-                return false;
-
             if (WildeBalanceConfig.Current != null && WildeBalanceConfig.Current.IsItemInEmployeeUseWhitelist(id))
                 return true;
 
@@ -124,9 +121,10 @@ namespace WildeHumanMod.Employees
             var bal = WildeBalanceConfig.Current;
 
             // 1. 强效清疲惫剂（v1.1 防永动机规则，按 identifier 精准匹配）
-            if (string.Equals(id, WildeItemIds.AntiFatigueDrug, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(id, WildeItemIds.AntiFatigueDrug, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(id, WildeItemIds.AntiFatigueLite, StringComparison.OrdinalIgnoreCase))
             {
-                return ApplyAntiFatigueDrug(emp, containerItem, bal, out feedback);
+                return ApplyAntiFatigueDrug(emp, containerItem, consumable, bal, out feedback);
             }
 
             // 2. 免疫宁注射器（原版 ID: large_purple_injector，延长哨兵崩溃综合征安全期 +7 天，上限 14 天；兼治 L1-3 水质身体不适）
@@ -182,12 +180,6 @@ namespace WildeHumanMod.Employees
 
             id = consumable.identifier ?? string.Empty;
 
-            // 疲惫轻为低于街头标准的稀释品，严格排除一切员工用药与派遣效用（仅可出售）
-            if (string.Equals(id, WildeItemIds.AntiFatigueLite, StringComparison.OrdinalIgnoreCase))
-            {
-                return WildeText.Get("wilde_feedback_lite_block");
-            }
-
             if (IsCarriableSupply(consumable) && !IsUsableCareItem(consumable))
             {
                 return WildeText.Get("wilde_feedback_carry_only");
@@ -196,7 +188,23 @@ namespace WildeHumanMod.Employees
             return null;
         }
 
-        private static bool ApplyAntiFatigueDrug(EmployeeContainerData emp, GameItem containerItem, WildeBalanceConfig bal, out string feedback)
+        internal static bool IsDilutedAntiFatigue(GameItem consumable)
+        {
+            if (consumable == null || consumable.identifier == WildeItemIds.AntiFatigueLite) return true;
+            int total = ChemicalHelper.GetTotalVolume(consumable);
+            int active = consumable.ReadTagInt(Liquid.GetCurrentPartFromId("caffeine"));
+            int minimum = Mathf.Clamp(WildeBalanceConfig.Current.ConsumablesAndDrugs.AntiFatigueMinimumPurity, 0, 100);
+            return total <= 0 || active * 100d / total < minimum;
+        }
+
+        internal static int GetAntiFatigueReduction(bool diluted, float roll, ConsumablesAndDrugsBalance rules)
+        {
+            if (!diluted) return Math.Max(0, rules.AntiFatigueReductionDays);
+            float chance = Mathf.Clamp01(rules.AntiFatigueLiteSuccessChance);
+            return (chance >= 1f || roll < chance) ? Math.Max(0, rules.AntiFatigueLiteReductionDays) : 0;
+        }
+
+        private static bool ApplyAntiFatigueDrug(EmployeeContainerData emp, GameItem containerItem, GameItem consumable, WildeBalanceConfig bal, out string feedback)
         {
             if (emp.HasDrugOverdoseInjury)
             {
@@ -216,6 +224,7 @@ namespace WildeHumanMod.Employees
                 if (bal.ConsumablesAndDrugs.AntiFatigueOverdoseTriggersInjury)
                 {
                     emp.HasDrugOverdoseInjury = true;
+                    emp.HealthConditions ??= new List<HealthConditionType>();
                     if (!emp.HealthConditions.Contains(HealthConditionType.DrugOverdoseInjury))
                     {
                         emp.HealthConditions.Add(HealthConditionType.DrugOverdoseInjury);
@@ -227,7 +236,11 @@ namespace WildeHumanMod.Employees
                 return true;
             }
 
-            emp.FatigueDaysRemaining = Math.Max(0, emp.FatigueDaysRemaining - bal.ConsumablesAndDrugs.AntiFatigueReductionDays);
+            bool diluted = IsDilutedAntiFatigue(consumable);
+            var rules = bal.ConsumablesAndDrugs;
+            int reduction = Math.Min(emp.FatigueDaysRemaining,
+                GetAntiFatigueReduction(diluted, diluted ? UnityEngine.Random.value : 0f, rules));
+            emp.FatigueDaysRemaining -= reduction;
             emp.AntiFatigueDosesThisCycle++;
             if (emp.FatigueDaysRemaining == 0)
             {
@@ -235,9 +248,9 @@ namespace WildeHumanMod.Employees
             }
 
             RefreshAfterCareUse(containerItem);
-            feedback = WildeText.JoinPipeForLog(WildeText.Get(
+            feedback = reduction == 0 ? WildeText.Get("wilde_feedback_lite_no_effect") : WildeText.JoinPipeForLog(WildeText.Get(
                 "wilde_feedback_med_taken",
-                bal.ConsumablesAndDrugs.AntiFatigueReductionDays,
+                reduction,
                 emp.FatigueDaysRemaining,
                 emp.AntiFatigueDosesThisCycle,
                 bal.ConsumablesAndDrugs.AntiFatigueMaxDosesPerCycle

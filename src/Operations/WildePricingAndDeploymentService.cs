@@ -124,8 +124,11 @@ namespace WildeHumanMod.Operations
             }
             res.ActualDays = actualDays;
 
-            float mult = 1.0f;
+            float retailMarkup = WildeDispatchEconomy.RetailMarkup;
+            float mult = 1.0f + retailMarkup;
             var notes = new List<string>();
+            if (retailMarkup != 0f)
+                notes.Add(WildeText.Get("wilde_quote_difficulty_markup", retailMarkup.ToString("+0%;-0%")));
             var empTags = emp.Tags ?? new List<string>();
 
             if (buyerLikedTags != null)
@@ -185,9 +188,7 @@ namespace WildeHumanMod.Operations
             mult = Mathf.Max(minMult, mult);
 
             // 四段式计价：L1 统一基础日薪 × 单位倍率 × 客群与 Tag 乘区 + 外部子 Mod 附加费
-            int baseDaily = emp.AppearanceBasePrice > 0
-                ? emp.AppearanceBasePrice
-                : bal.PricingAndEconomy.UnifiedHumanDailyPrice;
+            int baseDaily = WildeDispatchEconomy.GetPermanentDailyPrice(emp);
             float unitMult = emp.UnitPriceMultiplier > 0f ? emp.UnitPriceMultiplier : 1.0f;
 
             // 预留 ITradeAndTagBridge 外部乘区与附加费接口（如 L2 处女首日/玩具携带加成）
@@ -296,7 +297,7 @@ namespace WildeHumanMod.Operations
             feedback = string.IsNullOrEmpty(quote.BreakdownText)
                 ? dealBase
                 : $"{dealBase}（{quote.BreakdownText}）";
-            if (PlayerStore.HasInstance) PlayerStore.Instance.AddNightLog($"{WildeText.Get("wilde_brief_prefix")} {feedback}", "#52F2C2");
+            if (PlayerStore.HasInstance) PlayerStore.Instance.AddNightLog($"{WildeText.Get("wilde_brief_prefix")} {feedback}", "#145046");
             return true;
         }
 
@@ -398,7 +399,7 @@ namespace WildeHumanMod.Operations
                 if (rec.DaysRemaining <= 0)
                 {
                     emp.LastDeploymentFaction = rec.BuyerFaction;
-                    emp.FatigueDaysRemaining += Math.Max(1, rec.DaysTotal);
+                    emp.FatigueDaysRemaining += WildeDispatchEconomy.GetReturnFatigue(emp, rec.DaysTotal);
                     emp.AntiFatigueDosesThisCycle = 0;
                     SettleDeployedConsumablesAndForgery(emp, rec);
                     returnedNames.Add(emp.VisualTier == EmployeeVisualTier.Grey_Dead ? $"{emp.DisplayName}(已故)" : emp.DisplayName);
@@ -854,7 +855,7 @@ namespace WildeHumanMod.Operations
             WildeClientOperationsService.DismissRenewalClientIfActive(empId);
 
             string msg = WildeText.Get("wilde_brief_dismiss_early", emp.DisplayName, penalty);
-            if (PlayerStore.HasInstance) PlayerStore.Instance.AddNightLog(msg, "#FFAA44");
+            if (PlayerStore.HasInstance) PlayerStore.Instance.AddNightLog(msg, "#683813");
             return msg;
         }
 
@@ -873,7 +874,7 @@ namespace WildeHumanMod.Operations
             WildeClientOperationsService.DismissRenewalClientIfActive(empId);
 
             string msg = WildeText.Get("wilde_brief_peaceful_end", emp.DisplayName);
-            if (PlayerStore.HasInstance) PlayerStore.Instance.AddNightLog(msg, "#98FB98");
+            if (PlayerStore.HasInstance) PlayerStore.Instance.AddNightLog(msg, "#204523");
             return msg;
         }
 

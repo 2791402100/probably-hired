@@ -40,10 +40,10 @@ namespace WildeHumanMod.Data
                         if (parsed != null)
                         {
                             parsed.EnsureCollectionsNonNull();
+                            IsDirty = false;
                             MigrateLegacySaveIfNeeded(parsed);
                             Current = parsed;
                             IsLoaded = true;
-                            IsDirty = false;
                             if (WildeModSettings.DebugLogEnabled)
                             {
                                 Debug.Log(
@@ -89,6 +89,13 @@ namespace WildeHumanMod.Data
                 if (string.IsNullOrEmpty(emp.UnitTypeId)) emp.UnitTypeId = "human";
                 if (string.IsNullOrEmpty(emp.SourceModId)) emp.SourceModId = ModEntry.ModId;
                 if (emp.UnitPriceMultiplier <= 0f) emp.UnitPriceMultiplier = 1.0f;
+                if (emp.EntryDailyPrice <= 0)
+                {
+                    emp.EntryDailyPrice = emp.AppearanceBasePrice > 0
+                        ? emp.AppearanceBasePrice
+                        : Math.Max(1, WildeBalanceConfig.Current.PricingAndEconomy.UnifiedHumanDailyPrice);
+                    IsDirty = true;
+                }
                 emp.ExtensionData ??= new Dictionary<string, string>();
                 emp.Tags ??= new List<string>();
                 emp.HealthConditions ??= new List<HealthConditionType>();

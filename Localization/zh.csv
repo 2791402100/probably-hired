@@ -391,7 +391,7 @@ wilde_reject_budget,"太贵了，超我预算。"
 wilde_occ_rev_propagandist,革命军宣传员
 wilde_occ_rev_courier,革命军联络员
 wilde_item_anti_fatigue_lite_name,疲惫轻
-wilde_item_anti_fatigue_lite_desc,成分不足街头标准的稀释制剂，仅可出售，无法清除派遣疲惫。
+wilde_item_anti_fatigue_lite_desc,"稀释制剂，有机会缩短派遣疲惫。"
 wilde_item_anti_fatigue_lite_flavor,疲惫轻——提神不做保证，售价负责到底。
 
 # === 归还台词族（RETURN_LINES：单人 12 + 集体 8 + 员工侧回归 13） ===
@@ -561,7 +561,7 @@ wilde_scenario_desc,"你在文化部有点关系，决定把这间铺子做成�
 wilde_scenario_tag,"进阶流派"
 wilde_scenario_start_1,"自动解锁科技：文化部人脉 1"
 wilde_scenario_start_2,"营养膏发放机 ×1 + {0} kJ 电池 ×1"
-wilde_scenario_start_3,"高能营养包 ×3 + 饮用水口粮 ×{0}"
+wilde_scenario_start_3,"高能营养包 ×{1} + 饮用水口粮 ×{0}"
 wilde_scenario_start_4,"双态人力灯牌 ×1 + 员工管理手册 ×1"
 wilde_scenario_start_5,"卫生与避孕护理耗材全套"
 wilde_scenario_activated_log,"[劳务派遣] 人脉 1 已激活，启动物资入库。|灯牌挂上橱窗，雇主与求职者自会上门。"
@@ -569,7 +569,7 @@ wilde_starter_repeat_block,"物资包发过了。|一份存档只发一次。"
 wilde_starter_summary_log,"[劳务派遣] 启动物资已送达前台（{0} 件）。"
 wilde_starter_window_title,"文化部人脉 · 启动物资送达"
 wilde_starter_window_header,"文化部人脉 1 已激活"
-wilde_starter_window_body,"首批物资已上柜台：|· 营养膏发放机 ×1、{0} kJ 电池 ×1|· 高能营养包 ×3、饮用水口粮 ×{1}|· 员工管理手册 ×1（F10 随时打开）、双态灯牌 ×1（放入展示橱窗生效）|· 避孕套 ×3、避孕药 ×3、牙膏 ×2、卫生纸 ×2"
+wilde_starter_window_body,"首批物资已上柜台：|· 营养膏发放机 ×1、{0} kJ 电池 ×1|· 高能营养包 ×{2}、饮用水口粮 ×{1}|· 员工管理手册 ×1（F10 随时打开）、双态灯牌 ×1（放入展示橱窗生效）|· 避孕套 ×3、避孕药 ×3、牙膏 ×2、卫生纸 ×2"
 wilde_sanye_name,"三叶"
 wilde_sanye_window_title,"特殊来访 · 三叶的请求"
 wilde_sanye_window_header,"「老板……求您收留我吧。」"
@@ -608,7 +608,7 @@ wilde_brief_recruit_done,"[人力招募] 支付 {0} 信用点签下 [{1}]（{2}�
 wilde_renewal_title,"{0}（续约）"
 wilde_line_renewal_greeting,"老板，我的契约今天到期了（当前满意度 {0}/100）。|您打算继续续约，还是和平解约？"
 wilde_ui_renew_window_title,"契约续约确认 · {0}"
-wilde_ui_renew_header,"[{0}] 契约到期（派遣费 {1}/天 | 满意度 {2}/100）"
+wilde_ui_renew_header,"[{0}] 契约到期（续约基数 {1:0.##} | 满意度 {2}/100）"
 wilde_brief_renew_fail,"[续约失败] 信用点不足（需 {0}，当前 {1}）。"
 wilde_brief_renew_done,"[续约成功] 已与 [{0}] 续签 {1}（费用 {2}）。"
 
@@ -1002,3 +1002,9 @@ wilde_sanye_return_greeting,"老板，我按约回来了。你想好了吗？"
 wilde_return_security_officer,"治安官"
 wilde_return_security_single,"我们在一桩谋杀现场发现了这个，大概是你的东西。"
 wilde_return_security_batch,"我们在谋杀现场找到了 {0} 份档案，请你签收。"
+wilde_quote_difficulty_markup,"难度零售加价 {0}"
+wilde_tip_pack_kcal,"发放机可用热量 {0:N0} kcal"
+wilde_tip_lite_effect,"{0:P0} 概率消除 {1} 天疲惫（每周期安全用量 {2} 瓶）"
+wilde_feedback_lite_no_effect,"已消耗这瓶稀释制剂，疲惫未减轻。"
+wilde_ui_dispenser_expanded,"储料格已扩至 Lv.{0}/{1}。"
+wilde_ui_dispenser_expanded_detail,"发放机 Lv.{0}/{1}。网络储量上限 {2:N0} kcal 和 {3:N0} mL。"

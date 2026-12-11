@@ -254,7 +254,7 @@ namespace WildeHumanMod.Operations
                                 pendingTip,
                                 WildePricingAndDeploymentService.GetFactionLabel(emp.LastDeploymentFaction)
                             ),
-                            "#FFD27D"
+                            "#633710"
                         );
                     }
                 }
@@ -266,7 +266,7 @@ namespace WildeHumanMod.Operations
 
             if (PlayerStore.HasInstance)
             {
-                PlayerStore.Instance.AddNightLog(WildeText.Get("wilde_brief_return_handover", handedCount), "#52F2C2");
+                PlayerStore.Instance.AddNightLog(WildeText.Get("wilde_brief_return_handover", handedCount), "#145046");
             }
         }
 
@@ -464,9 +464,9 @@ namespace WildeHumanMod.Operations
             _activeRenewalEmpId = empId;
 
             var ops = WildeBalanceConfig.Current.Operations;
-            int renew7 = Mathf.RoundToInt(emp.AppearanceBasePrice * ops.RenewalCostMultiplier7d);
-            int renew14 = Mathf.RoundToInt(emp.AppearanceBasePrice * ops.RenewalCostMultiplier14d);
-            int renewLife = Mathf.RoundToInt(emp.AppearanceBasePrice * ops.RenewalCostMultiplierLifetime);
+            int renew7 = WildeDispatchEconomy.GetRenewalPrice(emp, ops.RenewalCostMultiplier7d);
+            int renew14 = WildeDispatchEconomy.GetRenewalPrice(emp, ops.RenewalCostMultiplier14d);
+            int renewLife = WildeDispatchEconomy.GetRenewalPrice(emp, ops.RenewalCostMultiplierLifetime);
             int tier = WildeTechTree.GetMinistryTier();
             int currentCash = PlayerStore.HasInstance ? PlayerStore.Instance.GetCash() : 0;
 
@@ -487,7 +487,7 @@ namespace WildeHumanMod.Operations
                         }
                     });
 
-                b.AddHeader(WildeText.Get("wilde_ui_renew_header", emp.DisplayName, emp.AppearanceBasePrice, emp.Satisfaction));
+                b.AddHeader(WildeText.Get("wilde_ui_renew_header", emp.DisplayName, WildeDispatchEconomy.GetRenewalBase(emp), emp.Satisfaction));
                 b.AddLabel(WildeText.JoinPipeForLabel(WildeText.Get("wilde_ui_renew_prompt")));
                 b.AddLabel(WildeText.Get("wilde_ui_renew_cash", currentCash), "lbl_renew_status");
                 b.AddSpace(8f);
@@ -551,7 +551,7 @@ namespace WildeHumanMod.Operations
             if (!PlayerStore.Instance.HasCredit(cost))
             {
                 string failMsg = WildeText.Get("wilde_brief_renew_fail", cost, PlayerStore.Instance.GetCash());
-                PlayerStore.Instance.AddNightLog(failMsg, "#FFAA44");
+                PlayerStore.Instance.AddNightLog(failMsg, "#683813");
                 WildeToast.Show(failMsg, RenderHandler.ColorPalette.LightOrange);
                 try
                 {
@@ -577,7 +577,7 @@ namespace WildeHumanMod.Operations
                         : WildeText.Get("wilde_manual_contract_days", days);
                     PlayerStore.Instance.AddNightLog(
                         WildeText.Get("wilde_brief_renew_done", emp.DisplayName, term, cost),
-                        "#98FB98"
+                        "#204523"
                     );
                 }
             }
@@ -628,7 +628,7 @@ namespace WildeHumanMod.Operations
 
             if (PlayerStore.HasInstance)
             {
-                PlayerStore.Instance.AddNightLog(WildeText.Get("wilde_brief_client_shot", emp.DisplayName), "#FF5555");
+                PlayerStore.Instance.AddNightLog(WildeText.Get("wilde_brief_client_shot", emp.DisplayName), "#741E24");
             }
         }
 

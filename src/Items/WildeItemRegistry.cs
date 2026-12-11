@@ -85,12 +85,21 @@ namespace WildeHumanMod.Items
                 return;
             }
 
-            if (item.IsTag(WildeItemIds.TagAntiFatigue) ||
+            if (item.identifier == WildeItemIds.HighEnergyPack)
+            {
+                builder.AddLine(WildeText.Get("wilde_tip_pack_kcal", WildeLifeSupportService.EstimateFoodKcal(item)),
+                    ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
+                return;
+            }
+
+            if (item.identifier == WildeItemIds.AntiFatigueLite || item.IsTag(WildeItemIds.TagAntiFatigue) ||
                 string.Equals(item.identifier, WildeItemIds.AntiFatigueDrug, StringComparison.OrdinalIgnoreCase))
             {
                 var cd = WildeBalanceConfig.Current.ConsumablesAndDrugs;
                 builder.AddLine(
-                    WildeText.Get("wilde_tip_drug_effect", cd.AntiFatigueReductionDays, cd.AntiFatigueMaxDosesPerCycle),
+                    WildeEmployeeContainerService.IsDilutedAntiFatigue(item)
+                        ? WildeText.Get("wilde_tip_lite_effect", cd.AntiFatigueLiteSuccessChance, cd.AntiFatigueLiteReductionDays, cd.AntiFatigueMaxDosesPerCycle)
+                        : WildeText.Get("wilde_tip_drug_effect", cd.AntiFatigueReductionDays, cd.AntiFatigueMaxDosesPerCycle),
                     ignoreEmpty: true,
                     RenderHandler.ColorPalette.LightCyan
                 );
@@ -129,7 +138,6 @@ namespace WildeHumanMod.Items
                 AppendEquipmentTooltip(builder, item, eqCfg);
             }
 
-            // 高能营养包由原版 FoodItemHelper.CreateFoodItemTooltip 自动渲染热量；
             // 简易过渡储藏箱与廉价塑料袋由原版 shortDescription + flavorText + ContainerHelper 自动渲染，均无需额外拼接。
         }
 
@@ -468,7 +476,6 @@ namespace WildeHumanMod.Items
             var allModItems = WildeLifeSupportService.FindAllStoreItemsWithTag(WildeItemIds.TagWildeItem);
             if (allModItems == null) return;
 
-            int packKcal = Mathf.Max(1000, WildeBalanceConfig.Current.LifeSupport.HighEnergyPackKcal);
             for (int i = 0; i < allModItems.Count; i++)
             {
                 var it = allModItems[i];
@@ -487,7 +494,7 @@ namespace WildeHumanMod.Items
                         it.name = WildeText.Get("wilde_item_high_energy_pack_name");
                         it.shortDescription = WildeText.Get("wilde_item_high_energy_pack_desc");
                         it.flavorText = WildeText.Get("wilde_item_high_energy_pack_flavor");
-                        try { FoodItemHelper.InitFoodItem(it, packKcal, isCanned: true); } catch { }
+                        NormalizeSavedNutritionPack(it);
                         break;
                     case WildeItemIds.ColorSign:
                         RefreshColorSignVisual(it);
@@ -621,7 +628,6 @@ namespace WildeHumanMod.Items
 
         private static GameItem CreateHighEnergyPack(ModItemDirectory dir)
         {
-            int packKcal = Mathf.Max(1000, WildeBalanceConfig.Current.LifeSupport.HighEnergyPackKcal);
             var item = CreateBaseItem(
                 dir,
                 "wilde_high_energy_pack",
@@ -629,13 +635,24 @@ namespace WildeHumanMod.Items
                 WildeText.Get("wilde_item_high_energy_pack_desc"),
                 WildeText.Get("wilde_item_high_energy_pack_flavor"),
                 Math.Max(1, WildeBalanceConfig.Current.ItemPrices.HighEnergyPack),
-                "PROCESSED_FOOD",
+                null,
                 WildeItemIds.TagNutrientPack
             );
-            // 挂载原版食品热量标签，由 FoodItemHelper.CreateFoodItemTooltip 自动渲染 LightCyan 热量行
-            try { FoodItemHelper.InitFoodItem(item, packKcal, isCanned: true); } catch { }
             try { AudioHelper.InitFoodAudio(item); } catch { }
             return item;
+        }
+
+        internal static void NormalizeSavedNutritionPack(GameItem item)
+        {
+            item.RemoveGameItemType("FOOD");
+            item.RemoveGameItemType("PROCESSED_FOOD");
+            item.DisableTag("CANNED_FOOD_TAG");
+            item.DisableTag(FoodItemHelper.CALORIE_VALUE_TAG);
+            // Preserve custom prices. The decoder restores the previous default from older saves.
+            long price = Math.Max(1, WildeBalanceConfig.Current.ItemPrices.HighEnergyPack);
+            if (item.unitValue == 45) item.unitValue = price;
+            if (item.unitBaseValue == 45) item.unitBaseValue = price;
+            if (item.backupUnitValue == 45) item.backupUnitValue = price;
         }
 
         private static GameItem CreateAntiFatigueDrug(ModItemDirectory dir)
@@ -664,7 +681,6 @@ namespace WildeHumanMod.Items
 
         private static GameItem CreateAntiFatigueLite(ModItemDirectory dir)
         {
-            // 疲惫轻：复用疲惫清降饱和素材、不挂 TagAntiFatigue、仅可出售，写入街头标准以下真实稀释成分供化学扫描辨伪
             var item = CreateBaseItem(
                 dir,
                 "wilde_anti_fatigue_lite",
@@ -701,6 +717,7 @@ namespace WildeHumanMod.Items
                     displayName = WildeText.Get("wilde_item_anti_fatigue_drug_name"),
                     requiredVolume = 8000,
                     isRequireDry = true,
+                    minimumPurity = Mathf.Clamp(WildeBalanceConfig.Current.ConsumablesAndDrugs.AntiFatigueMinimumPurity, 0, 100),
                     activeIngredientId = "caffeine"
                 });
             }

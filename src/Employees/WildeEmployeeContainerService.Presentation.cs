@@ -229,7 +229,7 @@ namespace WildeHumanMod.Employees
                 RenderHandler.ColorPalette.Cyan
             );
             builder.AddLine(
-                WildeText.Get("wilde_tip_emp_rate_contract", emp.AppearanceBasePrice, contractDesc),
+                WildeText.Get("wilde_tip_emp_rate_contract", WildeDispatchEconomy.GetPermanentDailyPrice(emp), contractDesc),
                 ignoreEmpty: true,
                 RenderHandler.ColorPalette.LightCyan
             );

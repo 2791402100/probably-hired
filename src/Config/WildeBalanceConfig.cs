@@ -12,7 +12,7 @@ namespace WildeHumanMod.Config
     public class WildeBalanceConfig
     {
         public const string RelativeConfigPath = "config/wilde_balance.json";
-        public const string CurrentSchemaVersion = "1.8.0";
+        public const string CurrentSchemaVersion = "1.9.0";
 
         [JsonProperty("version")]
         public string Version { get; set; } = CurrentSchemaVersion;
@@ -119,7 +119,7 @@ namespace WildeHumanMod.Config
                 DateParseHandling = DateParseHandling.None
             });
             string version = (string)root?["version"];
-            if (version != "1.6.0" && version != "1.7.0") return null;
+            if (version != "1.6.0" && version != "1.7.0" && version != "1.8.0") return null;
             var ops = root["operations"] as JObject;
             if (version == "1.6.0" && ops != null)
             {
@@ -145,8 +145,56 @@ namespace WildeHumanMod.Config
             if (deathChance != null && (deathChance.Type == JTokenType.Integer || deathChance.Type == JTokenType.Float) &&
                 deathChance.Value<decimal>() == 0.25m)
                 ops["risk_buyer_daily_death_chance"] = 0.01m;
+            ApplyPhase2Defaults(root);
             root["version"] = CurrentSchemaVersion;
             return root.ToString(Formatting.Indented);
+        }
+
+        private static void ApplyPhase2Defaults(JObject root)
+        {
+            ReplaceOldDefault(root["life_support"] as JObject, "daily_need_water_ml", 600m, 250m);
+            ReplaceOldDefault(root["life_support"] as JObject, "manual_feed_water_ml_per_100_hydration", 3000m, 1250m);
+            ReplaceOldDefault(root["life_support"] as JObject, "high_energy_pack_kcal", 10000m, 3000m);
+            ReplaceOldDefault(root["life_support"] as JObject, "starter_pack_total_kcal", 30000m, 9000m);
+            ReplaceOldDefault(root["pricing_and_economy"] as JObject, "unified_human_daily_price", 65m, 75m);
+            ReplaceOldDefault(root["consumables_and_drugs"] as JObject, "anti_fatigue_lite_price", 50m, 48m);
+            ReplaceOldDefault(root["consumables_and_drugs"] as JObject, "anti_fatigue_reduction_days", 1m, 2m);
+            ReplaceOldDefault(root["item_prices"] as JObject, "high_energy_pack", 45m, 65m);
+            ReplaceOldDefault(root["operations"] as JObject, "buyer_budget_margin", 1.3m, 1.25m);
+            ReplaceOldDefault(root["operations"] as JObject, "recruit_term14_cost_multiplier", 1.55m, 2.65m);
+            ReplaceOldDefault(root["operations"] as JObject, "recruit_lifetime_cost_multiplier", 2.6m, 4.6m);
+            ReplaceOldDefault(root["operations"] as JObject, "renewal_cost_multiplier_7d", 1.5m, 1m);
+            ReplaceOldDefault(root["operations"] as JObject, "renewal_cost_multiplier_14d", 2.5m, 1.75m);
+            ReplaceOldDefault(root["operations"] as JObject, "renewal_cost_multiplier_lifetime", 4.5m, 3.2m);
+
+            if (root["employee_use_whitelist"] is JArray usable)
+                AddItemId(usable, "wilde_anti_fatigue_lite");
+            if (root["operations"]?["peer_merchant_stock"] is JArray stock)
+            {
+                foreach (var entry in OperationsBalance.CreateDefaultPeerMerchantStock())
+                {
+                    if (entry.ItemId != "wilde_anti_fatigue_drug" && entry.ItemId != "wilde_anti_fatigue_lite") continue;
+                    bool exists = false;
+                    foreach (var row in stock)
+                        exists |= string.Equals((string)(row as JObject)?["item_id"], entry.ItemId, StringComparison.OrdinalIgnoreCase);
+                    if (!exists) stock.Add(JObject.FromObject(entry));
+                }
+            }
+        }
+
+        private static void AddItemId(JArray list, string id)
+        {
+            foreach (var value in list)
+                if (string.Equals((string)value, id, StringComparison.OrdinalIgnoreCase)) return;
+            list.Add(id);
+        }
+
+        private static void ReplaceOldDefault(JObject section, string key, decimal previous, decimal next)
+        {
+            var token = section?[key];
+            if (token != null && (token.Type == JTokenType.Integer || token.Type == JTokenType.Float) &&
+                token.Value<decimal>() == previous)
+                section[key] = next;
         }
 
         private void EnsureSectionsNonNull()
@@ -154,7 +202,7 @@ namespace WildeHumanMod.Config
             StatusCauseTips = StatusCauseTips != null && StatusCauseTips.Count > 0
                 ? new Dictionary<string, string>(StatusCauseTips, StringComparer.OrdinalIgnoreCase)
                 : CreateDefaultStatusCauseTips();
-            EmployeeUseWhitelist ??= new List<string>();
+            EmployeeUseWhitelist ??= CreateDefaultEmployeeUseWhitelist();
             EmployeeCarryWhitelist ??= new List<string>();
             LifeSupport ??= new LifeSupportBalance();
             if (LifeSupport.DispenserMaxEnergyKcalByLevel == null || LifeSupport.DispenserMaxEnergyKcalByLevel.Length == 0)
@@ -166,12 +214,15 @@ namespace WildeHumanMod.Config
                 LifeSupport.DispenserMaxWaterMlByLevel = new[] { 15000, 60000, 200000, 1000000 };
             }
             PricingAndEconomy ??= new PricingAndEconomyBalance();
+            if (PricingAndEconomy.DimensionDailyAdjustments == null || PricingAndEconomy.DimensionDailyAdjustments.Length != 4)
+                PricingAndEconomy.DimensionDailyAdjustments = new[] { -10, 0, 20, 40 };
             ConsumablesAndDrugs ??= new ConsumablesAndDrugsBalance();
             SatisfactionAndDefection ??= new SatisfactionAndDefectionBalance();
             ReputationPenalties ??= new ReputationPenaltiesBalance();
             SentinelSyndrome ??= new SentinelSyndromeBalance();
             ItemPrices ??= new ItemPricesBalance();
             Operations ??= new OperationsBalance();
+            Operations.BuyerFactionBudgetMultipliers ??= new OperationsBalance().BuyerFactionBudgetMultipliers;
             if (Operations.PeerMerchantStock == null || Operations.PeerMerchantStock.Count == 0)
             {
                 Operations.PeerMerchantStock = OperationsBalance.CreateDefaultPeerMerchantStock();
@@ -228,6 +279,7 @@ namespace WildeHumanMod.Config
             new List<string>
             {
                 "wilde_anti_fatigue_drug",
+                "wilde_anti_fatigue_lite",
                 "large_purple_injector",
                 "bandage_item",
                 "hemostatic_bandage_item",
@@ -277,11 +329,23 @@ namespace WildeHumanMod.Config
 
     public class LifeSupportBalance
     {
+        [JsonProperty("food_fallback_kcal")]
+        public int FoodFallbackKcal { get; set; } = 200;
+
+        [JsonProperty("dispenser_hopper_base_width")]
+        public int DispenserHopperBaseWidth { get; set; } = 5;
+
+        [JsonProperty("dispenser_hopper_base_height")]
+        public int DispenserHopperBaseHeight { get; set; } = 4;
+
+        [JsonProperty("dispenser_hopper_cells_per_level")]
+        public int DispenserHopperCellsPerLevel { get; set; } = 1;
+
         [JsonProperty("daily_need_kcal")]
         public int DailyNeedKcal { get; set; } = 800;
 
         [JsonProperty("daily_need_water_ml")]
-        public int DailyNeedWaterMl { get; set; } = 600;
+        public int DailyNeedWaterMl { get; set; } = 250;
 
         [JsonProperty("dispenser_daily_power_cost")]
         public int DispenserDailyPowerCost { get; set; } = 3;
@@ -305,16 +369,16 @@ namespace WildeHumanMod.Config
         public int ManualFeedKcalPer100Hunger { get; set; } = 4000;
 
         [JsonProperty("manual_feed_water_ml_per_100_hydration")]
-        public int ManualFeedWaterMlPer100Hydration { get; set; } = 3000;
+        public int ManualFeedWaterMlPer100Hydration { get; set; } = 1250;
 
         [JsonProperty("manual_feed_power_kj_per_person_day")]
         public float ManualFeedPowerKjPerPersonDay { get; set; } = 1.0f;
 
         [JsonProperty("high_energy_pack_kcal")]
-        public int HighEnergyPackKcal { get; set; } = 10000;
+        public int HighEnergyPackKcal { get; set; } = 3000;
 
         [JsonProperty("starter_pack_total_kcal")]
-        public int StarterPackTotalKcal { get; set; } = 30000;
+        public int StarterPackTotalKcal { get; set; } = 9000;
 
         [JsonProperty("starter_battery_charge_kj")]
         public int StarterBatteryChargeKj { get; set; } = 50;
@@ -373,8 +437,26 @@ namespace WildeHumanMod.Config
 
     public class PricingAndEconomyBalance
     {
+        [JsonProperty("minimum_human_daily_price")]
+        public int MinimumHumanDailyPrice { get; set; } = 30;
+
+        [JsonProperty("dimension_daily_adjustments")]
+        public int[] DimensionDailyAdjustments { get; set; } = new[] { -10, 0, 20, 40 };
+
+        [JsonProperty("cozy_contract_multiplier")]
+        public float CozyContractMultiplier { get; set; } = 0.85f;
+
+        [JsonProperty("normal_contract_multiplier")]
+        public float NormalContractMultiplier { get; set; } = 1.0f;
+
+        [JsonProperty("hard_contract_multiplier")]
+        public float HardContractMultiplier { get; set; } = 1.05f;
+
+        [JsonProperty("challenge_contract_multiplier")]
+        public float ChallengeContractMultiplier { get; set; } = 1.1f;
+
         [JsonProperty("unified_human_daily_price")]
-        public int UnifiedHumanDailyPrice { get; set; } = 65;
+        public int UnifiedHumanDailyPrice { get; set; } = 75;
 
         [JsonProperty("base_daily_price_normal_min")]
         public int BaseDailyPriceNormalMin { get; set; } = 65;
@@ -433,14 +515,26 @@ namespace WildeHumanMod.Config
 
     public class ConsumablesAndDrugsBalance
     {
+        [JsonProperty("anti_fatigue_minimum_purity")]
+        public int AntiFatigueMinimumPurity { get; set; } = 60;
+
+        [JsonProperty("anti_fatigue_lite_success_chance")]
+        public float AntiFatigueLiteSuccessChance { get; set; } = 0.75f;
+
+        [JsonProperty("anti_fatigue_lite_reduction_days")]
+        public int AntiFatigueLiteReductionDays { get; set; } = 1;
+
+        [JsonProperty("anti_fatigue_lite_regular_stock_chance")]
+        public float AntiFatigueLiteRegularStockChance { get; set; } = 0.35f;
+
         [JsonProperty("anti_fatigue_drug_price")]
         public int AntiFatigueDrugPrice { get; set; } = 120;
 
         [JsonProperty("anti_fatigue_lite_price")]
-        public int AntiFatigueLitePrice { get; set; } = 50;
+        public int AntiFatigueLitePrice { get; set; } = 48;
 
         [JsonProperty("anti_fatigue_reduction_days")]
-        public int AntiFatigueReductionDays { get; set; } = 1;
+        public int AntiFatigueReductionDays { get; set; } = 2;
 
         [JsonProperty("anti_fatigue_max_doses_per_cycle")]
         public int AntiFatigueMaxDosesPerCycle { get; set; } = 1;
@@ -554,11 +648,53 @@ namespace WildeHumanMod.Config
         public int EmployeeManual { get; set; } = 10;
 
         [JsonProperty("high_energy_pack")]
-        public int HighEnergyPack { get; set; } = 45;
+        public int HighEnergyPack { get; set; } = 65;
     }
 
     public class OperationsBalance
     {
+        [JsonProperty("buyer_budget_minimum")]
+        public int BuyerBudgetMinimum { get; set; } = 100;
+
+        [JsonProperty("buyer_median_salary_weight")]
+        public float BuyerMedianSalaryWeight { get; set; } = 1.15f;
+
+        [JsonProperty("buyer_top_salary_weight")]
+        public float BuyerTopSalaryWeight { get; set; } = 1.15f;
+
+        [JsonProperty("buyer_lower_top_salary_weight")]
+        public float BuyerLowerTopSalaryWeight { get; set; } = 0.95f;
+
+        [JsonProperty("buyer_faction_budget_multipliers")]
+        public Dictionary<string, float> BuyerFactionBudgetMultipliers { get; set; } = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["FACTION_LOWER_LEVEL"] = 1.15f,
+            ["FACTION_BLACK_MARKET"] = 1.4f,
+            ["FACTION_UPPER_LEVEL"] = 1.75f,
+            ["FACTION_REVOLUTION"] = 1.4f,
+        };
+
+        [JsonProperty("recruit_term7_cost_multiplier")]
+        public float RecruitTerm7CostMultiplier { get; set; } = 1.55f;
+
+        [JsonProperty("recruit_min_bargain_factor")]
+        public float RecruitMinBargainFactor { get; set; } = 0.82f;
+
+        [JsonProperty("renewal_current_daily_share")]
+        public float RenewalCurrentDailyShare { get; set; } = 0.5f;
+
+        [JsonProperty("fatigue_short_order_days")]
+        public int FatigueShortOrderDays { get; set; } = 1;
+
+        [JsonProperty("fatigue_long_order_days")]
+        public int FatigueLongOrderDays { get; set; } = 2;
+
+        [JsonProperty("fatigue_physique_threshold")]
+        public int FatiguePhysiqueThreshold { get; set; } = 71;
+
+        [JsonProperty("fatigue_physique_discount")]
+        public int FatiguePhysiqueDiscount { get; set; } = 1;
+
         [JsonProperty("batch_return_max_containers")]
         public int BatchReturnMaxContainers { get; set; } = 3;
 
@@ -636,6 +772,20 @@ namespace WildeHumanMod.Config
                     MinCount = 3,
                     MaxCount = 3,
                     Chance = 1.0f
+                },
+                new PeerMerchantStockEntry
+                {
+                    ItemId = "wilde_anti_fatigue_drug",
+                    MinCount = 1,
+                    MaxCount = 1,
+                    Chance = 1.0f
+                },
+                new PeerMerchantStockEntry
+                {
+                    ItemId = "wilde_anti_fatigue_lite",
+                    MinCount = 1,
+                    MaxCount = 2,
+                    Chance = 1.0f
                 }
             };
         }
@@ -662,7 +812,7 @@ namespace WildeHumanMod.Config
         public int BuyerMaxEmployeesPerOrder { get; set; } = 1;
 
         [JsonProperty("buyer_budget_margin")]
-        public float BuyerBudgetMargin { get; set; } = 1.3f;
+        public float BuyerBudgetMargin { get; set; } = 1.25f;
 
         [JsonProperty("buyer_risk_chance")]
         public float BuyerRiskChance { get; set; } = 0.08f;
@@ -689,10 +839,10 @@ namespace WildeHumanMod.Config
         public float RecruitLifetimeChance { get; set; } = 0.25f;
 
         [JsonProperty("recruit_term14_cost_multiplier")]
-        public float RecruitTerm14CostMultiplier { get; set; } = 1.55f;
+        public float RecruitTerm14CostMultiplier { get; set; } = 2.65f;
 
         [JsonProperty("recruit_lifetime_cost_multiplier")]
-        public float RecruitLifetimeCostMultiplier { get; set; } = 2.6f;
+        public float RecruitLifetimeCostMultiplier { get; set; } = 4.6f;
 
         [JsonProperty("recruit_second_tag_chance")]
         public float RecruitSecondTagChance { get; set; } = 0.55f;
@@ -716,13 +866,13 @@ namespace WildeHumanMod.Config
         public float RecruitOriginCourierWeight { get; set; } = 15f;
 
         [JsonProperty("renewal_cost_multiplier_7d")]
-        public float RenewalCostMultiplier7d { get; set; } = 1.5f;
+        public float RenewalCostMultiplier7d { get; set; } = 1f;
 
         [JsonProperty("renewal_cost_multiplier_14d")]
-        public float RenewalCostMultiplier14d { get; set; } = 2.5f;
+        public float RenewalCostMultiplier14d { get; set; } = 1.75f;
 
         [JsonProperty("renewal_cost_multiplier_lifetime")]
-        public float RenewalCostMultiplierLifetime { get; set; } = 4.5f;
+        public float RenewalCostMultiplierLifetime { get; set; } = 3.2f;
 
         [JsonProperty("tip_lower_faction_min")]
         public int TipLowerFactionMin { get; set; } = 2;

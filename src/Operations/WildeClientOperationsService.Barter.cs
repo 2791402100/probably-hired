@@ -164,7 +164,7 @@ namespace WildeHumanMod.Operations
                         candidate.HungerValue,
                         candidate.HydrationValue
                     ),
-                    "#98FB98"
+                    "#204523"
                 );
             }
         }

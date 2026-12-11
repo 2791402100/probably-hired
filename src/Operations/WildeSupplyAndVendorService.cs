@@ -146,6 +146,8 @@ namespace WildeHumanMod.Operations
                     case "medical":
                         if (UnityEngine.Random.value < 0.40f)
                             PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.AntiFatigueDrug, false, false, true, 0);
+                        if (UnityEngine.Random.value < Mathf.Clamp01(WildeBalanceConfig.Current.ConsumablesAndDrugs.AntiFatigueLiteRegularStockChance))
+                            PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.AntiFatigueLite, false, false, true, 0);
                         if (UnityEngine.Random.value < 0.35f)
                             PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.VanillaBirthControlPill, false, false, true, 0);
                         break;
@@ -263,7 +265,7 @@ namespace WildeHumanMod.Operations
             {
                 PlayerStore.Instance.AddNightLog(
                     WildeText.Get("wilde_brief_corpse_recycled", empName, price),
-                    "#AAAAAA"
+                    "#4A4A52"
                 );
             }
         }

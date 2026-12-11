@@ -77,10 +77,7 @@ namespace WildeHumanMod.Operations
             bool riskBuyer = UnityEngine.Random.value < (ops.BuyerRiskByReputation ?? BuyerRiskCurve.Default).Evaluate(reputation);
 
             int maxEmps = Math.Max(1, ops.BuyerMaxEmployeesPerOrder);
-            int budget = Mathf.Max(
-                100,
-                Mathf.RoundToInt(bal.PricingAndEconomy.UnifiedHumanDailyPrice * requestedDays * ops.BuyerBudgetMargin * maxEmps * 1.5f)
-            );
+            int budget = WildeDispatchEconomy.GetBuyerBudget(buyerFaction, requestedDays, maxEmps);
 
             var order = new DeploymentBuyerOrder
             {

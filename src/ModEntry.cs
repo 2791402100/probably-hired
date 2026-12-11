@@ -96,6 +96,7 @@ namespace WildeHumanMod
             WildeDimensionConfig.RegisterDimensionTags(DispatchRegistry);
             WildeEquipmentConfig.RegisterEquipmentTags(DispatchRegistry);
             _configurationLoaded = true;
+            if (_hooksRegistered) WildeItemRegistry.RegisterChemistryRecipes();
         }
 
         private void HandleModAssetsLoaded(LoadedMod mod)
@@ -107,7 +108,7 @@ namespace WildeHumanMod
         {
             RegisterHooks();
             RegisterDebugTools();
-            WildeItemRegistry.RegisterChemistryRecipes();
+            if (_configurationLoaded) WildeItemRegistry.RegisterChemistryRecipes();
             WildeStarterAndSanyeService.RegisterStartingScenario();
             WildeNativeTradePatches.Install();
             WildeEmployeeManualUI.EnsureInstalled();
@@ -182,6 +183,7 @@ namespace WildeHumanMod
             ModHook.OnGenerateCustomerVeryLate += HandleGenerateCustomerVeryLate;
             ModHook.OnGameLoadedInit += HandleGameLoadedInit;
             ModHook.OnGameLoadedNormal += HandleGameLoaded;
+            ModHook.OnGameLoadedLate += HandleGameLoadedLate;
             ModHook.OnNewGameStarted += HandleNewGameStarted;
             ModHook.OnModConfigApplied += HandleModConfigApplied;
             ModHook.OnShutterClosedLate += HandleShutterClosedLate;
@@ -207,6 +209,7 @@ namespace WildeHumanMod
             ModHook.OnGenerateCustomerVeryLate -= HandleGenerateCustomerVeryLate;
             ModHook.OnGameLoadedInit -= HandleGameLoadedInit;
             ModHook.OnGameLoadedNormal -= HandleGameLoaded;
+            ModHook.OnGameLoadedLate -= HandleGameLoadedLate;
             ModHook.OnNewGameStarted -= HandleNewGameStarted;
             ModHook.OnModConfigApplied -= HandleModConfigApplied;
             ModHook.OnShutterClosedLate -= HandleShutterClosedLate;
@@ -274,6 +277,7 @@ namespace WildeHumanMod
         {
             // 严格 5 步确定性跨日结算管线 + 每日运营简报聚合
             WildePricingAndDeploymentService.RunDeterministicNightlyPipeline();
+            RunMorningStep("employee refresh", WildeLifeSupportService.RunMorningRefresh);
             WildeSaveRepository.SaveToCurrentSave(ModId);
         }
 
@@ -345,6 +349,10 @@ namespace WildeHumanMod
                 WildeSaveRepository.Current.IsSystemUnlocked = true;
                 WildeSaveRepository.MarkDirty();
             }
+        }
+
+        private void HandleGameLoadedLate()
+        {
             WildeEmployeeContainerService.RebindAllLoadedContainers();
             WildeStarterAndSanyeService.OnMorningCheckPendingSanyeRelic();
             WildeItemRegistry.RebindAllLoadedColorSigns();
@@ -386,9 +394,7 @@ namespace WildeHumanMod
 
         private void HandleGoingSleepLate()
         {
-            // 原版 EndOfDayUIManager 在 EndNight() -> BeginDay() -> SaveGame() 之后才触发 OnWakingUpEarly；
-            // 因此员工疲惫衰减与每日护理次数重置必须在 SaveGame() 落盘前完成并写入 ModDataStore，避免读档回滚多一天疲惫。
-            RunMorningStep("employee refresh", WildeLifeSupportService.RunMorningRefresh);
+            // The late hopper pass may have changed the feed buffer after nightly services.
             WildeSaveRepository.SaveToCurrentSave(ModId);
         }
 

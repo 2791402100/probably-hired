@@ -254,12 +254,12 @@ namespace WildeHumanMod.UI
                 _valContractText.text.text = emp.ContractDaysRemaining < 0
                     ? WildeText.Get("wilde_dossier_val_contract_life")
                     : WildeText.Get("wilde_dossier_val_contract_days", emp.ContractDaysRemaining);
-                _valWageText.text.text = WildeText.Get("wilde_dossier_val_wage", emp.AppearanceBasePrice);
+                _valWageText.text.text = WildeText.Get("wilde_dossier_val_wage", WildeDispatchEconomy.GetPermanentDailyPrice(emp));
                 int maxCare = bal.SatisfactionAndDefection.CareItemMaxUsesPerDay;
                 _valCareText.text.text = WildeText.Get("wilde_dossier_val_care", emp.CareItemsUsedToday, maxCare);
                 _wageTip.TooltipText = emp.VisualTier == EmployeeVisualTier.Green_Comfort
                     ? WildeText.Get("wilde_dossier_led_comfort", Mathf.RoundToInt(bal.PricingAndEconomy.ComfortPriceBonus * 100f))
-                    : WildeText.Get("wilde_dossier_val_wage", emp.AppearanceBasePrice);
+                    : WildeText.Get("wilde_dossier_val_wage", WildeDispatchEconomy.GetPermanentDailyPrice(emp));
             }
 
             // 5. 维生框（T2-14 UiRouteMode + VitalsOverride 区块槽）

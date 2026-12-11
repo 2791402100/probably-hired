@@ -134,13 +134,14 @@ namespace WildeHumanMod.LifeSupport
                 return true;
             }
 
+            BuildAndAttachDispenserWindow(target);
             int newKcal = GetMaxEnergyKcalForLevel(nextLv);
             int newWater = GetMaxWaterMlForLevel(nextLv);
-            string note = $"扩容至 Lv.{nextLv}/{GetMaxUpgradeLevel()}!";
+            string note = WildeText.Get("wilde_ui_dispenser_expanded", nextLv, GetMaxUpgradeLevel());
             RefreshDispenserVisual(target, note);
             RefreshAllDispenserVisuals();
             WildeToast.Show(
-                $"[营养机扩容] 营养膏发放机已升级至 Lv.{nextLv}/{GetMaxUpgradeLevel()}，储存上限提升至 {newKcal:N0} kcal / {newWater:N0} mL。",
+                WildeText.Get("wilde_ui_dispenser_expanded_detail", nextLv, GetMaxUpgradeLevel(), newKcal, newWater),
                 RenderHandler.ColorPalette.LightCyan
             );
             return true;
@@ -210,6 +211,7 @@ namespace WildeHumanMod.LifeSupport
 
             if (DispenserBindings.TryGetValue(dispenserItem, out var cached) && cached != null)
             {
+                ResizeDispenserHopper(dispenserItem, cached.HopperGrid);
                 RefreshDispenserStatus(dispenserItem, null, networkLevel);
                 return;
             }
@@ -229,7 +231,8 @@ namespace WildeHumanMod.LifeSupport
                 var panelPower = MachineHelper.PowerPanel(slotPower);
 
                 // 2. 中间：5×4 补给储料仓（一次囤满多日高能营养包、原版食物与水桶/水瓶）
-                var hopperGrid = new GameGridInventory(5, 4);
+                var (width, height) = GetDispenserHopperSize(GetDispenserUpgradeLevel(dispenserItem));
+                var hopperGrid = new GameGridInventory(width, height);
                 hopperGrid.mayInventoryAddItemFunc = (candidate, inv) =>
                     IsConvertibleFood(candidate) || IsWaterContainerOrDrink(candidate);
                 hopperGrid.onSlotAddItemEndFunc = (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
@@ -307,6 +310,7 @@ namespace WildeHumanMod.LifeSupport
                 slotPower.onSlotRemoveItemEndFunc += (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
 
                 DispenserBindings[dispenserItem] = binding;
+                dispenserItem.onCycleEndLateSlotItemFunc = ConvertLateDispenserFood;
                 window.openCallback += () => RefreshDispenserVisual(dispenserItem);
                 RefreshDispenserStatus(dispenserItem, null, networkLevel);
             }
@@ -395,9 +399,57 @@ namespace WildeHumanMod.LifeSupport
             }
 
             DispenserBindings[dispenserItem] = binding;
+            dispenserItem.onCycleEndLateSlotItemFunc = ConvertLateDispenserFood;
+            ResizeDispenserHopper(dispenserItem, binding.HopperGrid);
             if (dispenserItem.contentWindow is PixelWindow window)
                 window.openCallback += () => RefreshDispenserVisual(dispenserItem);
             RefreshDispenserStatus(dispenserItem, null, networkLevel);
+        }
+
+        internal static (int Width, int Height) GetDispenserHopperSize(int level)
+        {
+            var config = WildeBalanceConfig.Current.LifeSupport;
+            int extra = Math.Max(0, level) * Math.Max(0, config.DispenserHopperCellsPerLevel);
+            return (Math.Max(1, config.DispenserHopperBaseWidth) + extra,
+                Math.Max(1, config.DispenserHopperBaseHeight) + extra);
+        }
+
+        private static void ResizeDispenserHopper(GameItem dispenserItem, GameGridInventory hopper)
+        {
+            if (hopper?.inventoryShape == null || SaveManager.IsDecoding) return;
+            var (width, height) = GetDispenserHopperSize(GetDispenserUpgradeLevel(dispenserItem));
+            int currentWidth = hopper.inventoryShape.width;
+            int currentHeight = hopper.inventoryShape.height;
+            if (width <= currentWidth && height <= currentHeight) return;
+
+            // SetShape calls Validate. Only grow the existing grid, never expel or reposition its contents.
+            hopper.SetShape(Math.Max(width, currentWidth), Math.Max(height, currentHeight));
+            if (dispenserItem.contentWindow is PixelWindow openWindow && !ReferenceEquals(openWindow.handler, null))
+            {
+                RefreshOpenDispenserWindow(openWindow, () => openWindow.Validate());
+            }
+        }
+
+        private static void ConvertLateDispenserFood(GameItem dispenserItem, GameInventory inventory, SlotMarker slot)
+        {
+            if (!IsAutoFeedEnabled(dispenserItem) || !GeneralHelper.IsItemOwned(dispenserItem) ||
+                !DispenserBindings.TryGetValue(dispenserItem, out var binding)) return;
+            var hopper = binding.HopperGrid;
+            if (hopper?.childItems == null || hopper.childItems.Count == 0) return;
+
+            var save = WildeSaveRepository.Current;
+            int capacity = GetCurrentMaxEnergyKcal(dispenserItem);
+            if (save.LifeSupportEnergyKcal >= capacity) return;
+            float initial = save.LifeSupportEnergyKcal;
+            foreach (var item in new List<GameItem>(hopper.childItems))
+            {
+                if (item == null || HopperHelper.IsHopper(item) || IsLiquidContainerItem(item)) continue;
+                save.LifeSupportEnergyKcal = LoadFoodIntoBuffer(item, save.LifeSupportEnergyKcal, capacity, capacity);
+                if (save.LifeSupportEnergyKcal >= capacity) break;
+            }
+            if (save.LifeSupportEnergyKcal == initial) return;
+            WildeSaveRepository.MarkDirty();
+            RefreshDispenserVisual(dispenserItem);
         }
 
         private static GameGridInventory FindPanelGrid(MachineryPanel panel)
@@ -465,8 +517,9 @@ namespace WildeHumanMod.LifeSupport
             }
             catch { }
             if (!DispenserBindings.TryGetValue(dispenserItem, out var b) || b == null) return;
+            if (!(dispenserItem.contentWindow is PixelWindow openWindow) || ReferenceEquals(openWindow.handler, null)) return;
 
-            RefreshOpenDispenserWindow(dispenserItem.contentWindow, () =>
+            RefreshOpenDispenserWindow(openWindow, () =>
             {
                 bool autoOn = IsAutoFeedEnabled(dispenserItem);
                 bool powered = HasValidPowerSource(b.SlotPower, DailyPowerCost);
@@ -527,10 +580,11 @@ namespace WildeHumanMod.LifeSupport
 
         private static void RefreshOpenDispenserWindow(PixelWindow window, Action refresh)
         {
+            if (window == null) return;
             try
             {
-                var render = window?.handler;
-                if (render == null || render.gameObject == null || !render.gameObject.activeInHierarchy) return;
+                var render = window.handler;
+                if (ReferenceEquals(render, null) || render == null || render.gameObject == null || !render.gameObject.activeInHierarchy) return;
                 refresh();
             }
             catch (Exception ex)

@@ -41,7 +41,7 @@ namespace WildeHumanMod.Story
                     {
                         () => WildeText.Get("wilde_scenario_start_1"),
                         () => WildeText.Get("wilde_scenario_start_2", WildeBalanceConfig.Current.LifeSupport.StarterBatteryChargeKj),
-                        () => WildeText.Get("wilde_scenario_start_3", WildeBalanceConfig.Current.LifeSupport.StarterWaterRationCount),
+                        () => WildeText.Get("wilde_scenario_start_3", WildeBalanceConfig.Current.LifeSupport.StarterWaterRationCount, GetStarterNutritionPackCount()),
                         () => WildeText.Get("wilde_scenario_start_4"),
                         () => WildeText.Get("wilde_scenario_start_5")
                     },
@@ -119,7 +119,7 @@ namespace WildeHumanMod.Story
             {
                 PlayerStore.Instance.AddNightLog(
                     WildeText.JoinPipeForLog(WildeText.Get("wilde_scenario_activated_log")),
-                    "#98FB98"
+                    "#204523"
                 );
             }
         }
@@ -247,18 +247,23 @@ namespace WildeHumanMod.Story
             }
         }
 
+        private static int GetStarterNutritionPackCount()
+        {
+            var balance = WildeBalanceConfig.Current.LifeSupport;
+            return (int)Math.Ceiling(Math.Max(0, balance.StarterPackTotalKcal) / (double)Math.Max(1, balance.HighEnergyPackKcal));
+        }
+
         private static int SpawnStarterPackItems(bool preferMainInventory)
         {
             var ls = WildeBalanceConfig.Current.LifeSupport;
             int waterCount = Math.Max(0, ls.StarterWaterRationCount);
             int batteryKj = Math.Max(0, ls.StarterBatteryChargeKj);
 
-            // 设施与食粮：营养膏发放机×1、高能营养包×3（30,000 大卡）、饮用水包×2、员工手册×1、可变色灯牌×1
             // 卫生与避孕耗材：原版避孕套×3、避孕药×3、牙膏×2、卫生纸×2
             var pack = new (string itemId, int count)[]
             {
                 (WildeItemIds.NutrientDispenser, 1),
-                (WildeItemIds.HighEnergyPack, 3),
+                (WildeItemIds.HighEnergyPack, GetStarterNutritionPackCount()),
                 (WildeItemIds.VanillaWaterRation, waterCount),
                 (WildeItemIds.EmployeeManual, 1),
                 (WildeItemIds.ColorSign, 1),
@@ -351,7 +356,7 @@ namespace WildeHumanMod.Story
             string summary = WildeText.Get("wilde_starter_summary_log", spawned);
             if (PlayerStore.HasInstance)
             {
-                PlayerStore.Instance.AddNightLog(summary, "#98FB98");
+                PlayerStore.Instance.AddNightLog(summary, "#204523");
             }
 
             if (showNotification && CustomUIManager.Instance != null)
@@ -368,7 +373,8 @@ namespace WildeHumanMod.Story
                     b.AddLabel(WildeText.JoinPipeForLabel(WildeText.Get(
                         "wilde_starter_window_body",
                         ls.StarterBatteryChargeKj,
-                        ls.StarterWaterRationCount
+                        ls.StarterWaterRationCount,
+                        GetStarterNutritionPackCount()
                     )));
                     if (StoreStation.GetDayCounter() <= 2 && !HasAdoptedSanye(WildeSaveRepository.Current))
                     {
@@ -409,6 +415,11 @@ namespace WildeHumanMod.Story
             {
                 var client = CreateSanyeOpeningClient(save);
                 manager.AddNextClient(client);
+                if (!manager.clientStack.Contains(client))
+                {
+                    save.SanyeQueuedDay = 0;
+                    return;
+                }
                 if (WildeModSettings.DebugLogEnabled)
                 {
                     Debug.Log($"[{ModEntry.ModDisplayName}] 已将默认引导员工「三叶」注入今日队首强制来访队列。");
@@ -426,7 +437,7 @@ namespace WildeHumanMod.Story
             save.SanyeRelicDropped || save.PendingSanyeRelicDelivery;
 
         private static bool IsSanyeVisitDue(WildeSaveState save, int day) =>
-            day > 0 && day == save.SanyeNextVisitDay && !HasAdoptedSanye(save);
+            save != null && save.SanyeNextVisitDay > 0 && day >= save.SanyeNextVisitDay && !HasAdoptedSanye(save);
 
         private static StoreClient CreateSanyeOpeningClient(WildeSaveState owner)
         {
@@ -456,7 +467,12 @@ namespace WildeHumanMod.Story
             client.mainDialogue = BuildSanyeDialogue(owner, client, sanyePortrait);
             client.OnArrival = () =>
             {
-                if (ReferenceEquals(owner, WildeSaveRepository.Current) && IsSanyeVisitDue(owner, StoreStation.GetDayCounter())) return;
+                if (ReferenceEquals(owner, WildeSaveRepository.Current) && IsSanyeVisitDue(owner, StoreStation.GetDayCounter()))
+                {
+                    owner.SanyeHasMet = true;
+                    WildeSaveRepository.MarkDirty();
+                    return;
+                }
                 client.mainDialogue = null;
                 DismissSanye(client);
             };
@@ -468,7 +484,9 @@ namespace WildeHumanMod.Story
         {
             int day = StoreStation.GetDayCounter();
             string speaker = WildeText.Get("wilde_sanye_name");
-            var opening = WildeText.BuildMultiSentenceDialogue(speaker, day == 2
+            // Old saves which deferred the visit already have a date beyond the first Tuesday.
+            bool firstMeeting = !owner.SanyeHasMet && owner.SanyeNextVisitDay == 2;
+            var opening = WildeText.BuildMultiSentenceDialogue(speaker, firstMeeting
                 ? WildeText.Get("wilde_sanye_counter_dialogue") : WildeText.Get("wilde_sanye_return_greeting"));
             var last = WildeText.GetLastDialogueNode(opening);
             bool selected = false;
@@ -490,6 +508,7 @@ namespace WildeHumanMod.Story
                 {
                     if (selected || !IsCurrent() || !IsSanyeVisitDue(owner, day)) return;
                     selected = chosen = true;
+                    owner.SanyeHasMet = true;
                     if (nextDay < 0)
                     {
                         // Deliver at acceptance so saving or skipping the thank-you line cannot lose the file.
@@ -572,7 +591,7 @@ namespace WildeHumanMod.Story
 
             if (PlayerStore.HasInstance)
             {
-                PlayerStore.Instance.AddNightLog(WildeText.Get("wilde_sanye_accepted_log"), "#98FB98");
+                PlayerStore.Instance.AddNightLog(WildeText.Get("wilde_sanye_accepted_log"), "#204523");
             }
 
             return container;
@@ -620,7 +639,7 @@ namespace WildeHumanMod.Story
                             : WildeText.Get("wilde_brief_sanye_inject");
                         logs.Add(msg);
                         if (!WildeHumanMod.Operations.WildeDailyBriefing.IsInNightlyPipeline && PlayerStore.HasInstance)
-                            PlayerStore.Instance.AddNightLog($"{WildeText.Get("wilde_brief_prefix")} {msg}", "#98FB98");
+                            PlayerStore.Instance.AddNightLog($"{WildeText.Get("wilde_brief_prefix")} {msg}", "#204523");
                     }
                     else
                     {
@@ -640,7 +659,7 @@ namespace WildeHumanMod.Story
                             string deathMsg = WildeText.Get("wilde_brief_sentinel_dead", emp.DisplayName);
                             logs.Add(deathMsg);
                             if (!WildeHumanMod.Operations.WildeDailyBriefing.IsInNightlyPipeline && PlayerStore.HasInstance)
-                                PlayerStore.Instance.AddNightLog($"{WildeText.Get("wilde_brief_prefix")} {deathMsg}", "#FF5555");
+                                PlayerStore.Instance.AddNightLog($"{WildeText.Get("wilde_brief_prefix")} {deathMsg}", "#741E24");
                             DropSanyeRelicIfEligible(emp, containerItem);
                         }
                         else
@@ -653,7 +672,7 @@ namespace WildeHumanMod.Story
                             );
                             logs.Add(warnMsg);
                             if (!WildeHumanMod.Operations.WildeDailyBriefing.IsInNightlyPipeline && PlayerStore.HasInstance)
-                                PlayerStore.Instance.AddNightLog($"{WildeText.Get("wilde_brief_prefix")} {warnMsg}", "#FFAA44");
+                                PlayerStore.Instance.AddNightLog($"{WildeText.Get("wilde_brief_prefix")} {warnMsg}", "#683813");
                         }
                     }
                 }
@@ -774,7 +793,7 @@ namespace WildeHumanMod.Story
                 {
                     PlayerStore.Instance.AddNightLog(
                         WildeText.Get("wilde_brief_sanye_relic"),
-                        "#98FB98"
+                        "#204523"
                     );
                 }
                 return true;

@@ -391,7 +391,7 @@ wilde_reject_budget,"Too steep—over my budget."
 wilde_occ_rev_propagandist,Revolution Propagandist
 wilde_occ_rev_courier,Revolution Liaison
 wilde_item_anti_fatigue_lite_name,Fatigue-Lite Vial
-wilde_item_anti_fatigue_lite_desc,Diluted stimulant below street-standard purity. For resale only—cannot clear dispatch fatigue.
+wilde_item_anti_fatigue_lite_desc,"Diluted stimulant. May shorten dispatch fatigue."
 wilde_item_anti_fatigue_lite_flavor,Fatigue-Lite—no promises on waking up, full commitment to the sticker price.
 
 # === Return Lines (RETURN_LINES: Solo 12 + Batch 8 + Employee Return 13) ===
@@ -561,7 +561,7 @@ wilde_scenario_desc,"You've got ties in the Ministry and decided to turn this pa
 wilde_scenario_tag,"Advanced"
 wilde_scenario_start_1,"Pre-unlocked Tech: Ministry Contacts 1"
 wilde_scenario_start_2,"Nutrient Dispenser ×1 + {0} kJ Battery ×1"
-wilde_scenario_start_3,"High-Energy Pack ×3 + Water Ration ×{0}"
+wilde_scenario_start_3,"High-Energy Pack ×{1} + Water Ration ×{0}"
 wilde_scenario_start_4,"Dual-Mode Neon Sign ×1 + Employee Manual ×1"
 wilde_scenario_start_5,"Full hygiene & contraceptive supply kit"
 wilde_scenario_activated_log,"[Human Resources] Ministry Contacts 1 active and starter kit stocked.|Hang the sign in the showcase and clients will come."
@@ -569,7 +569,7 @@ wilde_starter_repeat_block,"Starter kit already delivered.|Once per save."
 wilde_starter_summary_log,"[Human Resources] Starter kit delivered to the front counter ({0} items)."
 wilde_starter_window_title,"Ministry Contacts · Starter Kit Delivered"
 wilde_starter_window_header,"Ministry Contacts 1 Active"
-wilde_starter_window_body,"Initial supplies are on your counter:|· Nutrient Dispenser ×1, {0} kJ Battery ×1|· High-Energy Pack ×3, Water Ration ×{1}|· Employee Manual ×1 (F10 anytime), Dual-Mode Sign ×1 (place in showcase)|· Condoms ×3, Birth Control Pills ×3, Toothpaste ×2, Toilet Paper ×2"
+wilde_starter_window_body,"Initial supplies are on your counter:|· Nutrient Dispenser ×1, {0} kJ Battery ×1|· High-Energy Pack ×{2}, Water Ration ×{1}|· Employee Manual ×1 (F10 anytime), Dual-Mode Sign ×1 (place in showcase)|· Condoms ×3, Birth Control Pills ×3, Toothpaste ×2, Toilet Paper ×2"
 wilde_sanye_name,"Sanye"
 wilde_sanye_window_title,"Special Visitor · Sanye's Plea"
 wilde_sanye_window_header,"“Boss... please take me in.”"
@@ -608,7 +608,7 @@ wilde_brief_recruit_done,"[Recruit] Paid {0} cr to sign [{1}] ({2}, rate {3}/d).
 wilde_renewal_title,"{0} (Renewal)"
 wilde_line_renewal_greeting,"Boss, my contract expires today (Satisfaction {0}/100).|Want to renew, or part ways peacefully?"
 wilde_ui_renew_window_title,"Contract Renewal · {0}"
-wilde_ui_renew_header,"[{0}] Contract Expired (Rate {1}/d | Sat {2}/100)"
+wilde_ui_renew_header,"[{0}] Contract expired (renewal base {1:0.##} | Sat {2}/100)"
 wilde_brief_renew_fail,"[Renewal Failed] Not enough credits (need {0}, have {1})."
 wilde_brief_renew_done,"[Renewed] Extended [{0}] for {1} (cost {2})."
 
@@ -1002,3 +1002,9 @@ wilde_sanye_return_greeting,"I came back as promised, boss. Have you had a chanc
 wilde_return_security_officer,"Security Officer"
 wilde_return_security_single,"We found this at a murder scene. Pretty sure it belongs to you."
 wilde_return_security_batch,"We found {0} files at the scene. Please sign for them."
+wilde_quote_difficulty_markup,"Difficulty retail markup {0}"
+wilde_tip_pack_kcal,"Dispenser energy: {0:N0} kcal"
+wilde_tip_lite_effect,"{0:P0} chance to clear {1}d fatigue (safe limit: {2} per cycle)"
+wilde_feedback_lite_no_effect,"The diluted dose was consumed without reducing fatigue."
+wilde_ui_dispenser_expanded,"Hopper expanded to Lv. {0}/{1}."
+wilde_ui_dispenser_expanded_detail,"Dispenser Lv. {0}/{1}. Network capacity: {2:N0} kcal and {3:N0} mL."

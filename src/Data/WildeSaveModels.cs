@@ -28,6 +28,9 @@ namespace WildeHumanMod.Data
         [JsonProperty("sanye_next_visit_day")]
         public int SanyeNextVisitDay { get; set; } = 2;
 
+        [JsonProperty("sanye_has_met")]
+        public bool SanyeHasMet { get; set; }
+
         [JsonProperty("sanye_spawned")]
         public bool SanyeSpawned { get; set; }
 
@@ -160,6 +163,9 @@ namespace WildeHumanMod.Data
 
         [JsonProperty("appearance_base_price")]
         public int AppearanceBasePrice { get; set; } = 65;
+
+        [JsonProperty("entry_daily_price")]
+        public int EntryDailyPrice { get; set; }
 
         [JsonProperty("tags")]
         public List<string> Tags { get; set; } = new List<string>();

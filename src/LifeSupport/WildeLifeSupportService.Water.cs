@@ -21,7 +21,7 @@ namespace WildeHumanMod.LifeSupport
         /// </summary>
         public static bool IsWaterContainerOrDrink(GameItem item)
         {
-            if (item == null) return false;
+            if (item == null || HopperHelper.IsHopper(item)) return false;
             if (item.IsTag(WildeItemIds.TagEmployeeContainer)) return false;
             if (IsLiquidContainerItem(item)) return true;
             return item.IsTag("WATER") || item.IsTag("WATER_RATION") || item.IsTag("BREVAGE");
@@ -369,14 +369,13 @@ namespace WildeHumanMod.LifeSupport
 
         public static float EstimateFoodKcal(GameItem item)
         {
-            if (item == null) return 0f;
+            if (!IsConvertibleFood(item)) return 0f;
+            var balance = WildeBalanceConfig.Current.LifeSupport;
             if (item.IsTag(WildeItemIds.TagNutrientPack) || item.identifier == WildeItemIds.HighEnergyPack)
-            {
-                return Mathf.Max(1000f, WildeBalanceConfig.Current.LifeSupport.HighEnergyPackKcal);
-            }
+                return Math.Max(1, balance.HighEnergyPackKcal);
 
-            long val = Math.Max(5L, item.unitValue);
-            return Mathf.Clamp(val * 120f, 800f, 6000f);
+            int calories = item.ReadTagInt(FoodItemHelper.CALORIE_VALUE_TAG);
+            return calories > 0 ? calories : Math.Max(1, balance.FoodFallbackKcal);
         }
 
         private static void DrainWaterToContainer(GameItem dispenserItem, GameGridInventory hopper)

@@ -34,7 +34,7 @@ namespace WildeHumanMod.Operations
             {
                 if (!string.IsNullOrWhiteSpace(message) && PlayerStore.HasInstance)
                 {
-                    PlayerStore.Instance.AddNightLog($"{WildeText.Get("wilde_brief_prefix")} {message}", reputationDelta < 0 ? "#FFAA44" : "#76E5FC");
+                    PlayerStore.Instance.AddNightLog($"{WildeText.Get("wilde_brief_prefix")} {message}", reputationDelta < 0 ? "#683813" : "#193850");
                 }
                 return;
             }
@@ -62,7 +62,7 @@ namespace WildeHumanMod.Operations
 
             if (PlayerStore.HasInstance)
             {
-                PlayerStore.Instance.AddNightLog(full, _totalReputationDelta < 0 ? "#FFAA44" : "#76E5FC");
+                PlayerStore.Instance.AddNightLog(full, _totalReputationDelta < 0 ? "#683813" : "#193850");
             }
 
             if (Config.WildeModSettings.DebugLogEnabled)

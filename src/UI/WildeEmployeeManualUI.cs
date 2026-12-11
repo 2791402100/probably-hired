@@ -233,7 +233,7 @@ namespace WildeHumanMod.UI
                     string careLimit = $"{emp.CareItemsUsedToday}/{bal.SatisfactionAndDefection.CareItemMaxUsesPerDay}";
                     b.AddLabel(WildeText.Get(
                         "wilde_manual_row_stats",
-                        emp.AppearanceBasePrice,
+                        WildeDispatchEconomy.GetPermanentDailyPrice(emp),
                         $"{emp.Satisfaction}/100",
                         emp.HungerValue,
                         emp.HydrationValue,

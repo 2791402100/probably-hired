@@ -21,44 +21,22 @@ namespace WildeHumanMod.Operations
         {
             var candidate = GenerateRandomCandidate(out string originPool);
             var bal = WildeBalanceConfig.Current;
-            var eco = bal.PricingAndEconomy;
             var ops = bal.Operations;
             int tier = WildeTechTree.GetMinistryTier();
 
             int contractDays = 7;
-            float termMult = 1.0f;
             if (tier >= 3 && UnityEngine.Random.value < ops.RecruitLifetimeChance)
             {
                 contractDays = -1;
-                termMult = ops.RecruitLifetimeCostMultiplier;
             }
             else if (tier >= 2 && UnityEngine.Random.value < ops.RecruitTerm14Chance)
             {
                 contractDays = 14;
-                termMult = ops.RecruitTerm14CostMultiplier;
             }
             candidate.ContractDaysRemaining = contractDays;
 
-            float baseMult = UnityEngine.Random.Range(
-                eco.RecruitmentCostDailyPriceMultiplierMin,
-                eco.RecruitmentCostDailyPriceMultiplierMax
-            );
-            // 若求职者携带纯负面特质（flaw），签约费按配置享有瑕疵折让（支撑“带瑕疵低价签”经济纹理）
-            float flawMult = 1.0f;
-            if (candidate.Tags != null && ModEntry.DispatchRegistry != null)
-            {
-                for (int i = 0; i < candidate.Tags.Count; i++)
-                {
-                    if (ModEntry.DispatchRegistry.TryGetTagDefinition(candidate.Tags[i], out var td) &&
-                        td != null &&
-                        string.Equals(td.Category, "flaw", StringComparison.OrdinalIgnoreCase))
-                    {
-                        flawMult = Mathf.Clamp(eco.FlawTagRecruitCostMultiplier, 0.3f, 1.0f);
-                        break;
-                    }
-                }
-            }
-            int signCost = Mathf.Max(30, Mathf.RoundToInt(candidate.AppearanceBasePrice * baseMult * termMult * flawMult));
+            WildeDispatchEconomy.CaptureEntryDailyPrice(candidate);
+            int signCost = WildeDispatchEconomy.GetSigningPrice(candidate);
 
             var offer = new RecruitCandidateOffer
             {
@@ -137,7 +115,7 @@ namespace WildeHumanMod.Operations
                 {
                     PlayerStore.Instance.AddNightLog(
                         WildeText.Get("wilde_brief_recruit_done", paidAmount, candidate.DisplayName, termText, candidate.AppearanceBasePrice),
-                        "#98FB98"
+                        "#204523"
                     );
                 }
             }
@@ -203,6 +181,7 @@ namespace WildeHumanMod.Operations
                 Tags = tags
             };
             WildeEmployeeProfileService.EnsureEmployeeProfileInitialized(emp);
+            emp.AppearanceBasePrice = WildeDispatchEconomy.GetPermanentDailyPrice(emp);
             return emp;
         }
 
