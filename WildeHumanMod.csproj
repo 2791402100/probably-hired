@@ -7,7 +7,11 @@
     <LangVersion>latest</LangVersion>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <DebugType>embedded</DebugType>
-    <Version>1.0.3</Version>
+    <Version>1.1.0</Version>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IncludePimpL2 Condition="'$(IncludePimpL2)' == ''">false</IncludePimpL2>
+    <PimpSourceRoot Condition="'$(PimpSourceRoot)' == ''">$(MSBuildProjectDirectory)\..\Probably pimp</PimpSourceRoot>
+    <DefineConstants Condition="'$(IncludePimpL2)' == 'true'">$(DefineConstants);INCLUDE_PIMP_L2</DefineConstants>
     <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
     <NuGetAudit>false</NuGetAudit>
     <DefaultItemExcludes>$(DefaultItemExcludes);submods\**;.local_ref\**;collab\**</DefaultItemExcludes>
@@ -15,6 +19,15 @@
     <GameDir Condition="'$(GameDir)' == ''">F:\SteamLibrary\steamapps\common\Probably Stolen</GameDir>
     <ManagedDir>$(GameDir)\Probably Stolen_Data\Managed</ManagedDir>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+    <Compile Include="$(PimpSourceRoot)\src\**\*.cs" Condition="'$(IncludePimpL2)' == 'true'" LinkBase="L2" />
+  </ItemGroup>
+
+  <Target Name="CheckPimpSource" BeforeTargets="CoreCompile" Condition="'$(IncludePimpL2)' == 'true'">
+    <Error Condition="!Exists('$(PimpSourceRoot)\src\ModEntry.cs')" Text="All-in-One requires the L2 checkout. Set PimpSourceRoot to the Probably Pimp repository." />
+  </Target>
 
   <ItemGroup>
     <Reference Include="netstandard">

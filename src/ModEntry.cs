@@ -53,6 +53,10 @@ namespace WildeHumanMod
 
         private ModManifest _manifest;
         private bool _hooksRegistered;
+        private bool _configurationLoaded;
+#if INCLUDE_PIMP_L2
+        private readonly ProbablyPimp.ModEntry _pimp = new ProbablyPimp.ModEntry();
+#endif
 
         public void Init(ModManifest manifest)
         {
@@ -60,26 +64,43 @@ namespace WildeHumanMod
             _manifest = manifest;
 
             WildeModSettings.Initialize(ModId);
+            ExtensionRegistry = new WildeExtensionRegistry();
+            DispatchRegistry = new LaborDispatchRegistry();
+            WildeEquipmentPage.Register(DispatchRegistry);
+            ModHelper.Expose(ModId, WildeExtensionRegistry.ExposedServiceKey, ExtensionRegistry);
+            ModHelper.Expose(ModId, LaborDispatchRegistry.ExposedServiceKey, DispatchRegistry);
+
+            // On cold startup the loader has not added our folder to ModLoader.Mods yet.
+            if (ModHelper.GetModFolder(ModId) != null) LoadConfiguration();
+#if INCLUDE_PIMP_L2
+            _pimp.Init(manifest);
+#endif
+
+            Debug.Log(
+                $"[{ModDisplayName}] Init 完成 " +
+                $"(ID={manifest?.ID ?? ModId}, Version={manifest?.ModVersion ?? BuildVersion}, BalanceVer={WildeBalanceConfig.Current.Version}, TagPoolVer={WildeTagPoolConfig.Current.Version}, Tags={DispatchRegistry.RegisteredTags.Count})。"
+            );
+        }
+
+        private void LoadConfiguration()
+        {
+            if (_configurationLoaded) return;
+
             WildeBalanceConfig.LoadOrInitialize(ModId);
             WildeTagPoolConfig.LoadOrInitialize(ModId);
             WildeDimensionConfig.LoadOrInitialize(ModId);
             WildeEquipmentConfig.LoadOrInitialize(ModId);
             WildeOccupationConfig.LoadOrInitialize(ModId);
             WildePortraitAnchorConfig.LoadOptional(ModId);
-
-            ExtensionRegistry = new WildeExtensionRegistry();
-            DispatchRegistry = new LaborDispatchRegistry();
             WildeTagPoolConfig.RegisterConfiguredTags(DispatchRegistry);
             WildeDimensionConfig.RegisterDimensionTags(DispatchRegistry);
             WildeEquipmentConfig.RegisterEquipmentTags(DispatchRegistry);
-            WildeEquipmentPage.Register(DispatchRegistry);
-            ModHelper.Expose(ModId, WildeExtensionRegistry.ExposedServiceKey, ExtensionRegistry);
-            ModHelper.Expose(ModId, LaborDispatchRegistry.ExposedServiceKey, DispatchRegistry);
+            _configurationLoaded = true;
+        }
 
-            Debug.Log(
-                $"[{ModDisplayName}] Init 完成 " +
-                $"(ID={manifest?.ID ?? ModId}, Version={manifest?.ModVersion ?? BuildVersion}, BalanceVer={WildeBalanceConfig.Current.Version}, TagPoolVer={WildeTagPoolConfig.Current.Version}, Tags={DispatchRegistry.RegisteredTags.Count})。"
-            );
+        private void HandleModAssetsLoaded(LoadedMod mod)
+        {
+            if (mod?.Manifest?.ID == ModId) LoadConfiguration();
         }
 
         public void OnEnable()
@@ -111,9 +132,23 @@ namespace WildeHumanMod
                     $"[{ModDisplayName}] 已启用（R1 L1 纯净通用底座就绪：4组公开接口已暴露，成人/违禁内容已剥离至 L2）。"
                 );
             }
+
+#if INCLUDE_PIMP_L2
+            _pimp.OnEnable();
+#endif
         }
 
         public void OnDisable()
+        {
+#if INCLUDE_PIMP_L2
+            try { _pimp.OnDisable(); }
+            finally { DisableL1(); }
+#else
+            DisableL1();
+#endif
+        }
+
+        private void DisableL1()
         {
             UnregisterHooks();
             WildeItemRegistry.UnregisterChemistryRecipes();
@@ -134,6 +169,7 @@ namespace WildeHumanMod
         {
             if (_hooksRegistered) return;
 
+            ModHook.OnModAssetsLoaded += HandleModAssetsLoaded;
             ModHook.OnModItemDirectoryInit += HandleModItemDirectoryInit;
             ModHook.OnLootTablesLoaded += HandleLootTablesLoaded;
             ModHook.OnPlaceInventorInventoryItemLate += HandlePlaceInventorInventoryItemLate;
@@ -158,6 +194,7 @@ namespace WildeHumanMod
         {
             if (!_hooksRegistered) return;
 
+            ModHook.OnModAssetsLoaded -= HandleModAssetsLoaded;
             ModHook.OnModItemDirectoryInit -= HandleModItemDirectoryInit;
             ModHook.OnLootTablesLoaded -= HandleLootTablesLoaded;
             ModHook.OnPlaceInventorInventoryItemLate -= HandlePlaceInventorInventoryItemLate;
@@ -206,6 +243,7 @@ namespace WildeHumanMod
 
         private void HandleModItemDirectoryInit(ModItemDirectory directory)
         {
+            LoadConfiguration();
             WildeModSettings.RefreshLocalizedSection(ModId);
             WildeItemRegistry.RegisterItems(directory);
         }
