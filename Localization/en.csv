@@ -1158,3 +1158,4 @@ wilde_ui_dispenser_tip_auto_convert,"When ON, food, nutrient packs, and water dr
 wilde_tip_dispenser_auto_convert_label,Auto-Convert on Drop: 
 wilde_tip_dispenser_hopper_size,Hopper Size: {0}x{1}
 wilde_tip_dispenser_upgrade_grid,Next upgrade expands hopper to {0}x{1}
+wilde_tip_sign_synergy_shared_cap1,Shared signs ({0} staff) | Daily cap: 1 order / 50% chance per side

@@ -1,5 +1,5 @@
 {
-  "version": "1.9.0",
+  "version": "1.10.0",
   "status_cause_tips": {
     "overdose": "wilde_tip_cause_overdose",
     "insomnia": "wilde_tip_cause_insomnia",
@@ -180,7 +180,8 @@
         "min_count": 3,
         "max_count": 3,
         "chance": 1.0
-      },
+      }
+,
       {
         "item_id": "wilde_anti_fatigue_drug",
         "min_count": 1,

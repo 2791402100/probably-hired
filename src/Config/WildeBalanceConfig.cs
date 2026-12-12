@@ -12,7 +12,7 @@ namespace WildeHumanMod.Config
     public class WildeBalanceConfig
     {
         public const string RelativeConfigPath = "config/wilde_balance.json";
-        public const string CurrentSchemaVersion = "1.9.0";
+        public const string CurrentSchemaVersion = "1.10.0";
 
         [JsonProperty("version")]
         public string Version { get; set; } = CurrentSchemaVersion;
@@ -119,6 +119,12 @@ namespace WildeHumanMod.Config
                 DateParseHandling = DateParseHandling.None
             });
             string version = (string)root?["version"];
+            if (version == "1.9.0")
+            {
+                ReplaceOldDefault(root["life_support"] as JObject, "starter_water_ration_count", 2m, 3m);
+                root["version"] = CurrentSchemaVersion;
+                return root.ToString(Formatting.Indented);
+            }
             if (version != "1.6.0" && version != "1.7.0" && version != "1.8.0") return null;
             var ops = root["operations"] as JObject;
             if (version == "1.6.0" && ops != null)

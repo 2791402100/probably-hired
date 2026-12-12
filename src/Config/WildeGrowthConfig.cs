@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace WildeHumanMod.Config
@@ -16,7 +17,8 @@ namespace WildeHumanMod.Config
     public sealed class WildeGrowthConfig
     {
         public static WildeGrowthConfig Current { get; private set; } = new WildeGrowthConfig();
-        public string Version;
+        public const string CurrentSchemaVersion = "1.1.0";
+        public string Version = CurrentSchemaVersion;
         public int NaturalGrowthCap = 90;
         public string[] ExcludedDimensions = new string[] {"appearance"};
         public int[][] NaturalRanges = new int[][] {new int[] {5, 8}, new int[] {3, 5}, new int[] {2, 3}};
@@ -62,13 +64,42 @@ namespace WildeHumanMod.Config
             ["aged_wine"] = new CultivationRule { Dimension = "eloquence", Gains = new[] { 8, 12, 16 }, Cap = 100, PhysiqueBonus = 0 },
         };
 
+        private static string MigrateGrowth(string json)
+        {
+            var root = JsonConvert.DeserializeObject<JObject>(json, new JsonSerializerSettings
+            {
+                FloatParseHandling = FloatParseHandling.Decimal, DateParseHandling = DateParseHandling.None
+            });
+            if (root == null) return null;
+            var version = root.Property("Version", StringComparison.OrdinalIgnoreCase);
+            if ((string)version?.Value == CurrentSchemaVersion) return json;
+            if ((string)version?.Value != "1.0.0") return null;
+            void Upgrade(string field, decimal oldValue, JToken next)
+            {
+                var token = root.GetValue(field, StringComparison.OrdinalIgnoreCase);
+                if (token != null && (token.Type == JTokenType.Integer || token.Type == JTokenType.Float)
+                    && token.Value<decimal>() == oldValue) token.Replace(next);
+            }
+            Upgrade(nameof(ExtraOrder2MinRoster), 3, 2);
+            Upgrade(nameof(ExtraOrder2PerEmployee), 0.12m, 0.3m);
+            Upgrade(nameof(ExtraOrder2MaxChance), 0.9m, 1m);
+            Upgrade(nameof(ExtraOrder3MinRoster), 7, 4);
+            Upgrade(nameof(ExtraOrder3PerEmployee), 0.1m, 0.2m);
+            Upgrade(nameof(ExtraOrder3MaxChance), 0.6m, 0.8m);
+            Upgrade(nameof(GroupOrder2Chance), 0.28m, 0.35m);
+            Upgrade(nameof(GroupOrder3Chance), 0.12m, 0.18m);
+            Upgrade(nameof(GroupOrderMinReputation), 15, 0);
+            version.Value = CurrentSchemaVersion;
+            return root.ToString(Formatting.Indented);
+        }
+
         internal static void Load(string id)
         {
             Current = new WildeGrowthConfig();
             try
             {
                 var raw = WildeConfigFiles.ReadVersioned<WildeGrowthConfig>(id, "config/wilde_growth.json",
-                    "1.0.0", c => c.Version, out var source);
+                    CurrentSchemaVersion, c => c.Version, out var source, MigrateGrowth);
                 Current = ParseOrDefault(raw, out string error);
                 if (error != null) Debug.LogWarning($"[Wilde] Using default growth settings: {error}");
                 else Debug.Log($"[Wilde] Growth settings: {source}");
@@ -83,7 +114,7 @@ namespace WildeHumanMod.Config
             try
             {
                 var c = JsonConvert.DeserializeObject<WildeGrowthConfig>(raw ?? "{}");
-                if (c?.Version != "1.0.0" || c.NaturalRanges?.Length != 3 || c.DayFactors == null ||
+                if (c?.Version != CurrentSchemaVersion || c.NaturalRanges?.Length != 3 || c.DayFactors == null ||
                     c.DayFactors.Length == 0 || c.ExcludedDimensions == null || c.Cultivation == null ||
                     c.EventDuration?.Length != 2 || c.Cooldown?.Length != 2)
                     throw new FormatException("Invalid growth settings");

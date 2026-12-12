@@ -435,25 +435,17 @@ namespace WildeHumanMod.LifeSupport
 
         private static void ConvertLateDispenserFood(GameItem dispenserItem, GameInventory inventory, SlotMarker slot)
         {
-            if (!IsAutoFeedEnabled(dispenserItem) || !GeneralHelper.IsItemOwned(dispenserItem) ||
-                !DispenserBindings.TryGetValue(dispenserItem, out var binding)) return;
-            if (binding == null || !HasValidPowerSource(binding.SlotPower, DailyPowerCost)) return;
-            var hopper = binding.HopperGrid;
-            if (hopper?.childItems == null || hopper.childItems.Count == 0) return;
+            if (dispenserItem == null || !DispenserBindings.TryGetValue(dispenserItem, out var binding)) return;
+            TryAutoConvert(dispenserItem, binding?.HopperGrid);
+        }
 
-            var save = WildeSaveRepository.Current;
-            int capacity = GetCurrentMaxEnergyKcal(dispenserItem);
-            if (save.LifeSupportEnergyKcal >= capacity) return;
-            float initial = save.LifeSupportEnergyKcal;
-            foreach (var item in new List<GameItem>(hopper.childItems))
-            {
-                if (item == null || HopperHelper.IsHopper(item) || IsLiquidContainerItem(item)) continue;
-                save.LifeSupportEnergyKcal = LoadFoodIntoBuffer(item, save.LifeSupportEnergyKcal, capacity, capacity, automatic: true);
-                if (save.LifeSupportEnergyKcal >= capacity) break;
-            }
-            if (save.LifeSupportEnergyKcal == initial) return;
-            WildeSaveRepository.MarkDirty();
-            RefreshDispenserVisual(dispenserItem);
+        private static bool TryAutoConvert(GameItem machine, GameGridInventory hopper)
+        {
+            if (_isAutoConvertingHopper || SaveManager.IsDecoding || machine == null || hopper == null ||
+                !IsAutoFeedEnabled(machine) || !GeneralHelper.IsItemOwned(machine)) return false;
+            _isAutoConvertingHopper = true;
+            try { return ConvertAllInHopper(machine, hopper, automatic: true, silentWhenNoChange: true); }
+            finally { _isAutoConvertingHopper = false; }
         }
 
         private static GameGridInventory FindPanelGrid(MachineryPanel panel)
@@ -468,16 +460,13 @@ namespace WildeHumanMod.LifeSupport
             return null;
         }
 
-        private static readonly Dictionary<GameItem, GameGridInventory> PendingAutoConverts =
-            new Dictionary<GameItem, GameGridInventory>();
+        private static readonly Dictionary<GameItem, (GameGridInventory Grid, int QueuedFrame)> PendingAutoConverts = new();
         private static bool _isAutoConvertingHopper;
-        private static int _autoConvertQueuedFrame = -1;
 
         private static void ClearPendingAutoConverts()
         {
             PendingAutoConverts.Clear();
             _isAutoConvertingHopper = false;
-            _autoConvertQueuedFrame = -1;
         }
 
         private static void OnHopperItemInserted(GameItem dispenserItem, GameGridInventory hopper, GameItem added)
@@ -492,47 +481,38 @@ namespace WildeHumanMod.LifeSupport
             }
             catch { }
 
-            PendingAutoConverts[dispenserItem] = hopper;
-            _autoConvertQueuedFrame = Time.frameCount;
+            QueueAutoConvert(dispenserItem, hopper, Time.frameCount);
             try { WildeEmployeeManualUI.EnsureInstalled(); } catch { }
+        }
+
+        private static void QueueAutoConvert(GameItem machine, GameGridInventory grid, int frame)
+        {
+            PendingAutoConverts[machine] = (grid, PendingAutoConverts.TryGetValue(machine, out var old)
+                ? old.QueuedFrame : frame);
+        }
+
+        private static List<GameItem> TakeReadyMachines(int frame)
+        {
+            var ready = new List<GameItem>();
+            foreach (var pair in PendingAutoConverts)
+                if (frame > pair.Value.QueuedFrame) ready.Add(pair.Key);
+            return ready;
         }
 
         internal static void PumpPendingAutoConverts()
         {
             if (PendingAutoConverts.Count == 0 || _isAutoConvertingHopper || SaveManager.IsDecoding) return;
-            if (Time.frameCount <= _autoConvertQueuedFrame) return;
-
-            var batch = new List<KeyValuePair<GameItem, GameGridInventory>>(PendingAutoConverts);
-            PendingAutoConverts.Clear();
-            _autoConvertQueuedFrame = -1;
-
-            _isAutoConvertingHopper = true;
-            try
+            bool converted = false;
+            foreach (var machine in TakeReadyMachines(Time.frameCount))
             {
-                bool anyConverted = false;
-                for (int i = 0; i < batch.Count; i++)
-                {
-                    var machine = batch[i].Key;
-                    var hopper = batch[i].Value;
-                    if (machine == null || hopper == null) continue;
-                    if (machine is GameItemElement elem && elem.IsDestroyed()) continue;
-                    if (!IsAutoFeedEnabled(machine)) continue;
-                    try
-                    {
-                        if (!GeneralHelper.IsItemOwned(machine)) continue;
-                    }
-                    catch { }
-                    if (ConvertAllInHopper(machine, hopper, automatic: true, silentWhenNoChange: true))
-                        anyConverted = true;
-                }
-                if (anyConverted)
-                {
-                    try { AudioManager.Instance?.TryPlayOne("click_vintage"); } catch { }
-                }
+                if (!PendingAutoConverts.TryGetValue(machine, out var entry)) continue;
+                PendingAutoConverts.Remove(machine);
+                if (machine is GameItemElement elem && elem.IsDestroyed()) continue;
+                converted |= TryAutoConvert(machine, entry.Grid);
             }
-            finally
+            if (converted)
             {
-                _isAutoConvertingHopper = false;
+                try { AudioManager.Instance?.TryPlayOne("click_vintage"); } catch { }
             }
         }
 
@@ -544,15 +524,7 @@ namespace WildeHumanMod.LifeSupport
             try { AudioManager.Instance?.TryPlayOne("click_vintage"); } catch { }
             if (!nextOff && DispenserBindings.TryGetValue(dispenserItem, out var binding) && binding?.HopperGrid != null)
             {
-                _isAutoConvertingHopper = true;
-                try
-                {
-                    ConvertAllInHopper(dispenserItem, binding.HopperGrid, automatic: true, silentWhenNoChange: true);
-                }
-                finally
-                {
-                    _isAutoConvertingHopper = false;
-                }
+                TryAutoConvert(dispenserItem, binding.HopperGrid);
             }
             RefreshDispenserVisual(dispenserItem);
         }

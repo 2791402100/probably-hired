@@ -79,7 +79,7 @@ namespace WildeHumanMod.LifeSupport
             while (current < target && (!automatic || capacity - current >= calories))
             {
                 bool lastUnit = item.unitCount <= 1;
-                WildeEmployeeContainerService.RemoveConsumableAfterUse(item);
+                if (!WildeEmployeeContainerService.TryRemoveConsumableAfterUse(item)) break;
                 current = Mathf.Min(capacity, current + calories);
                 if (lastUnit) break;
             }

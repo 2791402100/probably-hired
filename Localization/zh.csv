@@ -1158,3 +1158,4 @@ wilde_ui_dispenser_tip_auto_convert,"开启后，往储料仓拖入或通过出�
 wilde_tip_dispenser_auto_convert_label,拖入自动转化：
 wilde_tip_dispenser_hopper_size,储料仓大小：{0}×{1}
 wilde_tip_dispenser_upgrade_grid,扩容后储料仓扩大至 {0}×{1}
+wilde_tip_sign_synergy_shared_cap1,双灯牌共享（在职 {0} 人）｜每日限 1 单，双方各有 50% 机会获得该单

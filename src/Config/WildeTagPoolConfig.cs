@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 using WildeHumanMod.Api;
 using WildeHumanMod.Text;
@@ -33,12 +34,38 @@ namespace WildeHumanMod.Config
         private static readonly Dictionary<string, string> RuntimeAliases =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
+        private static string MigrateTagPool(string json)
+        {
+            var root = JsonConvert.DeserializeObject<JObject>(json, new JsonSerializerSettings
+            {
+                FloatParseHandling = FloatParseHandling.Decimal, DateParseHandling = DateParseHandling.None
+            });
+            string version = (string)root?["version"];
+            if (version == CurrentSchemaVersion) return json;
+            if (version != "1.0.0" && version != "1.1.0") return null;
+            var defaults = CreateDefault();
+            var tags = root["tags"] as JArray ?? new JArray();
+            var aliases = root["tag_aliases"] as JObject ?? new JObject();
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var row in tags)
+                if (row is JObject entry) ids.Add((string)entry["tag_id"]);
+            foreach (var entry in defaults.Tags)
+                if (ids.Add(entry.TagId)) tags.Add(JObject.FromObject(entry));
+            foreach (var pair in defaults.TagAliases)
+                if (aliases.GetValue(pair.Key, StringComparison.OrdinalIgnoreCase) == null)
+                    aliases.Add(pair.Key, pair.Value);
+            root["tags"] = tags;
+            root["tag_aliases"] = aliases;
+            root["version"] = CurrentSchemaVersion;
+            return root.ToString(Formatting.Indented);
+        }
+
         public static WildeTagPoolConfig LoadOrInitialize(string modId)
         {
             try
             {
                 string rawJson = WildeConfigFiles.ReadVersioned<WildeTagPoolConfig>(
-                    modId, RelativeConfigPath, CurrentSchemaVersion, config => config.Version, out var source);
+                    modId, RelativeConfigPath, CurrentSchemaVersion, config => config.Version, out var source, MigrateTagPool);
                 if (source != null) LoadedSource = source;
 
                 if (!string.IsNullOrWhiteSpace(rawJson))

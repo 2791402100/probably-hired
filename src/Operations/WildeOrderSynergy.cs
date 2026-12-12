@@ -187,8 +187,9 @@ namespace WildeHumanMod.Operations
             int n = CountLivingEmployees();
             if (isRecruitMode && n == 0) return string.Empty;
             GetOrderProbabilitiesForMode(n, dualSignActive, out double twoPlus, out double three);
-            string baseLine = WildeText.Get(
-                dualSignActive ? "wilde_tip_sign_synergy_shared" : "wilde_tip_sign_synergy",
+            string key = !dualSignActive ? "wilde_tip_sign_synergy" :
+                Rules.MaxDailyDispatchBuyers < 2 ? "wilde_tip_sign_synergy_shared_cap1" : "wilde_tip_sign_synergy_shared";
+            string baseLine = WildeText.Get(key,
                 n, Math.Round(twoPlus * 100, 2), Math.Round(three * 100, 2));
             if (isRecruitMode)
                 return baseLine + "\n" + WildeText.Get("wilde_tip_sign_recruit_keep_buyer");

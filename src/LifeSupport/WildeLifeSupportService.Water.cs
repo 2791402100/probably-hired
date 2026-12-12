@@ -151,8 +151,7 @@ namespace WildeHumanMod.LifeSupport
             if (item.IsTag("WATER_RATION") || item.IsTag("WATER") || item.IsTag("BREVAGE"))
             {
                 int rationMl = GetDisposableWaterRationMl(item);
-                WildeEmployeeContainerService.RemoveConsumableAfterUse(item);
-                return rationMl;
+                return WildeEmployeeContainerService.TryRemoveConsumableAfterUse(item) ? rationMl : 0;
             }
 
             return 0;
