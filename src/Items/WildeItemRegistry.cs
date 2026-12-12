@@ -268,7 +268,7 @@ namespace WildeHumanMod.Items
         {
             var cfg = WildeGrowthConfig.Current;
             string id = cabinet ? WildeItemIds.AutoCareCabinet : WildeItemIds.EvacBeacon;
-            var item = CreateBaseItem(dir, cabinet ? "wilde_starter_storage" : WildeItemIds.EvacBeacon,
+            var item = CreateBaseItem(dir, cabinet ? WildeItemIds.AutoCareCabinet : WildeItemIds.EvacBeacon,
                 WildeText.Get(id + "_name"), WildeText.Get(id + "_desc"), WildeText.Get(id + "_flavor"),
                 Math.Max(1, cabinet ? cfg.CabinetPrice : cfg.BeaconPrice), cabinet ? "MACHINE" : "TOOL", id);
             int side = cabinet ? 2 : 1;
@@ -518,7 +518,21 @@ namespace WildeHumanMod.Items
                         it.name = WildeText.Get(it.identifier + "_name");
                         it.shortDescription = WildeText.Get(it.identifier + "_desc");
                         it.flavorText = WildeText.Get(it.identifier + "_flavor");
-                        if (it.identifier == WildeItemIds.AutoCareCabinet) WildeLifeSupportService.ResizeCabinet(it);
+                        if (it.identifier == WildeItemIds.AutoCareCabinet)
+                        {
+                            WildeLifeSupportService.ResizeCabinet(it);
+                            if (string.Equals(it.spritePath, "wilde_starter_storage", StringComparison.OrdinalIgnoreCase))
+                            {
+                                it.useSpriteFromMod = true;
+                                if (it is GameItemElement)
+                                    it.SetSpriteQuick(ModEntry.ModId, WildeItemIds.AutoCareCabinet);
+                                else
+                                {
+                                    it.spriteAtlasPath = ModEntry.ModId;
+                                    it.spritePath = WildeItemIds.AutoCareCabinet;
+                                }
+                            }
+                        }
                         break;
                     case WildeItemIds.NutrientDispenser:
                         WildeLifeSupportService.RestoreDispenserFootprint(it);
