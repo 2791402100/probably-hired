@@ -377,6 +377,35 @@ namespace WildeHumanMod.Operations
                 return false;
             }
 
+            int slots = order.MaxEmployees - order.SoldCount;
+            int available = GetLiveClientBudget(client, order);
+            foreach (var placed in order.TableItemsOrdered)
+            {
+                if (placed == item) break;
+                if (placed != null)
+                    TrySelectBuyerItem(client, order, placed, ref slots, ref available, out _, out _, out _);
+            }
+            bool accepted = TrySelectBuyerItem(client, order, item, ref slots, ref available,
+                out rejectReason, out rejectCode, out quote);
+            if (!accepted) ApplyRejectDialogue(client, order, rejectCode);
+            return accepted;
+        }
+
+        // Only accepted rows reserve a slot and budget. Never play a preceding row's dialogue.
+        private static bool TrySelectBuyerItem(StoreClient client, DeploymentBuyerOrder order, GameItem item,
+            ref int slots, ref int available, out string rejectReason, out BuyerRejectCode rejectCode,
+            out DeploymentQuoteResult quote)
+        {
+            quote = null;
+            rejectCode = BuyerRejectCode.None;
+            rejectReason = string.Empty;
+            order.MissingRequiredTag = string.Empty;
+            if (ItemPinHelper.IsPinned(item))
+            {
+                rejectCode = BuyerRejectCode.Invalid;
+                rejectReason = WildeText.Get("wilde_reason_invalid_order");
+                return false;
+            }
             if (!item.IsTag(WildeItemIds.TagEmployeeContainer))
             {
                 rejectCode = BuyerRejectCode.WrongItem;
@@ -390,7 +419,6 @@ namespace WildeHumanMod.Operations
             {
                 rejectCode = BuyerRejectCode.Invalid;
                 rejectReason = WildeText.Get("wilde_reason_unbound");
-                ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
 
@@ -400,7 +428,6 @@ namespace WildeHumanMod.Operations
             {
                 rejectCode = BuyerRejectCode.WrongRace;
                 rejectReason = WildeText.Get("wilde_reason_species", GetRaceDisplayName(order.RequiredUnitTypeId));
-                ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
 
@@ -408,7 +435,6 @@ namespace WildeHumanMod.Operations
             {
                 rejectCode = BuyerRejectCode.Dead;
                 rejectReason = WildeText.Get("wilde_reason_dead_vendor");
-                ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
 
@@ -416,7 +442,6 @@ namespace WildeHumanMod.Operations
             {
                 rejectCode = BuyerRejectCode.ContractShort;
                 rejectReason = WildeText.Get("wilde_reason_expired");
-                ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
 
@@ -424,7 +449,6 @@ namespace WildeHumanMod.Operations
             {
                 rejectCode = BuyerRejectCode.Fatigue;
                 rejectReason = WildeText.Get("wilde_reason_fatigued", emp.FatigueDaysRemaining);
-                ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
 
@@ -432,7 +456,6 @@ namespace WildeHumanMod.Operations
             {
                 rejectCode = BuyerRejectCode.Overdose;
                 rejectReason = WildeText.Get("wilde_reason_injury");
-                ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
 
@@ -440,7 +463,6 @@ namespace WildeHumanMod.Operations
             {
                 rejectCode = BuyerRejectCode.Starving;
                 rejectReason = WildeText.Get("wilde_reason_starving");
-                ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
 
@@ -448,12 +470,10 @@ namespace WildeHumanMod.Operations
             {
                 rejectCode = BuyerRejectCode.QuotaFull;
                 rejectReason = WildeText.Get("wilde_reason_quota", order.MaxEmployees);
-                ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
 
             // L1-2B：单条件保持软性；L2 启用 RequireAtLeastOneLikedTag 时至少命中 1 条即可；L1 多条件只硬校验维度。
-            order.MissingRequiredTag = string.Empty;
             var reqLikedTags = GetEffectiveOrderLikedTags(order);
             if (reqLikedTags.Count > 1)
             {
@@ -477,7 +497,6 @@ namespace WildeHumanMod.Operations
                         order.MissingRequiredTag = reqLikedTags[0] ?? string.Empty;
                         rejectCode = BuyerRejectCode.WrongTag;
                         rejectReason = WildeText.Get("wilde_reject_reason_wrong_tag_any");
-                        ApplyRejectDialogue(client, order, rejectCode);
                         return false;
                     }
                 }
@@ -493,7 +512,6 @@ namespace WildeHumanMod.Operations
                             order.MissingRequiredTag = reqTag;
                             rejectCode = BuyerRejectCode.WrongTag;
                             rejectReason = WildeText.Get("wilde_reject_reason_wrong_tag", GetTagDisplayName(reqTag));
-                            ApplyRejectDialogue(client, order, rejectCode);
                             return false;
                         }
                     }
@@ -512,7 +530,6 @@ namespace WildeHumanMod.Operations
             {
                 rejectCode = BuyerRejectCode.Invalid;
                 rejectReason = quote.RejectReason;
-                ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
 
@@ -534,58 +551,28 @@ namespace WildeHumanMod.Operations
                     {
                         rejectCode = BuyerRejectCode.BridgeBlocked;
                         rejectReason = string.IsNullOrEmpty(bridgeReject) ? WildeText.Get("wilde_reason_special") : bridgeReject;
-                        ApplyRejectDialogue(client, order, rejectCode);
                         return false;
                     }
                 }
             }
 
-            // 清理台面列表中的无效引用
-            order.TableItemsOrdered.RemoveAll(x => x == null);
-
-            // 检查台面顺位与累计预算：只允许前 (MaxEmployees - SoldCount) 位合格员工且合计不超预算通过
-            int allowedOnTable = Math.Max(0, order.MaxEmployees - order.SoldCount);
-            int validBeforeThis = 0;
-            int usedBudgetOnTable = 0;
-            foreach (var placed in order.TableItemsOrdered)
-            {
-                if (placed == item) break;
-                var pEmp = WildeEmployeeContainerService.GetEmployeeData(placed);
-                if (pEmp == null) continue;
-                var pQuote = WildePricingAndDeploymentService.EvaluateDeploymentOffer(
-                    pEmp, placed, order.RequestedDays,
-                    reqLikedTags,
-                    new List<string> { order.DislikedTag }
-                );
-                if (!pQuote.IsRejected)
-                {
-                    validBeforeThis++;
-                    int pTotal = (order.MaxEmployees > 1 && order.GroupPremiumMultiplier > 1.0001f)
-                        ? Math.Max(1, Mathf.RoundToInt(pQuote.TotalPrice * order.GroupPremiumMultiplier))
-                        : pQuote.TotalPrice;
-                    usedBudgetOnTable += ApplyBargainPriceFactor(placed, pTotal);
-                }
-            }
-
-            if (validBeforeThis >= allowedOnTable)
+            if (slots <= 0)
             {
                 rejectCode = BuyerRejectCode.QuotaFull;
                 rejectReason = WildeText.Get("wilde_reason_counter_full", order.MaxEmployees);
-                ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
 
             int livePrice = ApplyBargainPriceFactor(item, quote.TotalPrice);
-            int liveBudget = GetLiveClientBudget(client, order);
-            int remainingAfterEarlier = Math.Max(0, liveBudget - usedBudgetOnTable);
-            if (livePrice > remainingAfterEarlier)
+            if (livePrice > available)
             {
                 rejectCode = BuyerRejectCode.OverBudget;
-                rejectReason = WildeText.Get("wilde_reason_budget", livePrice, remainingAfterEarlier);
-                ApplyRejectDialogue(client, order, rejectCode);
+                rejectReason = WildeText.Get("wilde_reason_budget", livePrice, available);
                 return false;
             }
 
+            slots--;
+            available -= livePrice;
             return true;
         }
 
@@ -648,38 +635,26 @@ namespace WildeHumanMod.Operations
             if (client != null && item != null && TryGetBuyerOrder(client, out var order) && order != null)
             {
                 int liveBudget = GetLiveClientBudget(client, order);
-                double bargainFactor = GetBargainPriceFactor(item);
-
-                if (order.EvalCache.TryGetValue(item, out var cached) &&
-                    cached.LiveBudget == liveBudget &&
-                    Math.Abs(cached.BargainFactor - bargainFactor) < 0.0001)
+                foreach (var row in order.TableItemsOrdered)
+                {
+                    if (row == null || !order.EvalCache.TryGetValue(row, out var prior) ||
+                        prior.Pinned != ItemPinHelper.IsPinned(row) || prior.LiveBudget != liveBudget ||
+                        Math.Abs(prior.BargainFactor - GetBargainPriceFactor(row)) >= 0.0001)
+                    {
+                        RefreshBuyerTableQuotes(client, order);
+                        break;
+                    }
+                }
+                if (order.EvalCache.TryGetValue(item, out var cached))
                 {
                     rejectReason = cached.RejectReason;
                     totalPrice = cached.TotalPrice;
-                    if (!cached.Accepted && cached.RejectCode != BuyerRejectCode.None)
-                    {
-                        ApplyRejectDialogue(client, order, cached.RejectCode);
-                    }
+                    order.MissingRequiredTag = cached.MissingTag;
+                    if (!cached.Accepted) ApplyRejectDialogue(client, order, cached.RejectCode);
                     return cached.Accepted;
                 }
-
-                bool ok = EvaluateBuyerAcceptanceInternal(client, item, out rejectReason, out var code, out var quote);
-                int basePrice = (ok && quote != null && quote.TotalPrice > 0) ? quote.TotalPrice : 0;
-                totalPrice = basePrice > 0 ? ApplyBargainPriceFactor(item, basePrice) : 0;
-                order.EvalCache[item] = new CachedBuyerEval
-                {
-                    Accepted = ok,
-                    RejectCode = code,
-                    RejectReason = rejectReason,
-                    TotalPrice = totalPrice,
-                    LiveBudget = liveBudget,
-                    BargainFactor = bargainFactor
-                };
-                if (basePrice > 0 && order.TableItemsOrdered.Contains(item))
-                {
-                    ActiveQuoteOverrides[item] = basePrice;
-                    item.SetValue(basePrice);
-                }
+                bool ok = EvaluateBuyerAcceptance(client, item, out rejectReason, out var quote);
+                totalPrice = ok ? ApplyBargainPriceFactor(item, quote.TotalPrice) : 0;
                 return ok;
             }
 
@@ -766,14 +741,32 @@ namespace WildeHumanMod.Operations
             try { NegociationUIManager.Instance?.RefreshUI(); } catch { }
         }
 
+        private static bool RecordBuyerSale(StoreClient client, DeploymentBuyerOrder order, int paid)
+        {
+            order.SoldCount++;
+            // PlayerStore has already debited the live (possibly renegotiated) budget.
+            order.RemainingBudget = client.useClientBudget
+                ? Math.Max(0, client.GetBudget()) : Math.Max(0, order.RemainingBudget - paid);
+            if (order.SoldCount >= order.MaxEmployees || order.RemainingBudget <= 0)
+            {
+                // 名额已满或预算见底时同步将原版 clientBudget 置 0，使 StoreClientInstance.IsClientBusinessDone 原生返回 true 并在成交台词后自动离场
+                order.RemainingBudget = 0;
+                client.OverrideBudget(0);
+            }
+            return order.MaxEmployees > 1 && order.SoldCount == order.MaxEmployees &&
+                !order.SuppressDefaultGroupRepBonus;
+        }
+
         private static void RefreshBuyerTableQuotes(StoreClient client, DeploymentBuyerOrder order)
         {
             PurgeNonContainerOrderResidues(order);
             order.EvalCache.Clear();
             int liveBudget = GetLiveClientBudget(client, order);
+            int available = liveBudget;
+            int slots = order.MaxEmployees - order.SoldCount;
             foreach (var it in order.TableItemsOrdered)
             {
-                bool ok = EvaluateBuyerAcceptanceInternal(client, it, out string reason, out var code, out var quote);
+                bool ok = TrySelectBuyerItem(client, order, it, ref slots, ref available, out string reason, out var code, out var quote);
                 int basePrice = (ok && quote != null && quote.TotalPrice > 0) ? quote.TotalPrice : 0;
                 int livePrice = basePrice > 0 ? ApplyBargainPriceFactor(it, basePrice) : 0;
                 order.EvalCache[it] = new CachedBuyerEval
@@ -783,6 +776,8 @@ namespace WildeHumanMod.Operations
                     RejectReason = reason,
                     TotalPrice = livePrice,
                     LiveBudget = liveBudget,
+                    Pinned = ItemPinHelper.IsPinned(it),
+                    MissingTag = order.MissingRequiredTag,
                     BargainFactor = GetBargainPriceFactor(it)
                 };
 
@@ -835,10 +830,7 @@ namespace WildeHumanMod.Operations
                 buyerFaction: order.BuyerFaction
             )) return;
 
-            order.SoldCount++;
-            order.RemainingBudget = Math.Max(0, order.RemainingBudget - paid);
-            if (order.MaxEmployees > 1 && order.SoldCount >= order.MaxEmployees &&
-                !client.IsTag("pimp_client_pleasure_buyer"))
+            if (RecordBuyerSale(client, order, paid))
             {
                 int repBonus = Math.Max(0, WildeGrowthConfig.Current.GroupOrderExtraRepBonus);
                 if (repBonus > 0)
@@ -855,12 +847,6 @@ namespace WildeHumanMod.Operations
                     }
                     catch { }
                 }
-            }
-            if (order.SoldCount >= order.MaxEmployees || order.RemainingBudget <= 0)
-            {
-                // 名额已满或预算见底时同步将原版 clientBudget 置 0，使 StoreClientInstance.IsClientBusinessDone 原生返回 true 并在成交台词后自动离场
-                order.RemainingBudget = 0;
-                client.OverrideBudget(0);
             }
             order.TableItemsOrdered.Remove(item);
             ActiveQuoteOverrides.Remove(item);

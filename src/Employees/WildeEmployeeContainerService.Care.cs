@@ -398,20 +398,23 @@ namespace WildeHumanMod.Employees
             WildeSaveRepository.MarkDirty();
         }
 
-        public static void RemoveConsumableAfterUse(GameItem consumable)
+        public static void RemoveConsumableAfterUse(GameItem consumable) => TryRemoveConsumableAfterUse(consumable);
+
+        internal static bool TryRemoveConsumableAfterUse(GameItem consumable)
         {
-            if (consumable == null) return;
+            if (consumable == null) return false;
             try
             {
                 if (consumable.unitCount > 1)
                 {
                     consumable.SetAmount(consumable.unitCount - 1);
-                    return;
+                    return true;
                 }
             }
             catch (Exception ex)
             {
                 Debug.LogWarning($"[{ModEntry.ModDisplayName}] 递减堆叠消耗品数量时警告: {ex.Message}");
+                return false;
             }
 
             // 隔离关闭窗口、Expel 与 Destroy，防止隐藏容器窗口内 Expel 抛 TreeNodeRender.SetParent 空引用而跳过 Destroy
@@ -439,10 +442,12 @@ namespace WildeHumanMod.Employees
             try
             {
                 consumable.Destroy();
+                return true;
             }
             catch (Exception ex)
             {
                 Debug.LogWarning($"[{ModEntry.ModDisplayName}] 销毁已消耗物品时警告: {ex.Message}");
+                return false;
             }
         }
     }

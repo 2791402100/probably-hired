@@ -55,7 +55,7 @@ namespace WildeHumanMod.Operations
 
         /// <summary>
         /// 统一规划当日客流：
-        /// - 摆放任一灯牌后 100% 保底至少 1 单；
+        /// - 存在有效招客来源时保底至少 1 单；
         /// - 切招人模式且店内已有存活员工时，不再停摆全店当天客源（保留基础招客保底）；
         /// - 随存活员工数 N 递增第 2 单 / 第 3 单概率；
         /// - L1 + L2 双灯牌同摆共享总人数额度，2 单时优先拆为 1 L1 + 1 L2，防白天敲门爆炸。
@@ -77,9 +77,8 @@ namespace WildeHumanMod.Operations
             spawnL1Recruit = hasLocalRecruit;
             spawnExtRecruit = hasExtRecruit;
 
-            bool effectiveLocalBuyer = hasLocalSolicit || (hasLocalRecruit && !hasExtSolicit && livingRosterCount >= 1);
-            bool effectiveExtBuyer = hasExtSolicit || (hasExtRecruit && !hasLocalSolicit && livingRosterCount >= 1);
-
+            GetBuyerModes(hasLocalSolicit, hasExtSolicit, hasLocalRecruit, hasExtRecruit,
+                livingRosterCount, out bool effectiveLocalBuyer, out bool effectiveExtBuyer);
             if (!effectiveLocalBuyer && !effectiveExtBuyer) return;
 
             int maxDaily = Math.Max(1, Rules.MaxDailyDispatchBuyers);
@@ -142,19 +141,34 @@ namespace WildeHumanMod.Operations
             return 1f + (maxEmployees - 1) * Mathf.Max(0f, Rules.GroupOrderPriceBonusPerExtra);
         }
 
+        internal static void GetBuyerModes(bool hasLocalSolicit, bool hasExtSolicit,
+            bool hasLocalRecruit, bool hasExtRecruit, int livingRosterCount,
+            out bool effectiveLocalBuyer, out bool effectiveExtBuyer)
+        {
+            effectiveLocalBuyer = hasLocalSolicit || (hasLocalRecruit && !hasExtSolicit && livingRosterCount >= 1);
+            effectiveExtBuyer = hasExtSolicit || (hasExtRecruit && !hasLocalSolicit && livingRosterCount >= 1);
+
+        }
+
+        internal static void GetOrderProbabilities(int n, out double twoPlus, out double three)
+        {
+            GetExtraOrderChances(n, out float second, out float third);
+            double p2 = Rules.MaxDailyDispatchBuyers >= 2 ? second : 0;
+            double p3 = Rules.MaxDailyDispatchBuyers >= 3 ? third : 0;
+            twoPlus = 1 - (1 - p2) * (1 - p3);
+            three = p2 * p3;
+        }
+
         public static string FormatSignSynergyTooltip(bool dualSignActive, bool isRecruitMode)
         {
             int n = CountLivingEmployees();
-            GetExtraOrderChances(n, out float c2, out float c3);
+            if (isRecruitMode && n == 0) return string.Empty;
+            GetOrderProbabilities(n, out double twoPlus, out double three);
             string baseLine = WildeText.Get(
                 dualSignActive ? "wilde_tip_sign_synergy_shared" : "wilde_tip_sign_synergy",
-                n,
-                Mathf.RoundToInt(c2 * 100f),
-                Mathf.RoundToInt(c3 * 100f));
-            if (isRecruitMode && n >= 1)
-            {
+                n, Math.Round(twoPlus * 100, 2), Math.Round(three * 100, 2));
+            if (isRecruitMode)
                 return baseLine + "\n" + WildeText.Get("wilde_tip_sign_recruit_keep_buyer");
-            }
             return baseLine;
         }
     }

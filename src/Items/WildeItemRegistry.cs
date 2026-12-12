@@ -573,21 +573,20 @@ namespace WildeHumanMod.Items
         private static void AppendColorSignTooltip(RichTextBuilder builder, GameItem sign)
         {
             bool isRecruit = IsColorSignRecruitMode(sign);
-            bool inShowcase = IsColorSignInShowcase(sign);
-            bool dualSign = Operations.WildeClientOperationsService.GetExtensionShowcaseSigns?.Invoke()?.Count > 0;
+            var signs = GetActiveShowcaseColorSigns();
+            bool inShowcase = signs.Contains(sign);
+            var extensions = Operations.WildeClientOperationsService.GetExtensionShowcaseSigns?.Invoke();
+            Operations.WildeClientOperationsService.GetSignModes(signs, extensions, out bool solicit,
+                out bool recruit, out var extSolicit, out var extRecruit);
+            Operations.WildeOrderSynergy.GetBuyerModes(solicit, extSolicit.Count > 0, recruit,
+                extRecruit.Count > 0 && Operations.WildeClientOperationsService.QueueExtensionSignVisitorTyped != null,
+                Operations.WildeOrderSynergy.CountLivingEmployees(), out bool localBuyer, out bool extBuyer);
 
             var modeColor = isRecruit ? RenderHandler.ColorPalette.LightBlue : RenderHandler.ColorPalette.LightRed;
             string modeLabel = WildeText.Get(isRecruit ? "wilde_tip_sign_mode_recruit" : "wilde_tip_sign_mode_solicit");
 
             builder.Add(modeLabel, modeColor, "", bold: true);
-            if (inShowcase)
-            {
-                builder.AddLine(" (100%)", ignoreEmpty: true, modeColor, bold: true);
-            }
-            else
-            {
-                builder.AddLine("");
-            }
+            builder.AddLine("");
 
             builder.AddLine(
                 WildeText.Get(inShowcase ? "wilde_tip_sign_active" : "wilde_tip_sign_inactive"),
@@ -595,8 +594,8 @@ namespace WildeHumanMod.Items
                 inShowcase ? RenderHandler.ColorPalette.LightGreen : RenderHandler.ColorPalette.LightOrange
             );
 
-            builder.AddLine(
-                Operations.WildeOrderSynergy.FormatSignSynergyTooltip(dualSign, isRecruit),
+            if (inShowcase && localBuyer) builder.AddLine(
+                Operations.WildeOrderSynergy.FormatSignSynergyTooltip(extBuyer, isRecruit && !solicit),
                 ignoreEmpty: true,
                 RenderHandler.ColorPalette.LightCyan
             );

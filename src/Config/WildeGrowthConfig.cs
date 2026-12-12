@@ -69,6 +69,19 @@ namespace WildeHumanMod.Config
             {
                 var raw = WildeConfigFiles.ReadVersioned<WildeGrowthConfig>(id, "config/wilde_growth.json",
                     "1.0.0", c => c.Version, out var source);
+                Current = ParseOrDefault(raw, out string error);
+                if (error != null) Debug.LogWarning($"[Wilde] Using default growth settings: {error}");
+                else Debug.Log($"[Wilde] Growth settings: {source}");
+            }
+            catch (Exception e) { Debug.LogWarning($"[Wilde] Using default growth settings: {e.Message}"); }
+        }
+
+        private static bool Probability(float value) => value >= 0f && value <= 1f;
+
+        private static WildeGrowthConfig ParseOrDefault(string raw, out string error)
+        {
+            try
+            {
                 var c = JsonConvert.DeserializeObject<WildeGrowthConfig>(raw ?? "{}");
                 if (c?.Version != "1.0.0" || c.NaturalRanges?.Length != 3 || c.DayFactors == null ||
                     c.DayFactors.Length == 0 || c.ExcludedDimensions == null || c.Cultivation == null ||
@@ -85,10 +98,24 @@ namespace WildeHumanMod.Config
                     c.EventDuration[1] == int.MaxValue || c.Cooldown[1] == int.MaxValue ||
                     !(c.ShortagePremium > 0) || !(c.UnemploymentSigning > 0) || !(c.ShortageSigning > 0))
                     throw new FormatException("Invalid labor market settings");
-                Current = c;
-                Debug.Log($"[Wilde] Growth settings: {source}");
+                if (c.WineMinQualityTier < 1 || c.ExtraOrder2MinRoster < 1 ||
+                    c.ExtraOrder2MinRoster == int.MaxValue || c.ExtraOrder3MinRoster <= c.ExtraOrder2MinRoster ||
+                    c.MaxDailyDispatchBuyers < 1 || c.GroupOrderMinIdle < 2 ||
+                    !Probability(c.ExtraOrder2PerEmployee) || !Probability(c.ExtraOrder3PerEmployee) ||
+                    !Probability(c.ExtraOrder2MaxChance) || !Probability(c.ExtraOrder3MaxChance) ||
+                    !Probability(c.GroupOrder2Chance) || !Probability(c.GroupOrder3Chance) ||
+                    !Probability(c.PeerBeaconChance) || !Probability(c.EventChance) || !Probability(c.ExtraApplicantChance) ||
+                    !(c.GroupOrderPriceBonusPerExtra >= 0f) || float.IsInfinity(c.GroupOrderPriceBonusPerExtra) ||
+                    c.GroupOrderExtraRepBonus < 0)
+                    throw new FormatException("Invalid order or growth limits");
+                error = null;
+                return c;
             }
-            catch (Exception e) { Debug.LogWarning($"[Wilde] Using default growth settings: {e.Message}"); }
+            catch (Exception e)
+            {
+                error = e.Message;
+                return new WildeGrowthConfig();
+            }
         }
     }
 }

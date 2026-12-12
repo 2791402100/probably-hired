@@ -72,19 +72,18 @@ namespace WildeHumanMod.LifeSupport
         internal static bool CabinetSupply(GameItem item)
         {
             if (item == null || item.unitCount <= 0 || HopperHelper.IsHopper(item) ||
-                WildeEmployeeGrowthService.IsCultivationItem(item)) return false;
+                item.IsTag("IMPORTANT_TAG") || item.IsTag("WINE_CONTAINER_TAG") ||
+                item.IsTag("LUXURY_ITEM") || item.IsTag("ART") || item.IsTag("WINE") ||
+                (item.itemTypes != null && (item.IsGameItemType("ART") ||
+                    item.IsGameItemType("LUXURY_ITEM") || item.IsGameItemType("WINE"))) ||
+                WineHelper.IsFinishedWine(item) || WildeEmployeeGrowthService.IsCultivationItem(item)) return false;
             string id = item.identifier;
             if (string.IsNullOrEmpty(id) || WildeEmployeeGrowthService.Forbidden(id) ||
                 id == WildeItemIds.AntiFatigueDrug || id == WildeItemIds.AntiFatigueLite ||
                 id == WildeItemIds.VanillaImmunivaxInjector || id == "immunivax" || item.IsTag("carmicheal") ||
-                id == "blue_blood_bag" || item.IsTag("LUXURY_ITEM") ||
-                (item.itemTypes != null && item.IsGameItemType("LUXURY_ITEM")) ||
-                WineHelper.IsFinishedWine(item)) return false;
-            return InjurySupply(id) || id == "toilet_paper" ||
-                id == WildeItemIds.VanillaToothpaste ||
-                id.IndexOf("toothpaste", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                id.IndexOf("soap", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                ModEntry.DispatchRegistry?.IsEmployeeUsableItem(id) == true;
+                id == "blue_blood_bag") return false;
+            return InjurySupply(id) || id == "toilet_paper" || id == WildeItemIds.VanillaToothpaste ||
+                id == "soap" || ModEntry.DispatchRegistry?.IsEmployeeUsableItem(id) == true;
         }
 
         internal static void RunCabinets()
@@ -125,8 +124,9 @@ namespace WildeHumanMod.LifeSupport
             {
                 if (!CabinetSupply(item) || !stock.Contains(item)) return false;
                 string label = string.IsNullOrEmpty(item.name) ? item.identifier : item.name;
-                if (item.unitCount <= 1) stock.Remove(item);
-                WildeEmployeeContainerService.RemoveConsumableAfterUse(item);
+                bool last = item.unitCount <= 1;
+                if (!WildeEmployeeContainerService.TryRemoveConsumableAfterUse(item)) return false;
+                if (last) stock.Remove(item);
                 summary.Consumed.TryGetValue(label, out int count);
                 summary.Consumed[label] = count + 1;
                 summary.TreatedEmployeeIds.Add(emp.EmployeeId);
@@ -143,19 +143,28 @@ namespace WildeHumanMod.LifeSupport
                 {
                     if (hook is not IAutoCareCabinetInjuryHook injuryHook) continue;
                     var injuryStock = stock.FindAll(i => CabinetSupply(i) && InjurySupply(i.identifier));
-                    bool active = true;
+                    bool active = true, consumed = false, handled = false;
                     try
                     {
-                        if (injuryHook.TryTreatInjuryNightly(emp, container, injuryStock.AsReadOnly(),
-                            item => { if (active && injuryStock.Contains(item)) Consume(item); }, summary))
-                        {
-                            treated.Add(emp.EmployeeId);
-                            injuryHandledByHook = true;
-                            break;
-                        }
+                        handled = injuryHook.TryTreatInjuryNightly(emp, container, injuryStock.AsReadOnly(),
+                            item =>
+                            {
+                                if (!active || !injuryStock.Contains(item)) return;
+                                active = false;
+                                consumed = Consume(item);
+                            }, summary);
                     }
-                    catch (Exception e) { Debug.LogWarning($"[Wilde] Auto care injury hook failed: {e.Message}"); }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning($"[Wilde] Auto care injury hook failed: {e.Message}");
+                    }
                     finally { active = false; }
+                    if (handled || consumed)
+                    {
+                        treated.Add(emp.EmployeeId);
+                        injuryHandledByHook = true;
+                        break;
+                    }
                 }
             }
 
