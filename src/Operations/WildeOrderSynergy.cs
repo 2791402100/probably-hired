@@ -82,10 +82,22 @@ namespace WildeHumanMod.Operations
             if (!effectiveLocalBuyer && !effectiveExtBuyer) return;
 
             int maxDaily = Math.Max(1, Rules.MaxDailyDispatchBuyers);
-            int totalBuyers = 1;
+            bool dualActive = effectiveLocalBuyer && effectiveExtBuyer;
             GetExtraOrderChances(livingRosterCount, out float secondChance, out float thirdChance);
-            if (maxDaily >= 2 && secondChance > 0f && roll() < secondChance) totalBuyers++;
-            if (maxDaily >= 3 && thirdChance > 0f && roll() < thirdChance) totalBuyers++;
+
+            int totalBuyers;
+            if (dualActive)
+            {
+                // 双灯牌同摆：保底至少 2 单（1 L1 + 1 L2），不互相抢基础名额；4 人起继续按第 3 单概率加客
+                totalBuyers = Math.Min(maxDaily, 2);
+                if (maxDaily >= 3 && thirdChance > 0f && roll() < thirdChance) totalBuyers++;
+            }
+            else
+            {
+                totalBuyers = 1;
+                if (maxDaily >= 2 && secondChance > 0f && roll() < secondChance) totalBuyers++;
+                if (maxDaily >= 3 && thirdChance > 0f && roll() < thirdChance) totalBuyers++;
+            }
             totalBuyers = Mathf.Clamp(totalBuyers, 1, maxDaily);
 
             if (effectiveLocalBuyer && !effectiveExtBuyer)
@@ -152,9 +164,20 @@ namespace WildeHumanMod.Operations
 
         internal static void GetOrderProbabilities(int n, out double twoPlus, out double three)
         {
+            GetOrderProbabilitiesForMode(n, false, out twoPlus, out three);
+        }
+
+        internal static void GetOrderProbabilitiesForMode(int n, bool dualSignActive, out double twoPlus, out double three)
+        {
             GetExtraOrderChances(n, out float second, out float third);
             double p2 = Rules.MaxDailyDispatchBuyers >= 2 ? second : 0;
             double p3 = Rules.MaxDailyDispatchBuyers >= 3 ? third : 0;
+            if (dualSignActive)
+            {
+                twoPlus = Rules.MaxDailyDispatchBuyers >= 2 ? 1.0 : 0.0;
+                three = p3;
+                return;
+            }
             twoPlus = 1 - (1 - p2) * (1 - p3);
             three = p2 * p3;
         }
@@ -163,7 +186,7 @@ namespace WildeHumanMod.Operations
         {
             int n = CountLivingEmployees();
             if (isRecruitMode && n == 0) return string.Empty;
-            GetOrderProbabilities(n, out double twoPlus, out double three);
+            GetOrderProbabilitiesForMode(n, dualSignActive, out double twoPlus, out double three);
             string baseLine = WildeText.Get(
                 dualSignActive ? "wilde_tip_sign_synergy_shared" : "wilde_tip_sign_synergy",
                 n, Math.Round(twoPlus * 100, 2), Math.Round(three * 100, 2));
