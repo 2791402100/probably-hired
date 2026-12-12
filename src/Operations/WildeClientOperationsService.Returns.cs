@@ -50,8 +50,8 @@ namespace WildeHumanMod.Operations
 
             bool securityHandover = IsDeceasedReturn(save, empIds[0]);
             string speaker = empIds.Count > 1
-                ? $"{string.Join("、", names)}（共{repCount}人归队）"
-                : (names.Count > 0 ? names[0] : "归队员工");
+                ? WildeText.Get("wilde_return_group", string.Join(WildeText.Get("wilde_roster_separator"), names), repCount)
+                : (names.Count > 0 ? names[0] : WildeText.Get("wilde_return_staff"));
             if (securityHandover)
             {
                 speaker = WildeText.Get("wilde_return_security_officer");
@@ -357,7 +357,7 @@ namespace WildeHumanMod.Operations
         {
             var save = WildeSaveRepository.Current;
             save.Employees.TryGetValue(empId, out var emp);
-            string speaker = emp != null ? emp.DisplayName : "到期员工";
+            string speaker = emp != null ? emp.DisplayName : WildeText.Get("wilde_return_expiring");
 
             var client = new StoreClient();
             client.identifier = $"wilde_renewal_{empId}";
@@ -603,7 +603,7 @@ namespace WildeHumanMod.Operations
 
             WildePricingAndDeploymentService.ApplyReputationPenalty(
                 WildeBalanceConfig.Current.ReputationPenalties.NeglectDeathInStore,
-                $"柜台击毙员工类来访者({emp.DisplayName})"
+                WildeText.Get("wilde_return_counter_loss", emp.DisplayName)
             );
             WildeStarterAndSanyeService.DropSanyeRelicIfEligible(emp);
 

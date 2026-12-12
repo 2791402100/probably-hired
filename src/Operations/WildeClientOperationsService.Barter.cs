@@ -70,11 +70,11 @@ namespace WildeHumanMod.Operations
                 try { portrait = SpriteDict.GetRandomScavSpriteName(); } catch { }
             }
 
-            string pickedName = CandidateNames[UnityEngine.Random.Range(0, CandidateNames.Length)];
+            string pickedName = WildeText.Get(CandidateNames[UnityEngine.Random.Range(0, CandidateNames.Length)]);
             var barterEmp = new EmployeeContainerData
             {
                 EmployeeId = $"barter_{Guid.NewGuid().ToString("N").Substring(0, 8)}",
-                DisplayName = $"{pickedName}(典身)",
+                DisplayName = WildeText.Get("wilde_roster_pledged", pickedName),
                 PortraitKey = portrait,
                 CargoCategory = CargoCategory.Human,
                 UnitTypeId = "human",

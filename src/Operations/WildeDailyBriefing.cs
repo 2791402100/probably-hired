@@ -57,7 +57,7 @@ namespace WildeHumanMod.Operations
 
             string creditStr = $"{(_totalCreditsDelta >= 0 ? "+" : "")}{_totalCreditsDelta}";
             string repStr = $"{(_totalReputationDelta >= 0 ? "+" : "")}{_totalReputationDelta}";
-            string body = string.Join("；", Entries);
+            string body = string.Join(WildeText.Get("wilde_brief_separator"), Entries);
             string full = WildeText.Get("wilde_brief_daily_header", creditStr, repStr, body);
 
             if (PlayerStore.HasInstance)

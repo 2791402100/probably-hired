@@ -123,8 +123,8 @@ namespace WildeHumanMod.Operations
 
         private static readonly string[] CandidateNames =
         {
-            "林雾", "苏汐", "白露", "沈星", "江晚", "顾念", "叶蓁", "温梨",
-            "程雪", "许清", "夏栀", "陆瑶", "南枝", "周眠", "宋瓷", "季安"
+            "wilde_candidate_name_1", "wilde_candidate_name_2", "wilde_candidate_name_3", "wilde_candidate_name_4", "wilde_candidate_name_5", "wilde_candidate_name_6", "wilde_candidate_name_7", "wilde_candidate_name_8",
+            "wilde_candidate_name_9", "wilde_candidate_name_10", "wilde_candidate_name_11", "wilde_candidate_name_12", "wilde_candidate_name_13", "wilde_candidate_name_14", "wilde_candidate_name_15", "wilde_candidate_name_16"
         };
 
         private static readonly Dictionary<string, string> LegacyBridgeTagDisplayNames =
@@ -239,7 +239,7 @@ namespace WildeHumanMod.Operations
 
         public static string GetTagDisplayName(string tag)
         {
-            if (string.IsNullOrEmpty(tag)) return "无";
+            if (string.IsNullOrEmpty(tag)) return WildeText.Get("wilde_tag_missing");
             string canonical = WildeTagPoolConfig.ResolveAlias(tag);
             if (ModEntry.DispatchRegistry != null &&
                 ModEntry.DispatchRegistry.TryGetTagDefinition(canonical, out var def) &&
@@ -438,7 +438,7 @@ namespace WildeHumanMod.Operations
         public static string SummonDeploymentBuyerForDebug()
         {
             if (!PlayerStore.HasInstance || PlayerStore.Instance.storeClientManager == null)
-                return "当前未在营业商店内，无法召唤外派雇主。";
+                return WildeText.Get("wilde_debug_buyer_store");
 
             var client = CreateNativeDeploymentBuyerClient();
             PlayerStore.Instance.storeClientManager.AddNextClient(client);
@@ -446,13 +446,13 @@ namespace WildeHumanMod.Operations
             {
                 try { PlayerStore.Instance.TryCallNextClient(); } catch { }
             }
-            return "已将 1 位原生【人力外派雇主】排入队首（限租 1 人、带预算与偏好 Tag，红字疲惫将硬拒收）。";
+            return WildeText.Get("wilde_debug_buyer_added");
         }
 
         public static string SummonRecruitCandidateForDebug()
         {
             if (!PlayerStore.HasInstance || PlayerStore.Instance.storeClientManager == null)
-                return "当前未在营业商店内，无法召唤求职签约客。";
+                return WildeText.Get("wilde_debug_recruit_store");
 
             var client = CreateRecruitCandidateClient();
             PlayerStore.Instance.storeClientManager.AddNextClient(client);
@@ -460,13 +460,13 @@ namespace WildeHumanMod.Operations
             {
                 try { PlayerStore.Instance.TryCallNextClient(); } catch { }
             }
-            return "已将 1 位原生【路人求职签约客】排入队首（到店自动把 2×3 容器摆上柜台）。";
+            return WildeText.Get("wilde_debug_recruit_added");
         }
 
         public static string SummonExistingReturnForDebug()
         {
             if (!PlayerStore.HasInstance || PlayerStore.Instance.storeClientManager == null)
-                return "当前未在营业商店内。";
+                return WildeText.Get("wilde_debug_store_closed");
 
             var mgr = PlayerStore.Instance.storeClientManager;
             var save = WildeSaveRepository.Current;
@@ -485,7 +485,7 @@ namespace WildeHumanMod.Operations
                 }
                 if (batch.Count == 0)
                 {
-                    return "待归还的员工已在今日访客队列或柜台中，无需重复召唤。";
+                    return WildeText.Get("wilde_debug_return_queued");
                 }
             }
             else
@@ -513,7 +513,7 @@ namespace WildeHumanMod.Operations
 
             if (batch.Count == 0)
             {
-                return "当前没有正在外派中或待归还的真实员工（请先通过外派雇主外派 1 位员工后再测试归还）。";
+                return WildeText.Get("wilde_debug_return_empty");
             }
 
             int day = GetCurrentGameDay();
@@ -524,7 +524,7 @@ namespace WildeHumanMod.Operations
             {
                 try { PlayerStore.Instance.TryCallNextClient(); } catch { }
             }
-            return $"已将真实外派员工（共 {batch.Count} 人）的原生归还代表排入队首（已加防重锁，不会重复归还）。";
+            return WildeText.Get("wilde_debug_return_added", batch.Count);
         }
 
 

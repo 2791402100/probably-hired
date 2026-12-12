@@ -685,7 +685,7 @@ namespace WildeHumanMod.Story
             }
 
             WildeSaveRepository.MarkDirty();
-            return logs.Count > 0 ? string.Join(" | ", logs) : "当前无哨兵综合征超期事件。";
+            return logs.Count > 0 ? string.Join(" | ", logs) : WildeText.Get("wilde_sentinel_none");
         }
 
         private static GameItem FindImmunivaxInContainer(GameItem containerItem)

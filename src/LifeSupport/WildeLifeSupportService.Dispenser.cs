@@ -434,6 +434,7 @@ namespace WildeHumanMod.LifeSupport
         {
             if (!IsAutoFeedEnabled(dispenserItem) || !GeneralHelper.IsItemOwned(dispenserItem) ||
                 !DispenserBindings.TryGetValue(dispenserItem, out var binding)) return;
+            if (binding == null || !HasValidPowerSource(binding.SlotPower, DailyPowerCost)) return;
             var hopper = binding.HopperGrid;
             if (hopper?.childItems == null || hopper.childItems.Count == 0) return;
 
@@ -444,7 +445,7 @@ namespace WildeHumanMod.LifeSupport
             foreach (var item in new List<GameItem>(hopper.childItems))
             {
                 if (item == null || HopperHelper.IsHopper(item) || IsLiquidContainerItem(item)) continue;
-                save.LifeSupportEnergyKcal = LoadFoodIntoBuffer(item, save.LifeSupportEnergyKcal, capacity, capacity);
+                save.LifeSupportEnergyKcal = LoadFoodIntoBuffer(item, save.LifeSupportEnergyKcal, capacity, capacity, automatic: true);
                 if (save.LifeSupportEnergyKcal >= capacity) break;
             }
             if (save.LifeSupportEnergyKcal == initial) return;

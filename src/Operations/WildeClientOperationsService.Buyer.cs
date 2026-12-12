@@ -130,14 +130,14 @@ namespace WildeHumanMod.Operations
                 ? WildeText.Get("wilde_persona_hasty_wrong_1")
                 : (WildeText.HasKey($"wilde_line_buyer_wrong_{fCode}_1")
                     ? WildeText.Pick($"wilde_line_buyer_wrong_{fCode}", 2)
-                    : "这位状态不对，换一个。");
+                    : WildeText.Get("wilde_buyer_wrong_fallback"));
             client.placedWrongItemWhenSellingToDialogue = WildeText.BuildMultiSentenceDialogue(client.displayName, wrongText);
 
             string acceptText = (string.Equals(persona, "hasty", StringComparison.OrdinalIgnoreCase) && WildeText.HasKey("wilde_persona_hasty_accept_1"))
                 ? WildeText.Get("wilde_persona_hasty_accept_1")
                 : (WildeText.HasKey($"wilde_line_buyer_accept_{fCode}_1")
                     ? WildeText.Pick($"wilde_line_buyer_accept_{fCode}", 2, requestedDays)
-                    : "合作愉快！到期我会按时送回来的。");
+                    : WildeText.Get("wilde_buyer_accept_fallback"));
             client.acceptDealDialogue = WildeText.SetChainPriority(
                 WildeText.BuildMultiSentenceDialogue(client.displayName, acceptText),
                 5
@@ -321,7 +321,7 @@ namespace WildeHumanMod.Operations
             string fCode = GetFactionShortCode(order?.BuyerFaction);
             return WildeText.HasKey($"wilde_line_buyer_wrong_{fCode}_1")
                 ? WildeText.Pick($"wilde_line_buyer_wrong_{fCode}", 2)
-                : "这位状态不对，换一个。";
+                : WildeText.Get("wilde_buyer_wrong_fallback");
         }
 
         private static void ApplyRejectDialogue(StoreClient client, DeploymentBuyerOrder order, BuyerRejectCode code)
@@ -357,14 +357,14 @@ namespace WildeHumanMod.Operations
             if (client == null || item == null || !TryGetBuyerOrder(client, out var order) || order == null)
             {
                 rejectCode = BuyerRejectCode.Invalid;
-                rejectReason = "无效的外派交易";
+                rejectReason = WildeText.Get("wilde_reason_invalid_order");
                 return false;
             }
 
             if (!item.IsTag(WildeItemIds.TagEmployeeContainer))
             {
                 rejectCode = BuyerRejectCode.WrongItem;
-                rejectReason = "仅租借员工档案箱";
+                rejectReason = WildeText.Get("wilde_reason_container_only");
                 // T-L2-9 ③：非员工容器（如往在台档案箱内槽放避孕套/道具）绝不改写拒收对话，保留原版「不感兴趣」语义
                 return false;
             }
@@ -373,7 +373,7 @@ namespace WildeHumanMod.Operations
             if (emp == null)
             {
                 rejectCode = BuyerRejectCode.Invalid;
-                rejectReason = "未绑定员工档案";
+                rejectReason = WildeText.Get("wilde_reason_unbound");
                 ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
@@ -383,7 +383,7 @@ namespace WildeHumanMod.Operations
             if (!raceOk)
             {
                 rejectCode = BuyerRejectCode.WrongRace;
-                rejectReason = $"雇主要求种族：{GetRaceDisplayName(order.RequiredUnitTypeId)}";
+                rejectReason = WildeText.Get("wilde_reason_species", GetRaceDisplayName(order.RequiredUnitTypeId));
                 ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
@@ -391,7 +391,7 @@ namespace WildeHumanMod.Operations
             if (!aliveOk)
             {
                 rejectCode = BuyerRejectCode.Dead;
-                rejectReason = "已死亡（灰字，仅可出售给同行商/职业商回收）";
+                rejectReason = WildeText.Get("wilde_reason_dead_vendor");
                 ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
@@ -399,7 +399,7 @@ namespace WildeHumanMod.Operations
             if (!contractOk)
             {
                 rejectCode = BuyerRejectCode.ContractShort;
-                rejectReason = "契约已到期，需先完成续约方可外派";
+                rejectReason = WildeText.Get("wilde_reason_expired");
                 ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
@@ -407,7 +407,7 @@ namespace WildeHumanMod.Operations
             if (!fatigueOk)
             {
                 rejectCode = BuyerRejectCode.Fatigue;
-                rejectReason = $"疲惫中（剩 {emp.FatigueDaysRemaining} 天），顾客 100% 拒单";
+                rejectReason = WildeText.Get("wilde_reason_fatigued", emp.FatigueDaysRemaining);
                 ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
@@ -415,7 +415,7 @@ namespace WildeHumanMod.Operations
             if (!injuryOk)
             {
                 rejectCode = BuyerRejectCode.Overdose;
-                rejectReason = "受伤/药物过量内伤，顾客 100% 拒单";
+                rejectReason = WildeText.Get("wilde_reason_injury");
                 ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
@@ -423,7 +423,7 @@ namespace WildeHumanMod.Operations
             if (!vitalsOk)
             {
                 rejectCode = BuyerRejectCode.Starving;
-                rejectReason = "极度饥渴（数值归 0），顾客 100% 拒单";
+                rejectReason = WildeText.Get("wilde_reason_starving");
                 ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
@@ -431,7 +431,7 @@ namespace WildeHumanMod.Operations
             if (order.SoldCount >= order.MaxEmployees)
             {
                 rejectCode = BuyerRejectCode.QuotaFull;
-                rejectReason = $"本次雇主仅需租借 {order.MaxEmployees} 人，名额已满";
+                rejectReason = WildeText.Get("wilde_reason_quota", order.MaxEmployees);
                 ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
@@ -508,7 +508,7 @@ namespace WildeHumanMod.Operations
                     if (bridge != null && !bridge.ValidateCounterUnit(emp, item, client, out string bridgeReject))
                     {
                         rejectCode = BuyerRejectCode.BridgeBlocked;
-                        rejectReason = string.IsNullOrEmpty(bridgeReject) ? "不满足特殊客户前置校验条件" : bridgeReject;
+                        rejectReason = string.IsNullOrEmpty(bridgeReject) ? WildeText.Get("wilde_reason_special") : bridgeReject;
                         ApplyRejectDialogue(client, order, rejectCode);
                         return false;
                     }
@@ -537,7 +537,7 @@ namespace WildeHumanMod.Operations
             if (validBeforeThis >= allowedOnTable)
             {
                 rejectCode = BuyerRejectCode.QuotaFull;
-                rejectReason = $"本单限租 {order.MaxEmployees} 人，台面上已有合格员工";
+                rejectReason = WildeText.Get("wilde_reason_counter_full", order.MaxEmployees);
                 ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
@@ -547,7 +547,7 @@ namespace WildeHumanMod.Operations
             if (livePrice > liveBudget)
             {
                 rejectCode = BuyerRejectCode.OverBudget;
-                rejectReason = $"超出雇主当前预算（报价 {livePrice} > 预算 {liveBudget}）";
+                rejectReason = WildeText.Get("wilde_reason_budget", livePrice, liveBudget);
                 ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
@@ -606,7 +606,7 @@ namespace WildeHumanMod.Operations
         {
             if (item != null && !item.IsTag(WildeItemIds.TagEmployeeContainer))
             {
-                rejectReason = "仅租借员工档案箱";
+                rejectReason = WildeText.Get("wilde_reason_container_only");
                 totalPrice = 0;
                 return false;
             }
@@ -649,7 +649,7 @@ namespace WildeHumanMod.Operations
                 return ok;
             }
 
-            rejectReason = "无效的外派交易";
+            rejectReason = WildeText.Get("wilde_reason_invalid_order");
             totalPrice = 0;
             return false;
         }

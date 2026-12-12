@@ -91,6 +91,9 @@ namespace WildeHumanMod.Data
         [JsonProperty("last_morning_refresh_sleep_day")]
         public int LastMorningRefreshSleepDay { get; set; } = -1;
 
+        [JsonProperty("last_nightly_pipeline_day")]
+        public int LastNightlyPipelineDay { get; set; } = -1;
+
         public void EnsureCollectionsNonNull()
         {
             PriorityList ??= new List<string>();

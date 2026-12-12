@@ -71,7 +71,7 @@ namespace WildeHumanMod.Operations
             if (emp == null)
             {
                 res.IsRejected = true;
-                res.RejectReason = "无效员工档案";
+                res.RejectReason = WildeText.Get("wilde_reason_invalid_employee");
                 return res;
             }
 
@@ -81,25 +81,25 @@ namespace WildeHumanMod.Operations
             if (emp.VisualTier == EmployeeVisualTier.Grey_Dead)
             {
                 res.IsRejected = true;
-                res.RejectReason = "已死亡（灰字，仅可出售给屠夫/职业商回收）";
+                res.RejectReason = WildeText.Get("wilde_reason_dead_specialist");
                 return res;
             }
             if (emp.IsDeployed)
             {
                 res.IsRejected = true;
-                res.RejectReason = "当前正在外派中";
+                res.RejectReason = WildeText.Get("wilde_reason_away");
                 return res;
             }
             if (emp.ContractDaysRemaining == 0)
             {
                 res.IsRejected = true;
-                res.RejectReason = "契约已到期，需先完成续约方可外派";
+                res.RejectReason = WildeText.Get("wilde_reason_expired");
                 return res;
             }
             if (emp.FatigueDaysRemaining > 0)
             {
                 res.IsRejected = true;
-                res.RejectReason = $"疲惫中（剩 {emp.FatigueDaysRemaining} 天），顾客 100% 拒单";
+                res.RejectReason = WildeText.Get("wilde_reason_fatigued", emp.FatigueDaysRemaining);
                 return res;
             }
             if (emp.HasDrugOverdoseInjury ||
@@ -107,13 +107,13 @@ namespace WildeHumanMod.Operations
                 emp.HealthConditions.Contains(HealthConditionType.DrugOverdoseInjury))
             {
                 res.IsRejected = true;
-                res.RejectReason = "受伤/药物过量内伤，顾客 100% 拒单";
+                res.RejectReason = WildeText.Get("wilde_reason_injury");
                 return res;
             }
             if (emp.HungerValue <= 0 || emp.HydrationValue <= 0)
             {
                 res.IsRejected = true;
-                res.RejectReason = "极度饥渴（数值归 0），顾客 100% 拒单";
+                res.RejectReason = WildeText.Get("wilde_reason_starving");
                 return res;
             }
 
@@ -139,7 +139,7 @@ namespace WildeHumanMod.Operations
                     {
                         float bonus = GetEffectiveTagLikedBonus(t);
                         mult += bonus;
-                        notes.Add($"喜好[{t}]+{bonus:P0}");
+                        notes.Add(WildeText.Get("wilde_quote_like", t, bonus));
                     }
                 }
             }
@@ -151,7 +151,7 @@ namespace WildeHumanMod.Operations
                     {
                         float penalty = GetEffectiveTagDislikedPenalty(t);
                         mult += penalty;
-                        notes.Add($"厌恶[{t}]{penalty:P0}");
+                        notes.Add(WildeText.Get("wilde_quote_dislike", t, penalty));
                     }
                 }
             }
@@ -159,12 +159,12 @@ namespace WildeHumanMod.Operations
             if (emp.VisualTier == EmployeeVisualTier.Green_Comfort)
             {
                 mult += bal.PricingAndEconomy.ComfortPriceBonus;
-                notes.Add($"绿字舒适+{bal.PricingAndEconomy.ComfortPriceBonus:P0}");
+                notes.Add(WildeText.Get("wilde_quote_comfort", bal.PricingAndEconomy.ComfortPriceBonus));
             }
             if (emp.HasInsomniaDebuff)
             {
                 mult += bal.LifeSupport.InsomniaPricePenalty;
-                notes.Add($"失眠体虚{bal.LifeSupport.InsomniaPricePenalty:P0}");
+                notes.Add(WildeText.Get("wilde_quote_insomnia", bal.LifeSupport.InsomniaPricePenalty));
             }
             if (emp.HealthConditions != null && emp.HealthConditions.Contains(HealthConditionType.BodyDiscomfort))
             {
@@ -176,12 +176,12 @@ namespace WildeHumanMod.Operations
             if (emp.HungerValue < hungerThirstThreshold || emp.HydrationValue < hungerThirstThreshold)
             {
                 mult += bal.PricingAndEconomy.MildHungerOrThirstPricePenalty;
-                notes.Add($"轻度饥渴{bal.PricingAndEconomy.MildHungerOrThirstPricePenalty:P0}");
+                notes.Add(WildeText.Get("wilde_quote_hunger", bal.PricingAndEconomy.MildHungerOrThirstPricePenalty));
             }
             if (emp.HasSentinelSyndrome && emp.SentinelSafeDaysRemaining <= 0)
             {
                 mult += bal.PricingAndEconomy.SentinelOverduePricePenalty;
-                notes.Add($"哨兵超期{bal.PricingAndEconomy.SentinelOverduePricePenalty:P0}");
+                notes.Add(WildeText.Get("wilde_quote_sentinel", bal.PricingAndEconomy.SentinelOverduePricePenalty));
             }
 
             float minMult = Mathf.Max(0.05f, bal.PricingAndEconomy.MinPriceMultiplier);
@@ -211,10 +211,10 @@ namespace WildeHumanMod.Operations
 
             if (actualDays < res.RequestedDays)
             {
-                notes.Add($"按剩余契约折算{actualDays}/{res.RequestedDays}天");
+                notes.Add(WildeText.Get("wilde_quote_prorated", actualDays, res.RequestedDays));
             }
 
-            res.BreakdownText = notes.Count > 0 ? string.Join("，", notes) : "标准日薪";
+            res.BreakdownText = notes.Count > 0 ? string.Join(WildeText.Get("wilde_quote_separator"), notes) : WildeText.Get("wilde_quote_base");
             return res;
         }
 
@@ -230,7 +230,7 @@ namespace WildeHumanMod.Operations
         {
             if (emp == null || quote == null || quote.IsRejected)
             {
-                feedback = quote?.RejectReason ?? "外派条件不满足。";
+                feedback = quote?.RejectReason ?? WildeText.Get("wilde_reason_unavailable");
                 return false;
             }
 
@@ -345,7 +345,7 @@ namespace WildeHumanMod.Operations
                         defectedCount++;
                         emp.PendingReturnTip = 0;
                         int fraudAmount = Math.Max(0, rec.DaysRemaining) * rec.DailyAgreedPrice;
-                        ApplyReputationPenalty(bal.ReputationPenalties.DeployedDefection, $"外派叛逃({emp.DisplayName})");
+                        ApplyReputationPenalty(bal.ReputationPenalties.DeployedDefection, WildeText.Get("wilde_rep_away_defection", emp.DisplayName));
                         WildeHumanMod.Api.VanillaSecurityBridge.CommitCrime("FRAUD", fraudAmount);
                         WildeDailyBriefing.AddLine(
                             WildeText.Get("wilde_brief_defection", emp.DisplayName, fraudAmount),
@@ -366,7 +366,7 @@ namespace WildeHumanMod.Operations
                     emp.PendingReturnTip = 0;
                     // 保持 IsDeployed=true 直到归还交接完成，避免未到店前计入在库
                     WildeStarterAndSanyeService.DropSanyeRelicIfEligible(emp);
-                    returnedNames.Add($"{emp.DisplayName}(已故)");
+                    returnedNames.Add(WildeText.Get("wilde_roster_deceased", emp.DisplayName));
                     if (!save.PendingReturns.Contains(emp.EmployeeId)) save.PendingReturns.Add(emp.EmployeeId);
                     toRemove.Add(rec);
                     continue;
@@ -402,7 +402,7 @@ namespace WildeHumanMod.Operations
                     emp.FatigueDaysRemaining += WildeDispatchEconomy.GetReturnFatigue(emp, rec.DaysTotal);
                     emp.AntiFatigueDosesThisCycle = 0;
                     SettleDeployedConsumablesAndForgery(emp, rec);
-                    returnedNames.Add(emp.VisualTier == EmployeeVisualTier.Grey_Dead ? $"{emp.DisplayName}(已故)" : emp.DisplayName);
+                    returnedNames.Add(emp.VisualTier == EmployeeVisualTier.Grey_Dead ? WildeText.Get("wilde_roster_deceased", emp.DisplayName) : emp.DisplayName);
 
                     // R2-3：小费只掷暂存，次晨归还代表到店交接时即时 AddCredit + 台词播报
                     int tip = (emp.VisualTier == EmployeeVisualTier.Grey_Dead || rec.CancelSettlementBonus)
@@ -441,7 +441,7 @@ namespace WildeHumanMod.Operations
                 return string.Empty;
             }
             return returnedNames.Count > 0
-                ? WildeText.Get("wilde_brief_returned_list", string.Join("、", returnedNames), returnedNames.Count)
+                ? WildeText.Get("wilde_brief_returned_list", string.Join(WildeText.Get("wilde_roster_separator"), returnedNames), returnedNames.Count)
                 : string.Empty;
         }
 
@@ -503,18 +503,30 @@ namespace WildeHumanMod.Operations
 
         public static string GetFactionLabel(string faction)
         {
-            if (string.Equals(faction, "FACTION_UPPER_LEVEL", StringComparison.OrdinalIgnoreCase)) return "上层区";
-            if (string.Equals(faction, "FACTION_BLACK_MARKET", StringComparison.OrdinalIgnoreCase)) return "黑市/中层";
-            if (string.Equals(faction, "FACTION_REVOLUTION", StringComparison.OrdinalIgnoreCase)) return "革命军";
-            return "下层区";
+            if (string.Equals(faction, "FACTION_UPPER_LEVEL", StringComparison.OrdinalIgnoreCase)) return WildeText.Get("wilde_faction_upper");
+            if (string.Equals(faction, "FACTION_BLACK_MARKET", StringComparison.OrdinalIgnoreCase)) return WildeText.Get("wilde_faction_market");
+            if (string.Equals(faction, "FACTION_REVOLUTION", StringComparison.OrdinalIgnoreCase)) return WildeText.Get("wilde_faction_revolution");
+            return WildeText.Get("wilde_faction_lower");
         }
 
         /// <summary>
         /// 确定性跨日 5 步结算管线（Strict Nightly Pipeline + 日报聚合）
         /// 1. 维生与能耗 -> 2. 状态与损耗衰减 -> 3. 外派事件与副产物 -> 4. 归还/5种退场与风控 -> 5. 固定开支钩子（L1 不每晚扣房租）
         /// </summary>
+        internal static bool TryBeginNightlyPipeline(WildeSaveState state, int day)
+        {
+            if (day < 0) return true;
+            if (state.LastNightlyPipelineDay == day) return false;
+            // Reserve before dispatching hooks so a nested callback cannot settle the same day.
+            state.LastNightlyPipelineDay = day;
+            WildeSaveRepository.MarkDirty();
+            return true;
+        }
+
         public static string RunDeterministicNightlyPipeline()
         {
+            if (!TryBeginNightlyPipeline(WildeSaveRepository.Current, VanillaSecurityBridge.GetCurrentDay()))
+                return string.Empty;
             WildeDailyBriefing.BeginNightlyReport();
             var hookLogs = new List<string>();
             var hooks = ModEntry.DispatchRegistry?.LifeCycleHooks;
@@ -534,7 +546,7 @@ namespace WildeHumanMod.Operations
             RunNightlyStep(2, () =>
             {
                 string s2 = WildeStarterAndSanyeService.ProcessDailySentinelSyndrome();
-                if (!string.IsNullOrEmpty(s2) && s2 != "当前无哨兵综合征超期事件。") WildeDailyBriefing.AddLine(s2);
+                if (!string.IsNullOrEmpty(s2) && s2 != WildeText.Get("wilde_sentinel_none")) WildeDailyBriefing.AddLine(s2);
                 if (hooks != null)
                 {
                     var save = WildeSaveRepository.Current;
@@ -605,7 +617,7 @@ namespace WildeHumanMod.Operations
         public static string ExecuteUnitExit(string empId, WildeHumanMod.Api.ExitOutcomeType exitType, int repPenalty = 0)
         {
             var save = WildeSaveRepository.Current;
-            if (!save.Employees.TryGetValue(empId, out var emp) || emp == null) return "未找到该员工。";
+            if (!save.Employees.TryGetValue(empId, out var emp) || emp == null) return WildeText.Get("wilde_reason_not_found");
 
             if (repPenalty > 0) ApplyReputationPenalty(repPenalty, $"{exitType}({emp.DisplayName})");
 
@@ -649,7 +661,7 @@ namespace WildeHumanMod.Operations
             WildeSaveRepository.MarkDirty();
             WildeLifeSupportService.RefreshAllDispenserVisuals();
             WildeClientOperationsService.DismissRenewalClientIfActive(empId);
-            string msg = $"[{emp.DisplayName}] 已执行退场({exitType})，声望 {(repPenalty > 0 ? $"-{repPenalty}" : "0")}。";
+            string msg = WildeText.Get("wilde_roster_exit", emp.DisplayName, exitType, repPenalty > 0 ? $"-{repPenalty}" : "0");
             WildeDailyBriefing.AddLine(msg, 0, -repPenalty);
             return msg;
         }
@@ -772,7 +784,7 @@ namespace WildeHumanMod.Operations
                         emp.VisualTier = EmployeeVisualTier.Grey_Dead;
                         emp.PendingReturnTip = 0;
                         neglectDeathNames.Add(emp.DisplayName);
-                        ApplyReputationPenalty(bal.ReputationPenalties.NeglectDeathInStore, $"在库饥渴致死({emp.DisplayName})");
+                        ApplyReputationPenalty(bal.ReputationPenalties.NeglectDeathInStore, WildeText.Get("wilde_rep_neglect", emp.DisplayName));
                         WildeStarterAndSanyeService.DropSanyeRelicIfEligible(emp, containerItem);
                         if (containerItem != null) WildeEmployeeContainerService.RefreshContainerLayoutAndVisuals(containerItem);
                         continue;
@@ -784,7 +796,7 @@ namespace WildeHumanMod.Operations
                         {
                             emp.PendingReturnTip = 0;
                             inStoreDefectNames.Add(emp.DisplayName);
-                            ApplyReputationPenalty(bal.ReputationPenalties.InStoreDefection, $"在库叛逃({emp.DisplayName})");
+                            ApplyReputationPenalty(bal.ReputationPenalties.InStoreDefection, WildeText.Get("wilde_rep_desert", emp.DisplayName));
                             SafeDestroyEmployeeContainer(containerItem);
                             save.Employees.Remove(empId);
                             save.PriorityList.Remove(empId);
@@ -808,17 +820,17 @@ namespace WildeHumanMod.Operations
             var parts = new List<string>(3);
             if (neglectDeathNames.Count > 0)
             {
-                parts.Add(WildeText.Get("wilde_brief_neglect_deaths", string.Join("、", neglectDeathNames), neglectDeathNames.Count));
+                parts.Add(WildeText.Get("wilde_brief_neglect_deaths", string.Join(WildeText.Get("wilde_roster_separator"), neglectDeathNames), neglectDeathNames.Count));
             }
             if (inStoreDefectNames.Count > 0)
             {
-                parts.Add(WildeText.Get("wilde_brief_instore_defections", string.Join("、", inStoreDefectNames), inStoreDefectNames.Count));
+                parts.Add(WildeText.Get("wilde_brief_instore_defections", string.Join(WildeText.Get("wilde_roster_separator"), inStoreDefectNames), inStoreDefectNames.Count));
             }
             if (renewalNames.Count > 0)
             {
-                parts.Add(WildeText.Get("wilde_brief_renewals_due", string.Join("、", renewalNames), renewalNames.Count));
+                parts.Add(WildeText.Get("wilde_brief_renewals_due", string.Join(WildeText.Get("wilde_roster_separator"), renewalNames), renewalNames.Count));
             }
-            return parts.Count > 0 ? string.Join("；", parts) : string.Empty;
+            return parts.Count > 0 ? string.Join(WildeText.Get("wilde_brief_separator"), parts) : string.Empty;
         }
 
         public static float ComputeDailyDefectionChance(int satisfaction, float relicReduction)
@@ -833,8 +845,8 @@ namespace WildeHumanMod.Operations
         public static string DismissEmployeeEarly(string empId)
         {
             var save = WildeSaveRepository.Current;
-            if (!save.Employees.TryGetValue(empId, out var emp) || emp == null) return "未找到该员工。";
-            if (emp.IsDeployed) return "该员工正在外派中，无法辞退。";
+            if (!save.Employees.TryGetValue(empId, out var emp) || emp == null) return WildeText.Get("wilde_reason_not_found");
+            if (emp.IsDeployed) return WildeText.Get("wilde_reason_dismiss_away");
 
             var repCfg = WildeBalanceConfig.Current.ReputationPenalties;
             float scaleDays = Mathf.Max(1f, repCfg.EarlyDismissContractScaleDays);
@@ -843,7 +855,7 @@ namespace WildeHumanMod.Operations
                 : Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(repCfg.EarlyDismissMin, repCfg.EarlyDismissMax, emp.ContractDaysRemaining / scaleDays)), repCfg.EarlyDismissMin, repCfg.EarlyDismissMax);
 
             emp.PendingReturnTip = 0;
-            ApplyReputationPenalty(penalty, $"主动提前辞退({emp.DisplayName})");
+            ApplyReputationPenalty(penalty, WildeText.Get("wilde_rep_early_dismissal", emp.DisplayName));
             ReturnRemainingItemsAndDestroyContainer(empId);
             WildeStarterAndSanyeService.DropSanyeRelicIfEligible(emp);
 
@@ -862,7 +874,7 @@ namespace WildeHumanMod.Operations
         public static string PeacefulEndContract(string empId)
         {
             var save = WildeSaveRepository.Current;
-            if (!save.Employees.TryGetValue(empId, out var emp) || emp == null) return "未找到该员工。";
+            if (!save.Employees.TryGetValue(empId, out var emp) || emp == null) return WildeText.Get("wilde_reason_not_found");
 
             emp.PendingReturnTip = 0;
             ReturnRemainingItemsAndDestroyContainer(empId);

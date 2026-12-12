@@ -371,7 +371,7 @@ namespace WildeHumanMod.Operations
         }
 
         /// <summary>
-        /// 解析单位种族/类型显示名（人类 -> "人类"；支持 L2/L3 注册的非人类物种，如性偶/伪人等）
+        /// 解析单位种族/类型显示名（人类 -> WildeText.Get("wilde_race_human")；支持 L2/L3 注册的非人类物种，如性偶/伪人等）
         /// </summary>
         public static string GetRaceDisplayName(string unitTypeId)
         {
@@ -388,7 +388,7 @@ namespace WildeHumanMod.Operations
             {
                 return def.DisplayName;
             }
-            return string.Equals(normalized, "human", StringComparison.OrdinalIgnoreCase) ? "人类" : normalized;
+            return string.Equals(normalized, "human", StringComparison.OrdinalIgnoreCase) ? WildeText.Get("wilde_race_human") : normalized;
         }
 
         private static string GetFactionShortCode(string faction)
@@ -429,7 +429,7 @@ namespace WildeHumanMod.Operations
 
             if (!useL1OrderTemplate && string.Equals(persona, "hasty", StringComparison.OrdinalIgnoreCase))
             {
-                return baseText + "|" + WildeText.Get("wilde_negot_extra_condition_hasty", string.Join("、", extraNames));
+                return baseText + "|" + WildeText.Get("wilde_negot_extra_condition_hasty", string.Join(WildeText.Get("wilde_roster_separator"), extraNames));
             }
 
             var sb = new System.Text.StringBuilder(baseText);
@@ -448,7 +448,7 @@ namespace WildeHumanMod.Operations
             string genericKeyPrefix = $"wilde_line_buyer_req_generic_{fCode}";
             string genericFallback = WildeText.HasKey($"{genericKeyPrefix}_1")
                 ? WildeText.Pick(genericKeyPrefix, 2, requestedDays)
-                : $"急活，缺人手，借个靠谱的 {requestedDays} 天。|要求在平板上。";
+                : WildeText.Get("wilde_buyer_request_fallback", requestedDays);
 
             // 1. 最高优先级：子 Mod 通过 ILaborDispatchApi.RegisterLineOverride 注册的专属台词
             if (ModEntry.DispatchRegistry != null)
@@ -575,10 +575,10 @@ namespace WildeHumanMod.Operations
 
             string genericFallbackKey = $"wilde_line_buyer_{state}_{fCode}";
             string hardcodedFallback = state == "disliked"
-                ? "我不喜欢这个人的风格，我不会给很多钱。"
+                ? WildeText.Get("wilde_buyer_disliked_fallback")
                 : (state == "liked"
-                    ? "太合我胃口了！价格我已经开在交易平板上了。"
-                    : "这位还可以，报价已经在交易平板上算好了。");
+                    ? WildeText.Get("wilde_buyer_liked_fallback")
+                    : WildeText.Get("wilde_buyer_neutral_fallback"));
 
             string factionFallback = WildeText.HasKey($"{genericFallbackKey}_1")
                 ? WildeText.Pick(genericFallbackKey, 2)

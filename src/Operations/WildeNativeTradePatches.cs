@@ -300,6 +300,11 @@ namespace WildeHumanMod.Operations
                 float scale = texture.width / rect.width;
                 if (scale <= 0 || !Mathf.Approximately(texture.height, scale * rect.height)) return;
                 texture.wrapMode = TextureWrapMode.Clamp;
+                if (scale <= 2.5f)
+                {
+                    texture.filterMode = FilterMode.Point;
+                    texture.mipMapBias = -10f;
+                }
                 display = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
                     new Vector2(__result.pivot.x / rect.width, __result.pivot.y / rect.height),
                     __result.pixelsPerUnit * scale, 0, SpriteMeshType.FullRect);
@@ -1056,7 +1061,7 @@ namespace WildeHumanMod.Operations
                 if (totalVol <= 0) return;
 
                 double purity = ChemicalProductHelper.GetPurity(__0);
-                if (purity >= ChemicalProductHelper.STREET_STANDARD_GRADE) return;
+                if (purity >= Mathf.Clamp(WildeBalanceConfig.Current.ConsumablesAndDrugs.AntiFatigueMinimumPurity, 0, 100)) return;
 
                 var targetInv = __0.parentInventory;
                 bool isOwned = GeneralHelper.IsItemOwned(__0);

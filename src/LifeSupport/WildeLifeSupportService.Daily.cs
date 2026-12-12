@@ -51,13 +51,13 @@ namespace WildeHumanMod.LifeSupport
 
             if (needyEmployees.Count == 0)
             {
-                RefreshDispenserVisual(dispenserItem, "在库全员已满饱食/水分(0耗电)");
+                RefreshDispenserVisual(dispenserItem, WildeText.Get("wilde_feed_all_full"));
                 return;
             }
 
             if (!HasValidPowerSource(binding.SlotPower, 1))
             {
-                RefreshDispenserVisual(dispenserItem, "未通电或电量不足(至少需 1kJ)");
+                RefreshDispenserVisual(dispenserItem, WildeText.Get("wilde_feed_no_power"));
                 return;
             }
 
@@ -148,7 +148,7 @@ namespace WildeHumanMod.LifeSupport
 
             if (fedCount == 0)
             {
-                RefreshDispenserVisual(dispenserItem, stoppedByPower ? "电量不足，无法启动投喂" : "维生池粮/水不足，请先装料");
+                RefreshDispenserVisual(dispenserItem, stoppedByPower ? WildeText.Get("wilde_feed_start_failed") : WildeText.Get("wilde_feed_low_supply"));
                 return;
             }
 
@@ -161,11 +161,11 @@ namespace WildeHumanMod.LifeSupport
 
             try { AudioManager.Instance?.Play3("click_vintage"); } catch { }
 
-            string tail = stoppedByPower ? "(电量耗尽中止)" : "";
-            string summary = $"喂满 {fedCount}/{needyEmployees.Count}人{tail}: -{totalKcalUsed:N0}kcal/-{totalWaterUsed:N0}mL/-{powerCost}kJ";
+            string tail = stoppedByPower ? WildeText.Get("wilde_feed_interrupted") : "";
+            string summary = WildeText.Get("wilde_feed_result", fedCount, needyEmployees.Count, tail, totalKcalUsed, totalWaterUsed, powerCost);
             RefreshDispenserVisual(dispenserItem, summary);
             RefreshAllDispenserVisuals();
-            WildeToast.Show($"[手动投喂] {summary}", RenderHandler.ColorPalette.LightCyan);
+            WildeToast.Show(WildeText.Get("wilde_feed_toast", summary), RenderHandler.ColorPalette.LightCyan);
         }
 
         /// <summary>
@@ -229,7 +229,7 @@ namespace WildeHumanMod.LifeSupport
                         continue;
                     }
 
-                    save.LifeSupportEnergyKcal = LoadFoodIntoBuffer(it, save.LifeSupportEnergyKcal, targetKcal, maxKcal);
+                    save.LifeSupportEnergyKcal = LoadFoodIntoBuffer(it, save.LifeSupportEnergyKcal, targetKcal, maxKcal, automatic: true);
                 }
             }
 
@@ -290,7 +290,7 @@ namespace WildeHumanMod.LifeSupport
         {
             var save = WildeSaveRepository.Current;
             if (!save.IsSystemUnlocked && save.Employees.Count == 0)
-                return "系统未解锁且无员工，跳过维生结算。";
+                return WildeText.Get("wilde_support_skipped");
 
             SyncPriorityListIntegrity();
 
@@ -434,11 +434,9 @@ namespace WildeHumanMod.LifeSupport
             WildeSaveRepository.MarkDirty();
             RefreshAllDispenserVisuals();
 
-            string powerNote = dispenserPowered ? $"耗电 -{powerSpent}kJ" : "发放机未通电(停止投喂!)";
-            string summary =
-                $"维生结算完成（{powerNote}）：床位 {bedAssignedCount}/{(dormCap == int.MaxValue ? "∞" : dormCap.ToString())} | " +
-                $"供粮 {fedCount} 人 / 供水 {wateredCount} 人 | 失眠触发 {insomniaTriggered} 人 | " +
-                $"剩余 {save.LifeSupportEnergyKcal:N0} kcal / {save.LifeSupportWaterMl:N0} mL";
+            string powerNote = dispenserPowered ? WildeText.Get("wilde_support_energy", powerSpent) : WildeText.Get("wilde_support_unpowered");
+            string summary = WildeText.Get("wilde_support_summary", powerNote, bedAssignedCount, dormCap == int.MaxValue ? "∞" : dormCap.ToString(),
+                fedCount, wateredCount, insomniaTriggered, save.LifeSupportEnergyKcal, save.LifeSupportWaterMl);
 
             string briefLine = (!dispenserPowered && livingInStoreCount > 0)
                 ? WildeText.Get("wilde_brief_dispenser_unpowered")
@@ -448,7 +446,7 @@ namespace WildeHumanMod.LifeSupport
                 !string.IsNullOrEmpty(briefLine) &&
                 PlayerStore.HasInstance)
             {
-                PlayerStore.Instance.AddNightLog($"[劳务维生] {briefLine}", "#683813");
+                PlayerStore.Instance.AddNightLog(WildeText.Get("wilde_support_notice", briefLine), "#683813");
             }
 
             if (WildeModSettings.DebugLogEnabled)

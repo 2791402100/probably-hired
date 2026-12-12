@@ -167,7 +167,7 @@ namespace WildeHumanMod.Operations
             var emp = new EmployeeContainerData
             {
                 EmployeeId = $"emp_{Guid.NewGuid().ToString("N").Substring(0, 8)}",
-                DisplayName = CandidateNames[UnityEngine.Random.Range(0, CandidateNames.Length)],
+                DisplayName = WildeText.Get(CandidateNames[UnityEngine.Random.Range(0, CandidateNames.Length)]),
                 PortraitKey = portraitKey,
                 CargoCategory = CargoCategory.Human,
                 UnitTypeId = "human",

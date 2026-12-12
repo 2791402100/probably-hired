@@ -69,13 +69,13 @@ namespace WildeHumanMod.LifeSupport
 
         public const string ExtKeyWaterLastBadPurity = WildeEmployeeKeys.WaterLastBadPurity;
 
-        private static float LoadFoodIntoBuffer(GameItem item, float current, float target, float capacity)
+        private static float LoadFoodIntoBuffer(GameItem item, float current, float target, float capacity, bool automatic)
         {
             if (current >= target || item == null || item.unitCount <= 0) return current;
             float calories = EstimateFoodKcal(item);
             if (calories <= 0f) return current;
 
-            while (current < target)
+            while (current < target && (!automatic || capacity - current >= calories))
             {
                 bool lastUnit = item.unitCount <= 1;
                 WildeEmployeeContainerService.RemoveConsumableAfterUse(item);
@@ -89,7 +89,7 @@ namespace WildeHumanMod.LifeSupport
         {
             if (hopper?.childItems == null || hopper.childItems.Count == 0)
             {
-                RefreshDispenserVisual(dispenserItem, "储料仓为空");
+                RefreshDispenserVisual(dispenserItem, WildeText.Get("wilde_hopper_empty"));
                 return;
             }
 
@@ -134,7 +134,7 @@ namespace WildeHumanMod.LifeSupport
                 if (IsConvertibleFood(it))
                 {
                     float previous = curKcal;
-                    curKcal = LoadFoodIntoBuffer(it, curKcal, maxKcal, maxKcal);
+                    curKcal = LoadFoodIntoBuffer(it, curKcal, maxKcal, maxKcal, automatic: false);
                     addedKcal += curKcal - previous;
                     if (curKcal >= maxKcal) hitFoodCap = true;
                     continue;
@@ -165,8 +165,8 @@ namespace WildeHumanMod.LifeSupport
                 save.LifeSupportEnergyKcal = curKcal;
                 WildeSaveRepository.MarkDirty();
 
-                string capHint = (hitFoodCap || hitWaterCap) ? "(已达上限)" : "";
-                string note = $"装料完成{capHint}: +{addedKcal:N0}kcal / +{addedWaterMl:N0}mL";
+                string capHint = (hitFoodCap || hitWaterCap) ? WildeText.Get("wilde_hopper_limit") : "";
+                string note = WildeText.Get("wilde_hopper_loaded", capHint, addedKcal, addedWaterMl);
                 RefreshDispenserVisual(dispenserItem, note);
                 RefreshAllDispenserVisuals();
 
@@ -180,7 +180,7 @@ namespace WildeHumanMod.LifeSupport
             }
             else
             {
-                string note = (hitFoodCap || hitWaterCap) ? "储料池已满(可用电子元件升级扩容)" : "无可提取的食物或饮水";
+                string note = (hitFoodCap || hitWaterCap) ? WildeText.Get("wilde_hopper_full") : WildeText.Get("wilde_hopper_no_supply");
                 RefreshDispenserVisual(dispenserItem, note);
             }
         }

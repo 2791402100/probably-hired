@@ -520,6 +520,7 @@ namespace WildeHumanMod.Items
                         it.flavorText = WildeText.Get("wilde_item_anti_fatigue_drug_flavor");
                         break;
                     case WildeItemIds.AntiFatigueLite:
+                        NormalizeSavedAntiFatigueLite(it);
                         it.name = WildeText.Get("wilde_item_anti_fatigue_lite_name");
                         it.shortDescription = WildeText.Get("wilde_item_anti_fatigue_lite_desc");
                         it.flavorText = WildeText.Get("wilde_item_anti_fatigue_lite_flavor");
@@ -640,6 +641,15 @@ namespace WildeHumanMod.Items
             );
             try { AudioHelper.InitFoodAudio(item); } catch { }
             return item;
+        }
+
+        internal static void NormalizeSavedAntiFatigueLite(GameItem item)
+        {
+            if (item == null || item.identifier != WildeItemIds.AntiFatigueLite) return;
+            long price = Math.Max(1, WildeBalanceConfig.Current.ConsumablesAndDrugs.AntiFatigueLitePrice);
+            if (item.unitValue == 50) item.unitValue = price;
+            if (item.unitBaseValue == 50) item.unitBaseValue = price;
+            if (item.backupUnitValue == 50) item.backupUnitValue = price;
         }
 
         internal static void NormalizeSavedNutritionPack(GameItem item)
