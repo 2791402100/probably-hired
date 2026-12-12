@@ -245,6 +245,59 @@ namespace WildeHumanMod.Story
             {
                 GrantStarterPack(showNotification: true);
             }
+            else if (!save.CultivationGuideDelivered)
+            {
+                DeliverCultivationGuide(preferMainInventory: false);
+            }
+        }
+
+        public static bool DeliverCultivationGuide(bool preferMainInventory = false)
+        {
+            var save = WildeSaveRepository.Current;
+            if (save == null || save.CultivationGuideDelivered) return false;
+            try
+            {
+                var emporium = EmporiumEntry.Instance;
+                if (emporium == null) return false;
+
+                var note = DirectoryMaster.Item("tutorial_page");
+                if (note == null) return false;
+
+                string title = WildeText.Get("wilde_cultivation_guide_title");
+                string body = WildeText.JoinPipeForLabel(WildeText.Get("wilde_cultivation_guide_body"));
+                string sig = WildeText.Get("wilde_cultivation_guide_sig");
+                IntelHelper.InitTutorialPage(note, title, body, sig);
+                note.name = title;
+                ModHelper.SetItemOwnerShip(note, true);
+
+                if (preferMainInventory)
+                {
+                    if (emporium.invElement != null) GraphUtils.EmporiumTryAdd(emporium.invElement, note);
+                    if (note.parentInventory == null && emporium.backInvinvElement != null) GraphUtils.EmporiumTryAdd(emporium.backInvinvElement, note);
+                    if (note.parentInventory == null) ModHelper.MoveItemToFrontCounter(note);
+                }
+                else
+                {
+                    if (emporium.backInvinvElement != null) GraphUtils.EmporiumTryAdd(emporium.backInvinvElement, note);
+                    if (note.parentInventory == null && emporium.invElement != null) GraphUtils.EmporiumTryAdd(emporium.invElement, note);
+                    if (note.parentInventory == null) ModHelper.MoveItemToFrontCounter(note);
+                }
+
+                if (note.parentInventory == null)
+                {
+                    note.Destroy();
+                    return false;
+                }
+
+                save.CultivationGuideDelivered = true;
+                WildeSaveRepository.MarkDirty();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[{ModEntry.ModDisplayName}] 发放《员工培育手册》纸条异常: {ex.Message}");
+                return false;
+            }
         }
 
         private static int GetStarterNutritionPackCount()
@@ -329,6 +382,12 @@ namespace WildeHumanMod.Story
                 {
                     Debug.LogWarning($"[{ModEntry.ModDisplayName}] 发放启动电池失败: {ex.Message}");
                 }
+            }
+
+            // 随启动物资同步发放通俗版《员工培育手册》引导纸条
+            if (DeliverCultivationGuide(preferMainInventory))
+            {
+                spawned++;
             }
 
             return spawned;
@@ -581,6 +640,28 @@ namespace WildeHumanMod.Story
                 save.SanyeQueuedDay = 0;
                 DismissSanye(activeClient);
                 return null;
+            }
+            // 三叶入职自带 1 支免疫宁（绿针），优先塞入其个人补给槽，满则兜底放到前台/仓库
+            try
+            {
+                var greenNeedle = ModHelper.SpawnItem(WildeItemIds.VanillaImmunivaxInjector);
+                if (greenNeedle != null)
+                {
+                    ModHelper.SetItemOwnerShip(greenNeedle, true);
+                    if (!WildeEmployeeContainerService.TryPlaceItemInSupplySlot(container, greenNeedle))
+                    {
+                        ModHelper.MoveItemToFrontCounter(greenNeedle);
+                        if (greenNeedle.parentInventory == null && EmporiumEntry.Instance?.invElement != null)
+                        {
+                            GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, greenNeedle);
+                        }
+                    }
+                    WildeEmployeeContainerService.RefreshContainerLayoutAndVisuals(container);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[{ModEntry.ModDisplayName}] 发放三叶随身绿针警告: {ex.Message}");
             }
             save.SanyeSpawned = true;
             save.IsSystemUnlocked = true;

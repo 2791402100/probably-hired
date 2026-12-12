@@ -129,6 +129,37 @@ namespace WildeHumanMod.Employees
         }
 
         /// <summary>
+        /// 向员工容器自带的个人补给槽/小皮箱塞入物品（如三叶入职自带绿针），失败返回 false
+        /// </summary>
+        public static bool TryPlaceItemInSupplySlot(GameItem containerItem, GameItem item)
+        {
+            if (containerItem == null || item == null) return false;
+            try
+            {
+                if (UiBindings.TryGetValue(containerItem, out var b) && b != null)
+                {
+                    if (b.SlotSupply1 != null && b.SlotSupply1.childItem == null)
+                    {
+                        GraphUtils.TryAcceptAll(b.SlotSupply1, item);
+                        if (item.parentInventory != null) return true;
+                    }
+                    if (b.SlotSupply2 != null && b.SlotSupply2.childItem == null)
+                    {
+                        GraphUtils.TryAcceptAll(b.SlotSupply2, item);
+                        if (item.parentInventory != null) return true;
+                    }
+                    if (b.BriefcaseGrid != null)
+                    {
+                        GraphUtils.TryAcceptAll(b.BriefcaseGrid, item);
+                        if (item.parentInventory != null) return true;
+                    }
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        /// <summary>
         /// 获取员工容器内部全部子槽位中的物品（兼容单槽 + 小皮箱网格）
         /// </summary>
         public static List<GameItem> GetAllInnerItems(GameItem containerItem)

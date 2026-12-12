@@ -740,7 +740,7 @@ namespace WildeHumanMod.Operations
                         : (string.IsNullOrEmpty(order.LikedTag) ? new List<string>() : new List<string> { order.LikedTag });
                     string untriggeredText = WildeText.Get("wilde_negot_safe");
 
-                    if (reqTags.Count > 1)
+                    if (reqTags.Count > 1 || (order.UseL1OrderTemplate && reqTags.Count >= 1))
                     {
                         int maxShow = Math.Min(3, reqTags.Count);
                         bool anyLikedHit = false;
@@ -766,7 +766,10 @@ namespace WildeHumanMod.Operations
                             float tagBonus = WildePricingAndDeploymentService.GetEffectiveTagLikedBonus(reqTag);
                             string bonusText = tagBonus >= 0f ? $"+{tagBonus:P0}" : $"{tagBonus:P0}";
                             bool hit = hasEmp && WildeHumanMod.Config.WildeDimensionConfig.DoesEmployeeMatchPreferredTag(focusEmp.Tags, reqTag);
-                            string leftText = WildeText.Get("wilde_negot_req_tag", tagCn);
+                            bool isHardTag = order.RequireAtLeastOneLikedTag || order.IsMultiConditionTagRequired(reqTag);
+                            string leftText = isHardTag
+                                ? WildeText.Get("wilde_negot_req_tag", tagCn)
+                                : WildeText.Get("wilde_negot_liked_bonus_only", tagCn);
                             bool missed = hasEmp && !hit;
                             bool hardMiss = missed && (order.RequireAtLeastOneLikedTag
                                 ? !anyLikedHit

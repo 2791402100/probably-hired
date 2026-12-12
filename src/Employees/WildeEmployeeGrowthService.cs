@@ -141,5 +141,46 @@ namespace WildeHumanMod.Employees
             if (!wrap || parts.Count < 4) return string.Join("  ", parts);
             return string.Join("  ", parts.GetRange(0, 3)) + "\n" + string.Join("  ", parts.GetRange(3, parts.Count - 3));
         }
+
+        internal static string FormatDimensionStampText(EmployeeContainerData emp, string tagId, string displayName)
+        {
+            if (emp == null || string.IsNullOrEmpty(tagId)) return displayName;
+            string canonical = WildeTagPoolConfig.ResolveAlias(tagId);
+            if (!WildeDimensionConfig.TryGetDimensionAndTierByTagId(canonical, out _, out _, out var dim, out _) || dim == null)
+                return displayName;
+
+            int val = WildeEmployeeProfileService.GetRawDimensionValue(emp, dim);
+            int next = val < 26 ? 26 : val < 71 ? 71 : val < 91 ? 91 : 100;
+            return val >= 100 ? $"{displayName} 100" : $"{displayName} {val}/{next}";
+        }
+
+        internal static string BuildDimensionStampTooltip(EmployeeContainerData emp, string tagId, string baseTooltip)
+        {
+            if (emp == null || string.IsNullOrEmpty(tagId)) return baseTooltip;
+            string canonical = WildeTagPoolConfig.ResolveAlias(tagId);
+            if (!WildeDimensionConfig.TryGetDimensionAndTierByTagId(canonical, out _, out _, out var dim, out _) || dim == null)
+                return baseTooltip;
+
+            int val = WildeEmployeeProfileService.GetRawDimensionValue(emp, dim);
+            int next = val < 26 ? 26 : val < 71 ? 71 : val < 91 ? 91 : 100;
+            string line;
+            if (val >= 100)
+            {
+                line = WildeText.Get("wilde_stamp_growth_max");
+            }
+            else if (!Natural(dim.DimensionId))
+            {
+                line = WildeText.Get("wilde_stamp_growth_appearance", val, next);
+            }
+            else if (val >= Math.Min(90, Rules.NaturalGrowthCap))
+            {
+                line = WildeText.Get("wilde_stamp_growth_bottleneck", val, next);
+            }
+            else
+            {
+                line = WildeText.Get("wilde_stamp_growth_normal", val, next, Math.Max(0, next - val));
+            }
+            return string.IsNullOrEmpty(baseTooltip) ? line : $"{baseTooltip}\n{line}";
+        }
     }
 }

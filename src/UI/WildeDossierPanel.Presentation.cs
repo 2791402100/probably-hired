@@ -515,13 +515,16 @@ namespace WildeHumanMod.UI
                         if (string.Equals(td.Category, "aftercare", StringComparison.OrdinalIgnoreCase)) continue;
                         isFlaw = !td.CanBeLiked && td.CanBeDisliked;
                     }
-                    string tagName = WildeClientOperationsService.GetTagDisplayName(tagId);
+                    string tagName = WildeEmployeeGrowthService.FormatDimensionStampText(
+                        emp, tagId, WildeClientOperationsService.GetTagDisplayName(tagId));
+                    string tagTip = WildeEmployeeGrowthService.BuildDimensionStampTooltip(
+                        emp, tagId, WildeTagPoolConfig.BuildTagTooltip(tagId));
                     stamps.Add(new DossierStampEntry
                     {
                         Text = tagName,
                         Color = isFlaw ? ColStampOrange : ColStampCyan,
                         SortPriority = isFlaw ? 1 : 2,
-                        Tooltip = WildeTagPoolConfig.BuildTagTooltip(tagId)
+                        Tooltip = tagTip
                     });
                 }
             }

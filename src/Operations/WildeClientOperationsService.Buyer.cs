@@ -473,9 +473,9 @@ namespace WildeHumanMod.Operations
                 return false;
             }
 
-            // L1-2B：单条件保持软性；L2 启用 RequireAtLeastOneLikedTag 时至少命中 1 条即可；L1 多条件只硬校验维度。
+            // L1 订单固定硬校验维度要求、软性特征仅加成不拒单；L2 启用 RequireAtLeastOneLikedTag 时至少命中 1 条即可。
             var reqLikedTags = GetEffectiveOrderLikedTags(order);
-            if (reqLikedTags.Count > 1)
+            if (reqLikedTags.Count > 1 || (order.UseL1OrderTemplate && reqLikedTags.Count >= 1))
             {
                 var empTags = emp.Tags ?? new List<string>();
                 if (order.RequireAtLeastOneLikedTag)

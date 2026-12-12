@@ -48,7 +48,7 @@
     "high_energy_pack_kcal": 3000,
     "starter_pack_total_kcal": 9000,
     "starter_battery_charge_kj": 50,
-    "starter_water_ration_count": 2,
+    "starter_water_ration_count": 3,
     "hunger_drop_per_unfed_day": 15,
     "hydration_drop_per_unwatered_day": 25,
     "dorm_lv1_capacity": 10,

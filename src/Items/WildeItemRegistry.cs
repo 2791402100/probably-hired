@@ -255,7 +255,7 @@ namespace WildeHumanMod.Items
         {
             var cfg = WildeGrowthConfig.Current;
             string id = cabinet ? WildeItemIds.AutoCareCabinet : WildeItemIds.EvacBeacon;
-            var item = CreateBaseItem(dir, cabinet ? "wilde_starter_storage" : "wilde_dossier_icon_heart",
+            var item = CreateBaseItem(dir, cabinet ? "wilde_starter_storage" : WildeItemIds.EvacBeacon,
                 WildeText.Get(id + "_name"), WildeText.Get(id + "_desc"), WildeText.Get(id + "_flavor"),
                 Math.Max(1, cabinet ? cfg.CabinetPrice : cfg.BeaconPrice), cabinet ? "MACHINE" : "TOOL", id);
             int side = cabinet ? 2 : 1;

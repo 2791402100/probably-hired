@@ -17,7 +17,7 @@ namespace WildeHumanMod.Config
     public class WildeTagPoolConfig
     {
         public const string RelativeConfigPath = "config/wilde_tags.json";
-        public const string CurrentSchemaVersion = "1.1.0";
+        public const string CurrentSchemaVersion = "1.2.0";
 
         [JsonProperty("version")]
         public string Version { get; set; } = CurrentSchemaVersion;
@@ -47,6 +47,7 @@ namespace WildeHumanMod.Config
                     if (parsed != null && parsed.Tags != null && parsed.Tags.Count > 0)
                     {
                         parsed.EnsureNonNull();
+                        parsed.MergeMissingDefaultTraits();
                         Current = parsed;
                         if (WildeModSettings.DebugLogEnabled)
                         {
@@ -239,29 +240,58 @@ namespace WildeHumanMod.Config
                     BuildL1Tag("tidy", "细致整洁", "professional", 1.0f, 1.0f, true, true, 0.20f, -0.25f, new[] { "clumsy" },
                         llLike: 0.8f, bmLike: 0.8f, ulLike: 2.0f, revLike: 1.0f,
                         llDislike: 1.2f, bmDislike: 1.0f, ulDislike: 0.5f, revDislike: 1.0f),
-                    BuildL1Tag("tech_handy", "懂点机械", "professional", 1.0f, 0.9f, true, true, 0.22f, -0.25f, null,
+                    BuildL1Tag("tech_handy", "懂点机械", "professional", 1.0f, 0.9f, true, true, 0.22f, -0.25f, new[] { "technophobe" },
                         llLike: 1.8f, bmLike: 1.5f, ulLike: 0.6f, revLike: 1.9f,
                         llDislike: 0.6f, bmDislike: 0.7f, ulDislike: 1.2f, revDislike: 0.5f),
-                    BuildL1Tag("discreet", "口风严实", "temperament", 1.1f, 0.9f, true, true, 0.25f, -0.25f, new[] { "talkative" },
+                    BuildL1Tag("discreet", "口风严实", "temperament", 1.1f, 0.9f, true, true, 0.25f, -0.25f, new[] { "talkative", "loudmouth" },
                         llLike: 0.7f, bmLike: 2.4f, ulLike: 1.5f, revLike: 2.2f,
                         llDislike: 0.9f, bmDislike: 0.3f, ulDislike: 0.7f, revDislike: 0.4f),
-                    BuildL1Tag("gentle", "温和耐心", "temperament", 1.0f, 1.0f, true, true, 0.20f, -0.25f, null,
+                    BuildL1Tag("gentle", "温和耐心", "temperament", 1.0f, 1.0f, true, true, 0.20f, -0.25f, new[] { "impatient" },
                         llLike: 1.0f, bmLike: 0.5f, ulLike: 1.6f, revLike: 1.2f,
                         llDislike: 1.0f, bmDislike: 1.5f, ulDislike: 0.6f, revDislike: 0.9f),
-                    BuildL1Tag("punctual", "守时守信", "temperament", 1.0f, 1.0f, true, true, 0.20f, -0.25f, null,
+                    BuildL1Tag("punctual", "守时守信", "temperament", 1.0f, 1.0f, true, true, 0.20f, -0.25f, new[] { "unpunctual" },
                         llLike: 1.2f, bmLike: 1.4f, ulLike: 1.4f, revLike: 1.6f,
                         llDislike: 0.8f, bmDislike: 0.6f, ulDislike: 0.7f, revDislike: 0.5f),
-                    // 3 个纯负面特质（CanBeLiked = false，专供厌恶压价池与“带瑕疵低价签”经济纹理）
+                    // 3 个旧版瑕疵（兼容旧档迁移保留）
                     BuildL1FlawTag("talkative", "话多嘴碎", 1.2f, 0.55f, -0.30f, new[] { "discreet" },
                         llDislike: 1.1f, bmDislike: 2.5f, ulDislike: 1.9f, revDislike: 2.3f),
                     BuildL1FlawTag("clumsy", "毛手毛脚", 1.2f, 0.55f, -0.30f, new[] { "tidy" },
                         llDislike: 1.4f, bmDislike: 1.3f, ulDislike: 2.4f, revDislike: 1.5f),
                     BuildL1FlawTag("sluggish", "拖沓磨蹭", 1.2f, 0.55f, -0.25f, new[] { "efficient" },
-                        llDislike: 2.1f, bmDislike: 1.7f, ulDislike: 1.5f, revDislike: 1.9f)
+                        llDislike: 2.1f, bmDislike: 1.7f, ulDislike: 1.5f, revDislike: 1.9f),
+                    // 5 个活跃 L1 瑕疵特征（供求职者瑕疵与雇主特征厌恶池使用，绝不与五维混抽）
+                    BuildL1FlawTag("unpunctual", "不守时间", 1.2f, 0.45f, -0.25f, new[] { "punctual" },
+                        llDislike: 1.8f, bmDislike: 1.6f, ulDislike: 1.7f, revDislike: 2.0f),
+                    BuildL1FlawTag("loudmouth", "大嘴巴", 1.2f, 0.45f, -0.25f, new[] { "discreet" },
+                        llDislike: 1.0f, bmDislike: 2.5f, ulDislike: 1.8f, revDislike: 2.3f),
+                    BuildL1FlawTag("impatient", "性子急躁", 1.1f, 0.45f, -0.20f, new[] { "gentle" },
+                        llDislike: 1.2f, bmDislike: 1.1f, ulDislike: 2.1f, revDislike: 1.3f),
+                    BuildL1FlawTag("technophobe", "机器盲", 1.1f, 0.45f, -0.25f, new[] { "tech_handy" },
+                        llDislike: 1.9f, bmDislike: 1.5f, ulDislike: 0.9f, revDislike: 1.8f),
+                    BuildL1FlawTag("picky", "挑三拣四", 1.0f, 0.40f, -0.20f, null,
+                        llDislike: 1.7f, bmDislike: 1.4f, ulDislike: 1.3f, revDislike: 1.6f)
                 }
             };
             cfg.EnsureNonNull();
             return cfg;
+        }
+
+        private void MergeMissingDefaultTraits()
+        {
+            var defaults = CreateDefault();
+            var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < Tags.Count; i++)
+            {
+                if (!string.IsNullOrWhiteSpace(Tags[i]?.TagId)) existing.Add(Tags[i].TagId);
+            }
+            for (int i = 0; i < defaults.Tags.Count; i++)
+            {
+                var def = defaults.Tags[i];
+                if (def != null && !string.IsNullOrWhiteSpace(def.TagId) && existing.Add(def.TagId))
+                {
+                    Tags.Add(def);
+                }
+            }
         }
 
         private static TagConfigEntry BuildL1Tag(

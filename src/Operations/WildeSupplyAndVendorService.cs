@@ -204,8 +204,8 @@ namespace WildeHumanMod.Operations
                 bool ownsCabinet = allOwnedItems?.Exists(it => it?.identifier == WildeItemIds.AutoCareCabinet) == true ||
                     WildeLifeSupportService.FindAllStoreItemsWithTag(WildeItemIds.AutoCareCabinet).Count > 0;
                 if (!ownsCabinet)
-                    PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.AutoCareCabinet, false, false, true, 0);
-                PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.EvacBeacon, false, false, true, 0);
+                    SafeTryAddDirectSellingItemToTable(WildeItemIds.AutoCareCabinet, "Dr.Jackson");
+                SafeTryAddDirectSellingItemToTable(WildeItemIds.EvacBeacon, "Dr.Jackson");
                 bool alreadyOwnsDispenser = false;
                 if (allOwnedItems != null)
                 {
@@ -333,6 +333,19 @@ namespace WildeHumanMod.Operations
             return client;
         }
 
+        private static void SafeTryAddDirectSellingItemToTable(string itemId, string vendorContext)
+        {
+            if (string.IsNullOrWhiteSpace(itemId) || !PlayerStore.HasInstance || PlayerStore.Instance == null) return;
+            try
+            {
+                PlayerStore.Instance.TryAddDirectSellingItemToTable(itemId, false, false, true, 0);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[{ModEntry.ModDisplayName}] {vendorContext} 摆放商品 '{itemId}' 失败，已跳过继续摆放其余商品: {ex.Message}");
+            }
+        }
+
         private static void PlacePeerMerchantStockOnTable()
         {
             if (!PlayerStore.HasInstance || PlayerStore.Instance == null) return;
@@ -340,7 +353,7 @@ namespace WildeHumanMod.Operations
             try
             {
                 if (UnityEngine.Random.value < Mathf.Clamp01(WildeGrowthConfig.Current.PeerBeaconChance))
-                    PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.EvacBeacon, false, false, true, 0);
+                    SafeTryAddDirectSellingItemToTable(WildeItemIds.EvacBeacon, "同行商人");
                 var stockList = WildeBalanceConfig.Current.Operations.PeerMerchantStock;
                 if (stockList != null)
                 {
@@ -355,7 +368,7 @@ namespace WildeHumanMod.Operations
                         int count = minC == maxC ? minC : UnityEngine.Random.Range(minC, maxC + 1);
                         for (int n = 0; n < count; n++)
                         {
-                            PlayerStore.Instance.TryAddDirectSellingItemToTable(entry.ItemId, false, false, true, 0);
+                            SafeTryAddDirectSellingItemToTable(entry.ItemId, "同行商人");
                         }
                     }
                 }
@@ -397,7 +410,7 @@ namespace WildeHumanMod.Operations
                         string chosenId = candidates[pickIdx];
                         candidates[pickIdx] = candidates[k];
                         candidates[k] = chosenId;
-                        PlayerStore.Instance.TryAddDirectSellingItemToTable(chosenId, false, false, true, 0);
+                        SafeTryAddDirectSellingItemToTable(chosenId, "同行商人");
                     }
                 }
 
@@ -410,7 +423,7 @@ namespace WildeHumanMod.Operations
                         if (ext.UnlockCondition != null && !ext.UnlockCondition()) continue;
                         if (UnityEngine.Random.value < ext.Chance)
                         {
-                            PlayerStore.Instance.TryAddDirectSellingItemToTable(ext.ItemId, false, false, true, 0);
+                            SafeTryAddDirectSellingItemToTable(ext.ItemId, "同行商人");
                         }
                     }
                 }

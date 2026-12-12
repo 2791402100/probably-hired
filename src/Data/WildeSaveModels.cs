@@ -27,6 +27,9 @@ namespace WildeHumanMod.Data
         [JsonProperty("starter_pack_granted")]
         public bool StarterPackGranted { get; set; }
 
+        [JsonProperty("cultivation_guide_delivered")]
+        public bool CultivationGuideDelivered { get; set; }
+
         // The native customer queue is rebuilt on load. Only completed adoption is persistent.
         [JsonIgnore]
         public int SanyeQueuedDay { get; set; }

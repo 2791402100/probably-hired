@@ -180,7 +180,7 @@ namespace WildeHumanMod.Operations
             if (defs.Count == 0) return likedResult;
 
             HashSet<string> configuredTraitIds = null;
-            if (useL1OrderTemplate && desiredCount > 1 && WildeTagPoolConfig.Current?.Tags != null)
+            if (useL1OrderTemplate && WildeTagPoolConfig.Current?.Tags != null)
             {
                 configuredTraitIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var entry in WildeTagPoolConfig.Current.Tags)
@@ -189,23 +189,33 @@ namespace WildeHumanMod.Operations
                 }
             }
 
+            // L1 订单固定拆为：1 个硬性维度要求（按人脉封顶档位避免初期卡死）+ 至少 1 个软性特征偏好（仅加成不拒单）
+            int maxDimTierForL1 = ministryTier <= 1 ? 1 : (ministryTier == 2 ? 2 : 3);
             var likePool = new List<DispatchTagDefinition>();
+            var fallbackDimPool = new List<DispatchTagDefinition>();
             var traitPool = new List<DispatchTagDefinition>();
             for (int i = 0; i < defs.Count; i++)
             {
                 var d = defs[i];
                 if (d == null || !d.CanBeLiked) continue;
                 if (WildeDimensionConfig.IsMigratedLegacyTag(d.TagId)) continue;
-                if (!useL1OrderTemplate || WildeDimensionConfig.TryGetDimensionTierIndex(d.TagId, out _, out _))
+                if (!useL1OrderTemplate)
                 {
                     likePool.Add(d);
                 }
-                else if (configuredTraitIds?.Contains(d.TagId) == true &&
-                         !string.Equals(d.Category, WildeEquipmentConfig.EquipmentCategory, StringComparison.OrdinalIgnoreCase))
+                else if (WildeDimensionConfig.TryGetDimensionTierIndex(d.TagId, out _, out int dimTierIdx))
+                {
+                    fallbackDimPool.Add(d);
+                    if (dimTierIdx >= 1 && dimTierIdx <= maxDimTierForL1) likePool.Add(d);
+                }
+                else if ((configuredTraitIds == null || configuredTraitIds.Contains(d.TagId)) &&
+                         !string.Equals(d.Category, WildeEquipmentConfig.EquipmentCategory, StringComparison.OrdinalIgnoreCase) &&
+                         !string.Equals(d.Category, "flaw", StringComparison.OrdinalIgnoreCase))
                 {
                     traitPool.Add(d);
                 }
             }
+            if (useL1OrderTemplate && likePool.Count == 0) likePool = fallbackDimPool;
 
             // 人脉 3：L1 仅对维度池计算高档阈值；共用入口保留原池及权重。
             float highTierThreshold = float.MaxValue;
@@ -223,9 +233,9 @@ namespace WildeHumanMod.Operations
                 highTierThreshold = bonuses[Math.Min(cutoffIdx, bonuses.Count - 1)];
             }
 
-            var chosenDefs = new List<DispatchTagDefinition>(Math.Max(1, desiredCount));
+            int targetCount = useL1OrderTemplate ? Math.Max(2, desiredCount) : Math.Max(1, desiredCount);
+            var chosenDefs = new List<DispatchTagDefinition>(targetCount);
             var workingPool = new List<DispatchTagDefinition>(likePool);
-            int targetCount = Math.Max(1, desiredCount);
 
             for (int c = 0; c < targetCount && workingPool.Count > 0; c++)
             {
@@ -250,8 +260,8 @@ namespace WildeHumanMod.Operations
                 chosenDefs.Add(picked);
                 likedResult.Add(picked.TagId);
 
-                // L1 第一条固定从维度池抽取；其余改从固有特质池抽，不回补维度。
-                if (useL1OrderTemplate && c == 0) workingPool = traitPool;
+                // L1 第一条固定从维度池抽取（硬要求）；后续改从正面特征池抽取（软偏好仅加成），不回补维度。
+                if (useL1OrderTemplate && c == 0) workingPool = new List<DispatchTagDefinition>(traitPool);
                 workingPool.RemoveAll(cand =>
                     cand == null ||
                     string.Equals(cand.TagId, picked.TagId, StringComparison.OrdinalIgnoreCase) ||
@@ -259,6 +269,7 @@ namespace WildeHumanMod.Operations
             }
 
             var dislikePool = new List<DispatchTagDefinition>();
+            var fallbackDislikePool = new List<DispatchTagDefinition>();
             for (int i = 0; i < defs.Count; i++)
             {
                 var d = defs[i];
@@ -273,8 +284,17 @@ namespace WildeHumanMod.Operations
                         break;
                     }
                 }
-                if (!inLiked) dislikePool.Add(d);
+                if (inLiked) continue;
+                fallbackDislikePool.Add(d);
+                if (useL1OrderTemplate)
+                {
+                    // L1 厌恶固定只从特征/瑕疵池抽取，严禁再抽维度或装备
+                    if (WildeDimensionConfig.TryGetDimensionTierIndex(d.TagId, out _, out _)) continue;
+                    if (string.Equals(d.Category, WildeEquipmentConfig.EquipmentCategory, StringComparison.OrdinalIgnoreCase)) continue;
+                }
+                dislikePool.Add(d);
             }
+            if (dislikePool.Count == 0) dislikePool = fallbackDislikePool;
 
             var dislikedDef = PickWeightedTag(dislikePool, d =>
             {
@@ -292,7 +312,8 @@ namespace WildeHumanMod.Operations
                     }
                 }
                 float oppBoost = hasOpp ? 1.5f : 1.0f;
-                return Mathf.Max(0.01f, d.PoolWeight * fMult * oppBoost);
+                float flawBoost = (useL1OrderTemplate && string.Equals(d.Category, "flaw", StringComparison.OrdinalIgnoreCase)) ? 2.5f : 1.0f;
+                return Mathf.Max(0.01f, d.PoolWeight * fMult * oppBoost * flawBoost);
             });
             if (dislikedDef != null) dislikedTag = dislikedDef.TagId;
 

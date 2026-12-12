@@ -156,6 +156,7 @@ namespace WildeHumanMod.Config
             ReplaceOldDefault(root["life_support"] as JObject, "manual_feed_water_ml_per_100_hydration", 3000m, 1250m);
             ReplaceOldDefault(root["life_support"] as JObject, "high_energy_pack_kcal", 10000m, 3000m);
             ReplaceOldDefault(root["life_support"] as JObject, "starter_pack_total_kcal", 30000m, 9000m);
+            ReplaceOldDefault(root["life_support"] as JObject, "starter_water_ration_count", 2m, 3m);
             ReplaceOldDefault(root["pricing_and_economy"] as JObject, "unified_human_daily_price", 65m, 75m);
             ReplaceOldDefault(root["consumables_and_drugs"] as JObject, "anti_fatigue_lite_price", 50m, 48m);
             ReplaceOldDefault(root["consumables_and_drugs"] as JObject, "anti_fatigue_reduction_days", 1m, 2m);
@@ -385,7 +386,7 @@ namespace WildeHumanMod.Config
         public int StarterBatteryChargeKj { get; set; } = 50;
 
         [JsonProperty("starter_water_ration_count")]
-        public int StarterWaterRationCount { get; set; } = 2;
+        public int StarterWaterRationCount { get; set; } = 3;
 
         [JsonProperty("hunger_drop_per_unfed_day")]
         public int HungerDropPerUnfedDay { get; set; } = 15;
