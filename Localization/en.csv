@@ -1122,3 +1122,10 @@ wilde_auto_care_cabinet_flavor,"Each electronic part adds one level of storage, 
 wilde_cabinet_supply,"Care supplies"
 wilde_cabinet_expanded,"Care cabinet upgraded to level {0}. Capacity {1}×{2}."
 wilde_cabinet_report,"Automatic care for {0} staff · Used {1} · {2} supplies left"
+wilde_group_order_title,{0} [{1}-Person Group]
+wilde_group_order_request,Need a {0}-person team for {1} days with a +{2:P0} group bonus. Put your best folks on the counter!
+wilde_group_order_bonus,{0}-Person Group +{1:P0}
+wilde_group_order_rep_log,[Group Order] Delivered {0}-person team to {1}: bonus reputation +{2}.
+wilde_tip_sign_synergy,Staff {0} | Guaranteed 1 / 2nd Order {1}% / 3rd Order {2}%
+wilde_tip_sign_synergy_shared,Shared Dual-Sign (Staff {0}) | Min 1 / 2nd {1}% (1 L1 + 1 L2) / 3rd {2}%
+wilde_tip_sign_recruit_keep_buyer,Recruiting keeps baseline buyer traffic so existing staff stay busy.

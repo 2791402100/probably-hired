@@ -574,7 +574,7 @@ namespace WildeHumanMod.Items
         {
             bool isRecruit = IsColorSignRecruitMode(sign);
             bool inShowcase = IsColorSignInShowcase(sign);
-            string chance = WildeHumanMod.Operations.WildeClientOperationsService.GetExtensionShowcaseSigns?.Invoke()?.Count > 0 ? "62.5%" : "100%";
+            bool dualSign = Operations.WildeClientOperationsService.GetExtensionShowcaseSigns?.Invoke()?.Count > 0;
 
             var modeColor = isRecruit ? RenderHandler.ColorPalette.LightBlue : RenderHandler.ColorPalette.LightRed;
             string modeLabel = WildeText.Get(isRecruit ? "wilde_tip_sign_mode_recruit" : "wilde_tip_sign_mode_solicit");
@@ -582,7 +582,7 @@ namespace WildeHumanMod.Items
             builder.Add(modeLabel, modeColor, "", bold: true);
             if (inShowcase)
             {
-                builder.AddLine($" ({chance})", ignoreEmpty: true, modeColor, bold: true);
+                builder.AddLine(" (100%)", ignoreEmpty: true, modeColor, bold: true);
             }
             else
             {
@@ -593,6 +593,12 @@ namespace WildeHumanMod.Items
                 WildeText.Get(inShowcase ? "wilde_tip_sign_active" : "wilde_tip_sign_inactive"),
                 ignoreEmpty: true,
                 inShowcase ? RenderHandler.ColorPalette.LightGreen : RenderHandler.ColorPalette.LightOrange
+            );
+
+            builder.AddLine(
+                Operations.WildeOrderSynergy.FormatSignSynergyTooltip(dualSign, isRecruit),
+                ignoreEmpty: true,
+                RenderHandler.ColorPalette.LightCyan
             );
 
             builder.AddLine(

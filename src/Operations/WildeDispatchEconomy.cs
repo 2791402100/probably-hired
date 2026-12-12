@@ -110,7 +110,7 @@ namespace WildeHumanMod.Operations
                 Math.Max(1, days) * Math.Max(1, maxEmployees) * operations.BuyerBudgetMargin * WildeLaborMarket.Premium));
         }
 
-        private static bool CanDispatch(EmployeeContainerData employee) =>
+        internal static bool CanDispatch(EmployeeContainerData employee) =>
             !employee.IsDeployed && employee.FatigueDaysRemaining <= 0 && employee.ContractDaysRemaining != 0 &&
             !employee.HasDrugOverdoseInjury && employee.HungerValue > 0 && employee.HydrationValue > 0 &&
             employee.HealthConditions?.Contains(HealthConditionType.Injured) != true &&

@@ -11,6 +11,12 @@ namespace WildeHumanMod.Api
             Action<GameItem> consumeItem, AutoCareNightSummary summary);
     }
 
+    public interface IAutoCareCabinetInjuryHook
+    {
+        bool TryTreatInjuryNightly(EmployeeContainerData emp, GameItem containerItem, IList<GameItem> injurySupplies,
+            Action<GameItem> consumeItem, AutoCareNightSummary summary);
+    }
+
     public sealed class AutoCareNightSummary
     {
         public readonly HashSet<string> TreatedEmployeeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

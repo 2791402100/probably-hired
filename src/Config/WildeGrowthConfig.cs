@@ -33,6 +33,19 @@ namespace WildeHumanMod.Config
         public float ShortageSigning = 1.35f;
         public float ShortagePremium = 1.18f;
         public int WineMinQualityTier = 3;
+        public int ExtraOrder2MinRoster = 3;
+        public float ExtraOrder2PerEmployee = 0.12f;
+        public float ExtraOrder2MaxChance = 0.90f;
+        public int ExtraOrder3MinRoster = 7;
+        public float ExtraOrder3PerEmployee = 0.10f;
+        public float ExtraOrder3MaxChance = 0.60f;
+        public int MaxDailyDispatchBuyers = 3;
+        public int GroupOrderMinIdle = 2;
+        public float GroupOrder2Chance = 0.28f;
+        public float GroupOrder3Chance = 0.12f;
+        public int GroupOrderMinReputation = 15;
+        public float GroupOrderPriceBonusPerExtra = 0.15f;
+        public int GroupOrderExtraRepBonus = 1;
         [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]
         public Dictionary<string, CultivationRule> Cultivation = new Dictionary<string, CultivationRule>
         {

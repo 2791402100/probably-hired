@@ -44,6 +44,7 @@ namespace WildeHumanMod.Operations
     {
         public int RequestedDays;
         public int MaxEmployees = 1;
+        public float GroupPremiumMultiplier = 1f;
         public int SoldCount;
         public int RemainingBudget;
         public string BuyerFaction = "FACTION_LOWER_LEVEL";
@@ -360,15 +361,9 @@ namespace WildeHumanMod.Operations
         }
 
         public static Func<List<GameItem>> GetExtensionShowcaseSigns { get; set; }
+        public static Func<GameItem, bool> IsExtensionSignRecruitMode { get; set; }
         public static Action<StoreClientManager, GameItem> QueueExtensionSignVisitor { get; set; }
-
-        private static int SelectSignVisits(bool local, bool extension)
-        {
-            if (!local) return extension ? 2 : 0;
-            if (!extension) return 1;
-            int mask = UnityEngine.Random.Range(0, 4);
-            return mask != 0 ? mask : UnityEngine.Random.Range(1, 3);
-        }
+        public static Action<StoreClientManager, GameItem, bool> QueueExtensionSignVisitorTyped { get; set; }
 
         public static void OnGenerateCustomerNormal(StoreClientManager manager)
         {
@@ -381,23 +376,67 @@ namespace WildeHumanMod.Operations
 
             var ops = WildeBalanceConfig.Current.Operations;
 
-            // 1. 遵循原版招牌效果：仅扫描放置于店前展示橱窗（showcaseElement）内的可变色人力灯牌
+            // 1. 遵循原版招牌效果：扫描展示橱窗内的 L1 霓虹灯牌与扩展灯牌（如 L2 风月灯牌），统一按在职人数 N 分配客流
             var activeSigns = WildeItemRegistry.GetActiveShowcaseColorSigns();
-            var extensionSigns = GetExtensionShowcaseSigns?.Invoke();
-            bool hasLocal = activeSigns.Count > 0;
-            bool hasExtension = extensionSigns != null && extensionSigns.Count > 0 && QueueExtensionSignVisitor != null;
-            int visits = SelectSignVisits(hasLocal, hasExtension);
-            if (WildeLaborMarket.ExtraApplicant) manager.AddClient(CreateRecruitCandidateClient());
-            if ((visits & 1) != 0)
+            var l1Solicit = new List<GameItem>();
+            var l1Recruit = new List<GameItem>();
+            for (int i = 0; i < activeSigns.Count; i++)
             {
-                var sign = activeSigns[UnityEngine.Random.Range(0, activeSigns.Count)];
-                manager.AddClient(WildeItemRegistry.IsColorSignRecruitMode(sign)
-                    ? CreateRecruitCandidateClient() : CreateNativeDeploymentBuyerClient());
+                var s = activeSigns[i];
+                if (s == null) continue;
+                if (WildeItemRegistry.IsColorSignRecruitMode(s)) l1Recruit.Add(s);
+                else l1Solicit.Add(s);
             }
-            if ((visits & 2) != 0)
+
+            var extensionSigns = GetExtensionShowcaseSigns?.Invoke();
+            var extSolicit = new List<GameItem>();
+            var extRecruit = new List<GameItem>();
+            bool extEnabled = extensionSigns != null && extensionSigns.Count > 0 &&
+                              (QueueExtensionSignVisitorTyped != null || QueueExtensionSignVisitor != null);
+            if (extEnabled)
             {
-                var sign = extensionSigns[UnityEngine.Random.Range(0, extensionSigns.Count)];
-                QueueExtensionSignVisitor(manager, sign);
+                for (int i = 0; i < extensionSigns.Count; i++)
+                {
+                    var s = extensionSigns[i];
+                    if (s == null) continue;
+                    bool isRec = IsExtensionSignRecruitMode != null && IsExtensionSignRecruitMode(s);
+                    if (isRec) extRecruit.Add(s);
+                    else extSolicit.Add(s);
+                }
+            }
+
+            int livingCount = WildeOrderSynergy.CountLivingEmployees();
+            WildeOrderSynergy.PlanDailyBuyerSlots(
+                l1Solicit.Count > 0,
+                extSolicit.Count > 0,
+                l1Recruit.Count > 0,
+                extRecruit.Count > 0,
+                livingCount,
+                () => UnityEngine.Random.value,
+                out int l1Buyers,
+                out int extBuyers,
+                out bool spawnL1Recruit,
+                out bool spawnExtRecruit);
+
+            if (WildeLaborMarket.ExtraApplicant) manager.AddClient(CreateRecruitCandidateClient());
+            if (spawnL1Recruit) manager.AddClient(CreateRecruitCandidateClient());
+            if (spawnExtRecruit && extEnabled)
+            {
+                var rSign = extRecruit[UnityEngine.Random.Range(0, extRecruit.Count)];
+                if (QueueExtensionSignVisitorTyped != null) QueueExtensionSignVisitorTyped(manager, rSign, true);
+                else QueueExtensionSignVisitor?.Invoke(manager, rSign);
+            }
+            for (int i = 0; i < l1Buyers; i++)
+            {
+                manager.AddClient(CreateNativeDeploymentBuyerClient());
+            }
+            for (int i = 0; i < extBuyers && extEnabled; i++)
+            {
+                var bSign = extSolicit.Count > 0
+                    ? extSolicit[UnityEngine.Random.Range(0, extSolicit.Count)]
+                    : extRecruit[UnityEngine.Random.Range(0, extRecruit.Count)];
+                if (QueueExtensionSignVisitorTyped != null) QueueExtensionSignVisitorTyped(manager, bSign, false);
+                else QueueExtensionSignVisitor?.Invoke(manager, bSign);
             }
 
             // 2. 同行商人（职业补给 + 灰字回收）：解锁人脉 1 后每周一（day % 7 == 1）固定来访一次

@@ -76,13 +76,21 @@ namespace WildeHumanMod.Operations
             int reputation = StoreReputation.GetStoreReputation(buyerFaction)?.GetReputation() ?? 0;
             bool riskBuyer = UnityEngine.Random.value < (ops.BuyerRiskByReputation ?? BuyerRiskCurve.Default).Evaluate(reputation);
 
-            int maxEmps = Math.Max(1, ops.BuyerMaxEmployeesPerOrder);
-            int budget = WildeDispatchEconomy.GetBuyerBudget(buyerFaction, requestedDays, maxEmps);
+            int maxEmps = useL1OrderTemplate
+                ? WildeOrderSynergy.RollGroupOrderSize(
+                    WildeOrderSynergy.CountIdleEligibleEmployees(),
+                    reputation,
+                    ops.BuyerMaxEmployeesPerOrder,
+                    () => UnityEngine.Random.value)
+                : Math.Max(1, ops.BuyerMaxEmployeesPerOrder);
+            float groupMult = WildeOrderSynergy.GetGroupOrderMultiplier(maxEmps);
+            int budget = Mathf.RoundToInt(WildeDispatchEconomy.GetBuyerBudget(buyerFaction, requestedDays, maxEmps) * groupMult);
 
             var order = new DeploymentBuyerOrder
             {
                 RequestedDays = requestedDays,
                 MaxEmployees = maxEmps,
+                GroupPremiumMultiplier = groupMult,
                 SoldCount = 0,
                 RemainingBudget = budget,
                 BuyerFaction = buyerFaction,
@@ -101,8 +109,11 @@ namespace WildeHumanMod.Operations
             var client = new StoreClient();
             client.AddTag("wilde_client_deployment_buyer");
             client.clientFaction = buyerFaction;
-            client.displayName = occupationName;
-            client.realName = occupationName;
+            string clientTitle = (useL1OrderTemplate && maxEmps > 1)
+                ? WildeText.Get("wilde_group_order_title", occupationName, maxEmps)
+                : occupationName;
+            client.displayName = clientTitle;
+            client.realName = clientTitle;
             string buyerSprite = GetSpriteNameForFaction(buyerFaction, occupation?.SpritePool);
             if (!string.IsNullOrEmpty(buyerSprite))
             {
@@ -120,6 +131,11 @@ namespace WildeHumanMod.Operations
             client.dismissable = true;
 
             string requestText = ResolveBuyerRequestText(likedTags, buyerFaction, requestedDays, persona, useL1OrderTemplate);
+            if (useL1OrderTemplate && maxEmps > 1)
+            {
+                string groupPrefix = WildeText.Get("wilde_group_order_request", maxEmps, requestedDays, groupMult - 1f);
+                requestText = string.IsNullOrEmpty(requestText) ? groupPrefix : $"{groupPrefix}|{requestText}";
+            }
             client.mainDialogue = WildeText.BuildMultiSentenceDialogue(client.displayName, requestText);
 
             string neutralText = ResolveBuyerReactionText("neutral", string.Empty, buyerFaction, persona);
@@ -500,6 +516,15 @@ namespace WildeHumanMod.Operations
                 return false;
             }
 
+            if (order.MaxEmployees > 1 && order.GroupPremiumMultiplier > 1.0001f)
+            {
+                quote.TotalPrice = Math.Max(1, Mathf.RoundToInt(quote.TotalPrice * order.GroupPremiumMultiplier));
+                string bonusNote = WildeText.Get("wilde_group_order_bonus", order.MaxEmployees, order.GroupPremiumMultiplier - 1f);
+                quote.BreakdownText = string.IsNullOrEmpty(quote.BreakdownText)
+                    ? bonusNote
+                    : $"{quote.BreakdownText} / {bonusNote}";
+            }
+
             // 柜台前置校验链第 2 步：广播给子 Mod 校验（如特殊阵营搜查、缺件拒收）
             if (ModEntry.DispatchRegistry != null)
             {
@@ -518,9 +543,10 @@ namespace WildeHumanMod.Operations
             // 清理台面列表中的无效引用
             order.TableItemsOrdered.RemoveAll(x => x == null);
 
-            // 检查台面顺位：只允许前 (MaxEmployees - SoldCount) 位合格员工通过，其余一律拒收
+            // 检查台面顺位与累计预算：只允许前 (MaxEmployees - SoldCount) 位合格员工且合计不超预算通过
             int allowedOnTable = Math.Max(0, order.MaxEmployees - order.SoldCount);
             int validBeforeThis = 0;
+            int usedBudgetOnTable = 0;
             foreach (var placed in order.TableItemsOrdered)
             {
                 if (placed == item) break;
@@ -531,7 +557,14 @@ namespace WildeHumanMod.Operations
                     reqLikedTags,
                     new List<string> { order.DislikedTag }
                 );
-                if (!pQuote.IsRejected) validBeforeThis++;
+                if (!pQuote.IsRejected)
+                {
+                    validBeforeThis++;
+                    int pTotal = (order.MaxEmployees > 1 && order.GroupPremiumMultiplier > 1.0001f)
+                        ? Math.Max(1, Mathf.RoundToInt(pQuote.TotalPrice * order.GroupPremiumMultiplier))
+                        : pQuote.TotalPrice;
+                    usedBudgetOnTable += ApplyBargainPriceFactor(placed, pTotal);
+                }
             }
 
             if (validBeforeThis >= allowedOnTable)
@@ -544,10 +577,11 @@ namespace WildeHumanMod.Operations
 
             int livePrice = ApplyBargainPriceFactor(item, quote.TotalPrice);
             int liveBudget = GetLiveClientBudget(client, order);
-            if (livePrice > liveBudget)
+            int remainingAfterEarlier = Math.Max(0, liveBudget - usedBudgetOnTable);
+            if (livePrice > remainingAfterEarlier)
             {
                 rejectCode = BuyerRejectCode.OverBudget;
-                rejectReason = WildeText.Get("wilde_reason_budget", livePrice, liveBudget);
+                rejectReason = WildeText.Get("wilde_reason_budget", livePrice, remainingAfterEarlier);
                 ApplyRejectDialogue(client, order, rejectCode);
                 return false;
             }
@@ -785,6 +819,10 @@ namespace WildeHumanMod.Operations
                 new List<string> { order.DislikedTag }
             );
 
+            if (order.MaxEmployees > 1 && order.GroupPremiumMultiplier > 1.0001f)
+            {
+                q.TotalPrice = Math.Max(1, Mathf.RoundToInt(q.TotalPrice * order.GroupPremiumMultiplier));
+            }
             int paid = finalPrice > 0 ? finalPrice : q.TotalPrice;
             if (!WildePricingAndDeploymentService.StartDeployment(
                 emp,
@@ -799,6 +837,25 @@ namespace WildeHumanMod.Operations
 
             order.SoldCount++;
             order.RemainingBudget = Math.Max(0, order.RemainingBudget - paid);
+            if (order.MaxEmployees > 1 && order.SoldCount >= order.MaxEmployees &&
+                !client.IsTag("pimp_client_pleasure_buyer"))
+            {
+                int repBonus = Math.Max(0, WildeGrowthConfig.Current.GroupOrderExtraRepBonus);
+                if (repBonus > 0)
+                {
+                    try
+                    {
+                        StoreReputation.GetStoreReputation(order.BuyerFaction)?.ModReputation(repBonus);
+                        if (PlayerStore.HasInstance)
+                        {
+                            PlayerStore.Instance.AddNightLog(
+                                WildeText.Get("wilde_group_order_rep_log", order.MaxEmployees, WildePricingAndDeploymentService.GetFactionLabel(order.BuyerFaction), repBonus),
+                                "#1E4B3A");
+                        }
+                    }
+                    catch { }
+                }
+            }
             if (order.SoldCount >= order.MaxEmployees || order.RemainingBudget <= 0)
             {
                 // 名额已满或预算见底时同步将原版 clientBudget 置 0，使 StoreClientInstance.IsClientBusinessDone 原生返回 true 并在成交台词后自动离场

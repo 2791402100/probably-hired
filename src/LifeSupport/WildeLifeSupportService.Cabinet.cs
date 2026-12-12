@@ -81,6 +81,9 @@ namespace WildeHumanMod.LifeSupport
                 (item.itemTypes != null && item.IsGameItemType("LUXURY_ITEM")) ||
                 WineHelper.IsFinishedWine(item)) return false;
             return InjurySupply(id) || id == "toilet_paper" ||
+                id == WildeItemIds.VanillaToothpaste ||
+                id.IndexOf("toothpaste", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                id.IndexOf("soap", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 ModEntry.DispatchRegistry?.IsEmployeeUsableItem(id) == true;
         }
 
@@ -132,7 +135,31 @@ namespace WildeHumanMod.LifeSupport
             }
 
             emp.HealthConditions ??= new List<HealthConditionType>();
-            if (!treated.Contains(emp.EmployeeId) && (emp.HasDrugOverdoseInjury ||
+            var hooks = ModEntry.DispatchRegistry?.AutoCareHooks;
+            bool injuryHandledByHook = false;
+            if (!treated.Contains(emp.EmployeeId) && hooks != null)
+            {
+                foreach (var hook in hooks.ToArray())
+                {
+                    if (hook is not IAutoCareCabinetInjuryHook injuryHook) continue;
+                    var injuryStock = stock.FindAll(i => CabinetSupply(i) && InjurySupply(i.identifier));
+                    bool active = true;
+                    try
+                    {
+                        if (injuryHook.TryTreatInjuryNightly(emp, container, injuryStock.AsReadOnly(),
+                            item => { if (active && injuryStock.Contains(item)) Consume(item); }, summary))
+                        {
+                            treated.Add(emp.EmployeeId);
+                            injuryHandledByHook = true;
+                            break;
+                        }
+                    }
+                    catch (Exception e) { Debug.LogWarning($"[Wilde] Auto care injury hook failed: {e.Message}"); }
+                    finally { active = false; }
+                }
+            }
+
+            if (!injuryHandledByHook && !treated.Contains(emp.EmployeeId) && (emp.HasDrugOverdoseInjury ||
                 emp.HealthConditions.Contains(HealthConditionType.Injured) ||
                 emp.HealthConditions.Contains(HealthConditionType.DrugOverdoseInjury) ||
                 emp.HealthConditions.Contains(HealthConditionType.BodyDiscomfort)) &&
@@ -145,7 +172,6 @@ namespace WildeHumanMod.LifeSupport
                 ClearWaterDiscomfort(emp);
             }
 
-            var hooks = ModEntry.DispatchRegistry?.AutoCareHooks;
             if (hooks != null)
             {
                 foreach (var hook in hooks.ToArray())
