@@ -55,6 +55,7 @@ namespace WildeHumanMod.LifeSupport
         public static void ClearSessionCaches()
         {
             DispenserBindings.Clear();
+            ClearPendingAutoConverts();
         }
 
         public static bool IsConvertibleFood(GameItem item)
@@ -85,12 +86,15 @@ namespace WildeHumanMod.LifeSupport
             return current;
         }
 
-        private static void ConvertAllInHopper(GameItem dispenserItem, GameGridInventory hopper)
+        private static bool ConvertAllInHopper(GameItem dispenserItem, GameGridInventory hopper, bool automatic = false, bool silentWhenNoChange = false)
         {
             if (hopper?.childItems == null || hopper.childItems.Count == 0)
             {
-                RefreshDispenserVisual(dispenserItem, WildeText.Get("wilde_hopper_empty"));
-                return;
+                if (!silentWhenNoChange)
+                    RefreshDispenserVisual(dispenserItem, WildeText.Get("wilde_hopper_empty"));
+                else
+                    RefreshDispenserVisual(dispenserItem);
+                return false;
             }
 
             var save = WildeSaveRepository.Current;
@@ -134,9 +138,9 @@ namespace WildeHumanMod.LifeSupport
                 if (IsConvertibleFood(it))
                 {
                     float previous = curKcal;
-                    curKcal = LoadFoodIntoBuffer(it, curKcal, maxKcal, maxKcal, automatic: false);
+                    curKcal = LoadFoodIntoBuffer(it, curKcal, maxKcal, maxKcal, automatic: automatic);
                     addedKcal += curKcal - previous;
-                    if (curKcal >= maxKcal) hitFoodCap = true;
+                    if (curKcal >= maxKcal || (automatic && maxKcal - curKcal < EstimateFoodKcal(it))) hitFoodCap = true;
                     continue;
                 }
 
@@ -146,6 +150,13 @@ namespace WildeHumanMod.LifeSupport
                     {
                         int remainMl = Math.Max(0, maxWater - save.LifeSupportWaterMl);
                         if (remainMl <= 0) break;
+                        int unitMl = GetExtractableWaterMl(it);
+                        if (unitMl <= 0) break;
+                        if (automatic && remainMl < unitMl)
+                        {
+                            hitWaterCap = true;
+                            break;
+                        }
                         bool willDestroy = it.unitCount <= 1;
                         int extracted = ExtractWaterMl(it, remainMl, out int waterPurity);
                         int clamped = Math.Min(extracted, remainMl);
@@ -173,15 +184,24 @@ namespace WildeHumanMod.LifeSupport
                 if (WildeModSettings.DebugLogEnabled)
                 {
                     Debug.Log(
-                        $"[{ModEntry.ModDisplayName}] 营养膏发放机装料成功（0耗电）: +{addedKcal:N0} kcal, +{addedWaterMl:N0} mL | " +
+                        $"[{ModEntry.ModDisplayName}] 营养膏发放机装料成功（0耗电, auto={automatic}）: +{addedKcal:N0} kcal, +{addedWaterMl:N0} mL | " +
                         $"当前池={save.LifeSupportEnergyKcal:N0}/{maxKcal:N0} kcal, {save.LifeSupportWaterMl:N0}/{maxWater:N0} mL。"
                     );
                 }
+                return true;
             }
             else
             {
-                string note = (hitFoodCap || hitWaterCap) ? WildeText.Get("wilde_hopper_full") : WildeText.Get("wilde_hopper_no_supply");
-                RefreshDispenserVisual(dispenserItem, note);
+                if (!silentWhenNoChange)
+                {
+                    string note = (hitFoodCap || hitWaterCap) ? WildeText.Get("wilde_hopper_full") : WildeText.Get("wilde_hopper_no_supply");
+                    RefreshDispenserVisual(dispenserItem, note);
+                }
+                else
+                {
+                    RefreshDispenserVisual(dispenserItem);
+                }
+                return false;
             }
         }
 

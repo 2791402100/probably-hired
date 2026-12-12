@@ -1152,3 +1152,9 @@ wilde_tag_technophobe_disliked_1,连开关都摸不明白，只能按打杂的�
 wilde_tag_picky,挑三拣四
 wilde_tag_picky_tip,干活爱嫌环境差、挑肥拣瘦，雇主用着费心。
 wilde_tag_picky_disliked_1,活还没干先嫌这嫌那，价钱得往下降。
+wilde_ui_dispenser_auto_convert_on,"拖入转化：开"
+wilde_ui_dispenser_auto_convert_off,"拖入转化：关"
+wilde_ui_dispenser_tip_auto_convert,"开启后，往储料仓拖入或通过出料口送入的食物、营养包、饮水会自动转进池子里（满仓不浪费，水桶抽干后保留空桶）；关闭后只暂存，点「一键提取/转化」再处理。"
+wilde_tip_dispenser_auto_convert_label,拖入自动转化：
+wilde_tip_dispenser_hopper_size,储料仓大小：{0}×{1}
+wilde_tip_dispenser_upgrade_grid,扩容后储料仓扩大至 {0}×{1}

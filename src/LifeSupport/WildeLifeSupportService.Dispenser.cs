@@ -238,7 +238,7 @@ namespace WildeHumanMod.LifeSupport
                 var hopperGrid = new GameGridInventory(width, height);
                 hopperGrid.mayInventoryAddItemFunc = (candidate, inv) =>
                     IsConvertibleFood(candidate) || IsWaterContainerOrDrink(candidate);
-                hopperGrid.onSlotAddItemEndFunc = (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
+                hopperGrid.onSlotAddItemEndFunc = (it, inv, slot) => OnHopperItemInserted(dispenserItem, hopperGrid, it);
                 hopperGrid.onSlotRemoveItemEndFunc = (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
                 var panelHopper = new MachineryPanel(WildeText.Get("wilde_ui_dispenser_panel_hopper"), hopperGrid, RoleHopper);
 
@@ -248,12 +248,12 @@ namespace WildeHumanMod.LifeSupport
                 statusText.SetMinHeight(92);
 
                 var btnToggleAuto = new MachineryButton(
-                    WildeText.Get("wilde_ui_dispenser_auto_on"),
+                    WildeText.Get("wilde_ui_dispenser_auto_convert_on"),
                     () => ToggleAutoFeed(dispenserItem),
                     104,
                     16
                 );
-                btnToggleAuto.SetDescription(WildeText.Get("wilde_ui_dispenser_tip_auto"));
+                btnToggleAuto.SetDescription(WildeText.Get("wilde_ui_dispenser_tip_auto_convert"));
 
                 var btnConvertAll = new MachineryButton(
                     WildeText.Get("wilde_ui_dispenser_btn_convert"),
@@ -346,7 +346,7 @@ namespace WildeHumanMod.LifeSupport
             {
                 binding.HopperGrid.mayInventoryAddItemFunc = (candidate, inv) =>
                     IsConvertibleFood(candidate) || IsWaterContainerOrDrink(candidate);
-                binding.HopperGrid.onSlotAddItemEndFunc = (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
+                binding.HopperGrid.onSlotAddItemEndFunc = (it, inv, slot) => OnHopperItemInserted(dispenserItem, binding.HopperGrid, it);
                 binding.HopperGrid.onSlotRemoveItemEndFunc = (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
             }
 
@@ -356,8 +356,8 @@ namespace WildeHumanMod.LifeSupport
                 statusText.SetFillWidth(true);
                 statusText.SetMinHeight(92);
 
-                var btnToggleAuto = new MachineryButton(WildeText.Get("wilde_ui_dispenser_auto_on"), () => ToggleAutoFeed(dispenserItem), 104, 16);
-                btnToggleAuto.SetDescription(WildeText.Get("wilde_ui_dispenser_tip_auto"));
+                var btnToggleAuto = new MachineryButton(WildeText.Get("wilde_ui_dispenser_auto_convert_on"), () => ToggleAutoFeed(dispenserItem), 104, 16);
+                btnToggleAuto.SetDescription(WildeText.Get("wilde_ui_dispenser_tip_auto_convert"));
 
                 var btnConvertAll = new MachineryButton(
                     WildeText.Get("wilde_ui_dispenser_btn_convert"),
@@ -468,11 +468,92 @@ namespace WildeHumanMod.LifeSupport
             return null;
         }
 
+        private static readonly Dictionary<GameItem, GameGridInventory> PendingAutoConverts =
+            new Dictionary<GameItem, GameGridInventory>();
+        private static bool _isAutoConvertingHopper;
+        private static int _autoConvertQueuedFrame = -1;
+
+        private static void ClearPendingAutoConverts()
+        {
+            PendingAutoConverts.Clear();
+            _isAutoConvertingHopper = false;
+            _autoConvertQueuedFrame = -1;
+        }
+
+        private static void OnHopperItemInserted(GameItem dispenserItem, GameGridInventory hopper, GameItem added)
+        {
+            RefreshDispenserVisual(dispenserItem);
+            if (_isAutoConvertingHopper || SaveManager.IsDecoding || dispenserItem == null || hopper == null) return;
+            if (!IsAutoFeedEnabled(dispenserItem)) return;
+            if (added == null || HopperHelper.IsHopper(added)) return;
+            try
+            {
+                if (!GeneralHelper.IsItemOwned(dispenserItem)) return;
+            }
+            catch { }
+
+            PendingAutoConverts[dispenserItem] = hopper;
+            _autoConvertQueuedFrame = Time.frameCount;
+            try { WildeEmployeeManualUI.EnsureInstalled(); } catch { }
+        }
+
+        internal static void PumpPendingAutoConverts()
+        {
+            if (PendingAutoConverts.Count == 0 || _isAutoConvertingHopper || SaveManager.IsDecoding) return;
+            if (Time.frameCount <= _autoConvertQueuedFrame) return;
+
+            var batch = new List<KeyValuePair<GameItem, GameGridInventory>>(PendingAutoConverts);
+            PendingAutoConverts.Clear();
+            _autoConvertQueuedFrame = -1;
+
+            _isAutoConvertingHopper = true;
+            try
+            {
+                bool anyConverted = false;
+                for (int i = 0; i < batch.Count; i++)
+                {
+                    var machine = batch[i].Key;
+                    var hopper = batch[i].Value;
+                    if (machine == null || hopper == null) continue;
+                    if (machine is GameItemElement elem && elem.IsDestroyed()) continue;
+                    if (!IsAutoFeedEnabled(machine)) continue;
+                    try
+                    {
+                        if (!GeneralHelper.IsItemOwned(machine)) continue;
+                    }
+                    catch { }
+                    if (ConvertAllInHopper(machine, hopper, automatic: true, silentWhenNoChange: true))
+                        anyConverted = true;
+                }
+                if (anyConverted)
+                {
+                    try { AudioManager.Instance?.TryPlayOne("click_vintage"); } catch { }
+                }
+            }
+            finally
+            {
+                _isAutoConvertingHopper = false;
+            }
+        }
+
         private static void ToggleAutoFeed(GameItem dispenserItem)
         {
             if (dispenserItem == null) return;
             bool nextOff = IsAutoFeedEnabled(dispenserItem);
             dispenserItem.ModifyTag(TagAutoFeedDisabled, t => t.SetEnabled(nextOff), false);
+            try { AudioManager.Instance?.TryPlayOne("click_vintage"); } catch { }
+            if (!nextOff && DispenserBindings.TryGetValue(dispenserItem, out var binding) && binding?.HopperGrid != null)
+            {
+                _isAutoConvertingHopper = true;
+                try
+                {
+                    ConvertAllInHopper(dispenserItem, binding.HopperGrid, automatic: true, silentWhenNoChange: true);
+                }
+                finally
+                {
+                    _isAutoConvertingHopper = false;
+                }
+            }
             RefreshDispenserVisual(dispenserItem);
         }
 
@@ -530,8 +611,8 @@ namespace WildeHumanMod.LifeSupport
                 if (b.BtnToggleAuto != null && b.BtnToggleAuto.handler != null)
                 {
                     b.BtnToggleAuto.SetText(autoOn
-                        ? WildeText.Get("wilde_ui_dispenser_auto_on")
-                        : WildeText.Get("wilde_ui_dispenser_auto_off"));
+                        ? WildeText.Get("wilde_ui_dispenser_auto_convert_on")
+                        : WildeText.Get("wilde_ui_dispenser_auto_convert_off"));
                 }
 
                 if (b.StatusText != null)

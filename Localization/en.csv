@@ -1152,3 +1152,9 @@ wilde_tag_technophobe_disliked_1,Can't even touch a control panel? You're gettin
 wilde_tag_picky,Picky
 wilde_tag_picky_tip,Complains about rough conditions and fusses over tasks.
 wilde_tag_picky_disliked_1,Complaining before the shift even starts? I'm paying less.
+wilde_ui_dispenser_auto_convert_on,"Auto-Convert: ON"
+wilde_ui_dispenser_auto_convert_off,"Auto-Convert: OFF"
+wilde_ui_dispenser_tip_auto_convert,"When ON, food, nutrient packs, and water dropped in or fed by an outlet hopper convert into the buffer right away (stops at cap, keeps empty water containers). When OFF, items stay stored until you click Extract/Convert."
+wilde_tip_dispenser_auto_convert_label,Auto-Convert on Drop: 
+wilde_tip_dispenser_hopper_size,Hopper Size: {0}x{1}
+wilde_tip_dispenser_upgrade_grid,Next upgrade expands hopper to {0}x{1}

@@ -215,8 +215,15 @@ namespace WildeHumanMod.Items
                 RenderHandler.ColorPalette.LightCyan
             );
 
+            var (curGridW, curGridH) = WildeLifeSupportService.GetDispenserHopperSize(lv);
+            builder.AddLine(
+                WildeText.Get("wilde_tip_dispenser_hopper_size", curGridW, curGridH),
+                ignoreEmpty: true,
+                RenderHandler.ColorPalette.LightGray
+            );
+
             bool autoOn = WildeLifeSupportService.IsAutoFeedEnabled(dispenser);
-            builder.Add(WildeText.Get("wilde_tip_dispenser_auto_label"), RenderHandler.ColorPalette.LightGray);
+            builder.Add(WildeText.Get("wilde_tip_dispenser_auto_convert_label"), RenderHandler.ColorPalette.LightGray);
             builder.AddLine(
                 WildeText.Get(autoOn ? "wilde_tip_dispenser_auto_on" : "wilde_tip_dispenser_auto_off"),
                 ignoreEmpty: true,
@@ -228,6 +235,7 @@ namespace WildeHumanMod.Items
             {
                 int nextKcal = WildeLifeSupportService.GetMaxEnergyKcalForLevel(lv + 1);
                 int nextWater = WildeLifeSupportService.GetMaxWaterMlForLevel(lv + 1);
+                var (nextGridW, nextGridH) = WildeLifeSupportService.GetDispenserHopperSize(lv + 1);
                 int progress = WildeLifeSupportService.GetDispenserUpgradeProgress(dispenser);
                 int required = WildeLifeSupportService.GetDispenserUpgradePartsRequired(lv);
                 builder.AddLine(
@@ -237,6 +245,11 @@ namespace WildeHumanMod.Items
                 );
                 builder.AddLine(
                     WildeText.Get("wilde_tip_dispenser_upgrade_hint", lv + 1, nextKcal.ToString("N0"), nextWater.ToString("N0")),
+                    ignoreEmpty: true,
+                    RenderHandler.ColorPalette.LightBlue
+                );
+                builder.AddLine(
+                    WildeText.Get("wilde_tip_dispenser_upgrade_grid", nextGridW, nextGridH),
                     ignoreEmpty: true,
                     RenderHandler.ColorPalette.LightBlue
                 );

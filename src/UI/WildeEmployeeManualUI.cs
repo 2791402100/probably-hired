@@ -79,6 +79,7 @@ namespace WildeHumanMod.UI
         private void Update()
         {
             WildeToast.Tick();
+            WildeLifeSupportService.PumpPendingAutoConverts();
             if (Input.GetKeyDown(KeyCode.F10))
             {
                 Toggle();

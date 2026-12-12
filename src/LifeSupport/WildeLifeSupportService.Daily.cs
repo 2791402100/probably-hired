@@ -190,7 +190,7 @@ namespace WildeHumanMod.LifeSupport
                 if (!DispenserBindings.TryGetValue(d, out var b)) continue;
                 if (!HasValidPowerSource(b.SlotPower, DailyPowerCost)) continue;
 
-                // 每晚仅在主运行发放机扣除 1 次每日耗电（7 kJ）
+                // 每晚仅在主运行发放机扣除 1 次每日耗电（7 kJ）；不再夜间自动吞储料仓物品（改由拖入自动转化与出料口回调处理）
                 if (!anyPoweredDispenser)
                 {
                     if (TryConsumePower(b.SlotPower, DailyPowerCost))
@@ -202,34 +202,6 @@ namespace WildeHumanMod.LifeSupport
                     {
                         continue;
                     }
-                }
-
-                // 若开启自动投喂且池子不足，从储料仓按缺口（且不超储存上限）抽水与吞入食物
-                if (!IsAutoFeedEnabled(d) || b.HopperGrid?.childItems == null) continue;
-                int maxKcal = GetCurrentMaxEnergyKcal(d);
-                int maxWater = GetCurrentMaxWaterMl(d);
-                float targetKcal = Mathf.Min(requiredKcal, maxKcal);
-                int targetWater = Math.Min(requiredWaterMl, maxWater);
-                if (save.LifeSupportEnergyKcal >= targetKcal && save.LifeSupportWaterMl >= targetWater) continue;
-
-                var snapshot = new List<GameItem>(b.HopperGrid.childItems);
-                foreach (var it in snapshot)
-                {
-                    if (it == null || HopperHelper.IsHopper(it)) continue;
-
-                    if (save.LifeSupportWaterMl < targetWater && IsWaterContainerOrDrink(it))
-                    {
-                        int needMl = targetWater - save.LifeSupportWaterMl;
-                        int got = ExtractWaterMl(it, needMl, out int waterPurity);
-                        if (got > 0)
-                        {
-                            EnqueueWaterBatch(save, got, waterPurity);
-                            if (save.LifeSupportWaterMl > maxWater) save.LifeSupportWaterMl = maxWater;
-                        }
-                        continue;
-                    }
-
-                    save.LifeSupportEnergyKcal = LoadFoodIntoBuffer(it, save.LifeSupportEnergyKcal, targetKcal, maxKcal, automatic: true);
                 }
             }
 
