@@ -4,7 +4,7 @@
   <Name>劳务派遣 / PROBABLY HIRED</Name>
   <Author>WildeTeam</Author>
   <ModVersion>1.1.0</ModVersion>
-  <Description>PROBABLY HIRED, 1.1.0 development build.</Description>
+  <Description>Human resource dispatch and life-support management expansion for Probably Stolen (Game 1.0.*).</Description>
   <GameVersions>
     <Version>1.0.*</Version>
   </GameVersions>
