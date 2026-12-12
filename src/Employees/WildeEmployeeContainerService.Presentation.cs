@@ -256,6 +256,7 @@ namespace WildeHumanMod.Employees
             builder.AddLine($"({emp.HydrationValue}%)", ignoreEmpty: true, waterColor);
 
             // 2b. L1 基础维度简览行（容貌/体力/口才/灵巧/仪态 + 装备加档提示）
+            builder.AddLine(WildeEmployeeGrowthService.Progress(emp, wrap: true), ignoreEmpty: true, RenderHandler.ColorPalette.LightGray);
             var dimSummary = WildeEmployeeProfileService.GetActiveDimensionSummary(emp);
             if (dimSummary.Count > 0)
             {

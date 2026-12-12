@@ -8,6 +8,13 @@ namespace WildeHumanMod.Data
     /// </summary>
     public class WildeSaveState
     {
+        [JsonProperty("active_market_event_id")]
+        public string ActiveMarketEventId { get; set; } = "";
+        [JsonProperty("market_event_days_remaining")]
+        public int MarketEventDaysRemaining { get; set; }
+        [JsonProperty("market_event_cooldown_days")]
+        public int MarketEventCooldownDays { get; set; }
+
         [JsonProperty("schema_version")]
         public int SchemaVersion { get; set; } = 2;
 
@@ -218,6 +225,9 @@ namespace WildeHumanMod.Data
         /// <summary>
         /// 今日已使用的护理/日用品次数（防廉价日用品刷满意度，每日清晨归零）
         /// </summary>
+        [JsonProperty("last_cultivation_day")]
+        public int LastCultivationDay { get; set; } = -1;
+
         [JsonProperty("care_items_used_today")]
         public int CareItemsUsedToday { get; set; }
 
@@ -299,6 +309,9 @@ namespace WildeHumanMod.Data
     /// </summary>
     public class DeploymentRecord
     {
+        [JsonProperty("matched_dimension_ids")]
+        public List<string> MatchedDimensionIds { get; set; } = new List<string>();
+
         [JsonProperty("deployment_id")]
         public string DeploymentId { get; set; } = string.Empty;
 

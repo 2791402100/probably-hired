@@ -163,6 +163,7 @@ namespace WildeHumanMod.UI
 
             b.AddHeader(WildeText.Get("wilde_manual_roster_header"));
             b.BeginScroll(415f);
+            b.AddLabel(WildeLaborMarket.Status);
 
             if (save.PriorityList.Count == 0)
             {
@@ -242,6 +243,7 @@ namespace WildeHumanMod.UI
                         careLimit
                     ));
 
+                    b.AddLabel(WildeEmployeeGrowthService.Progress(emp, wrap: true));
                     string extras = BuildExtraStatusLine(emp);
                     if (!string.IsNullOrEmpty(extras)) b.AddLabel(extras);
 

@@ -22,6 +22,7 @@ namespace WildeHumanMod.Operations
         public int DailyPrice;
         public int VirginFirstDayBonus;
         public int TotalPrice;
+        public readonly List<string> MatchedDimensionIds = new List<string>();
         public string BreakdownText = string.Empty;
     }
 
@@ -137,6 +138,7 @@ namespace WildeHumanMod.Operations
                 {
                     if (WildeDimensionConfig.DoesEmployeeMatchPreferredTag(empTags, t))
                     {
+                        WildeEmployeeGrowthService.RecordMatch(res.MatchedDimensionIds, t);
                         float bonus = GetEffectiveTagLikedBonus(t);
                         mult += bonus;
                         notes.Add(WildeText.Get("wilde_quote_like", t, bonus));
@@ -204,7 +206,7 @@ namespace WildeHumanMod.Operations
             }
 
             mult = Mathf.Max(minMult, mult);
-            int dailyPrice = Mathf.Max(1, Mathf.RoundToInt(baseDaily * unitMult * mult));
+            int dailyPrice = Mathf.Max(1, Mathf.RoundToInt(baseDaily * unitMult * mult * WildeLaborMarket.Premium));
             res.DailyPrice = dailyPrice;
             res.VirginFirstDayBonus = externalFlat;
             res.TotalPrice = dailyPrice * actualDays + externalFlat;
@@ -272,6 +274,7 @@ namespace WildeHumanMod.Operations
                 DailyAgreedPrice = quote.DailyPrice,
                 TotalPaidAmount = paidTotal,
                 BuyerRiskFlag = buyerRiskFlag,
+                MatchedDimensionIds = new List<string>(quote.MatchedDimensionIds),
                 BuyerFaction = resolvedFaction,
                 HasForgeryItems = hasForgery,
                 VirginFirstDayApplied = quote.VirginFirstDayBonus > 0
@@ -298,6 +301,23 @@ namespace WildeHumanMod.Operations
                 ? dealBase
                 : $"{dealBase}（{quote.BreakdownText}）";
             if (PlayerStore.HasInstance) PlayerStore.Instance.AddNightLog($"{WildeText.Get("wilde_brief_prefix")} {feedback}", "#145046");
+            return true;
+        }
+
+        internal static bool TryEvacuate(WildeSaveState save, EmployeeContainerData emp, DeploymentRecord rec, float roll)
+        {
+            if (!rec.BuyerRiskFlag || roll >= WildeBalanceConfig.Current.Operations.RiskBuyerDailyDeathChance ||
+                emp.VisualTier == EmployeeVisualTier.Grey_Dead) return false;
+            var beacon = emp.InternalGridItems?.Find(s => s?.ItemId == WildeItemIds.EvacBeacon && s.StackCount > 0);
+            if (beacon == null) return false;
+            if (--beacon.StackCount == 0) emp.InternalGridItems.Remove(beacon);
+            emp.HealthConditions ??= new List<HealthConditionType>();
+            if (!emp.HealthConditions.Contains(HealthConditionType.Injured)) emp.HealthConditions.Add(HealthConditionType.Injured);
+            emp.PendingReturnTip = 0;
+            emp.LastDeploymentFaction = rec.BuyerFaction;
+            rec.DaysRemaining = 0;
+            if (!save.PendingReturns.Contains(emp.EmployeeId)) save.PendingReturns.Add(emp.EmployeeId);
+            WildeDailyBriefing.AddLine(WildeText.Get("wilde_beacon_rescued", emp.DisplayName));
             return true;
         }
 
@@ -359,8 +379,14 @@ namespace WildeHumanMod.Operations
                     }
                 }
 
-                if (rec.BuyerRiskFlag && UnityEngine.Random.value < bal.Operations.RiskBuyerDailyDeathChance)
+                float riskRoll = rec.BuyerRiskFlag ? UnityEngine.Random.value : 1f;
+                if (rec.BuyerRiskFlag && riskRoll < bal.Operations.RiskBuyerDailyDeathChance)
                 {
+                    if (TryEvacuate(save, emp, rec, riskRoll))
+                    {
+                        toRemove.Add(rec);
+                        continue;
+                    }
                     emp.VisualTier = EmployeeVisualTier.Grey_Dead;
                     emp.LastDeploymentFaction = rec.BuyerFaction;
                     emp.PendingReturnTip = 0;
@@ -401,13 +427,14 @@ namespace WildeHumanMod.Operations
                     emp.LastDeploymentFaction = rec.BuyerFaction;
                     emp.FatigueDaysRemaining += WildeDispatchEconomy.GetReturnFatigue(emp, rec.DaysTotal);
                     emp.AntiFatigueDosesThisCycle = 0;
+                    WildeEmployeeGrowthService.Grow(emp, rec, UnityEngine.Random.Range);
                     SettleDeployedConsumablesAndForgery(emp, rec);
                     returnedNames.Add(emp.VisualTier == EmployeeVisualTier.Grey_Dead ? WildeText.Get("wilde_roster_deceased", emp.DisplayName) : emp.DisplayName);
 
                     // R2-3：小费只掷暂存，次晨归还代表到店交接时即时 AddCredit + 台词播报
                     int tip = (emp.VisualTier == EmployeeVisualTier.Grey_Dead || rec.CancelSettlementBonus)
                         ? 0
-                        : RollFactionTip(rec.BuyerFaction, bal.Operations);
+                        : WildeLaborMarket.Tip(RollFactionTip(rec.BuyerFaction, bal.Operations));
                     if (tip > 0)
                     {
                         emp.PendingReturnTip = Math.Max(0, emp.PendingReturnTip) + tip;
@@ -532,6 +559,7 @@ namespace WildeHumanMod.Operations
             var hooks = ModEntry.DispatchRegistry?.LifeCycleHooks;
 
             // Step 1: 维生与能耗结算（人类食水/床位；子 Mod 单位走自定义通道）
+            RunNightlyStep(1, WildeLifeSupportService.RunCabinets);
             RunNightlyStep(1, () =>
             {
                 string s1 = WildeLifeSupportService.RunNightlyLifeSupportAndBeds();
@@ -598,6 +626,8 @@ namespace WildeHumanMod.Operations
                 foreach (var h in hooks) { try { h?.OnNightlyStep5_FixedExpenses(hookLogs); } catch { } }
             }
 
+            // Finish today's returns at today's rate before rolling the next trading day.
+            WildeLaborMarket.Tick(WildeSaveRepository.Current, () => UnityEngine.Random.value, UnityEngine.Random.Range);
             foreach (var l in hookLogs) WildeDailyBriefing.AddLine(l);
             return WildeDailyBriefing.FlushToNightLog();
         }

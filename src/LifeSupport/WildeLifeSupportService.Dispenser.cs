@@ -76,6 +76,8 @@ namespace WildeHumanMod.LifeSupport
 
         public static bool CanUpgradeDispenser(GameItem target, GameItem electronicPart = null)
         {
+            if (target?.identifier == WildeItemIds.AutoCareCabinet)
+                return CanUpgradeCabinet(target, electronicPart);
             if (target == null || !target.IsTag(WildeItemIds.TagNutrientDispenser)) return false;
             try
             {
@@ -106,6 +108,7 @@ namespace WildeHumanMod.LifeSupport
         public static bool TryUpgradeDispenser(GameItem target, GameItem electronicPart)
         {
             if (electronicPart == null || !CanUpgradeDispenser(target, electronicPart)) return false;
+            if (target.identifier == WildeItemIds.AutoCareCabinet) return UpgradeCabinet(target, electronicPart);
 
             int level = GetDispenserUpgradeLevel(target);
             int required = GetDispenserUpgradePartsRequired(level);

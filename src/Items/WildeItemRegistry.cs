@@ -31,6 +31,8 @@ namespace WildeHumanMod.Items
             directory.Add(WildeItemIds.EmployeeManual, () => CreateEmployeeManual(directory));
 
             // 2. 补给与耗材（L1 通用合法品）
+            directory.Add(WildeItemIds.EvacBeacon, () => CreateCareEquipment(directory, false));
+            directory.Add(WildeItemIds.AutoCareCabinet, () => CreateCareEquipment(directory, true));
             directory.Add(WildeItemIds.HighEnergyPack, () => CreateHighEnergyPack(directory));
             directory.Add(WildeItemIds.AntiFatigueDrug, () => CreateAntiFatigueDrug(directory));
             directory.Add(WildeItemIds.AntiFatigueLite, () => CreateAntiFatigueLite(directory));
@@ -76,6 +78,7 @@ namespace WildeHumanMod.Items
             if (item.IsTag(WildeItemIds.TagColorSign))
             {
                 AppendColorSignTooltip(builder, item);
+                builder.AddLine(Operations.WildeLaborMarket.Status, ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
                 return;
             }
 
@@ -246,6 +249,19 @@ namespace WildeHumanMod.Items
                     RenderHandler.ColorPalette.Cyan
                 );
             }
+        }
+
+        private static GameItem CreateCareEquipment(ModItemDirectory dir, bool cabinet)
+        {
+            var cfg = WildeGrowthConfig.Current;
+            string id = cabinet ? WildeItemIds.AutoCareCabinet : WildeItemIds.EvacBeacon;
+            var item = CreateBaseItem(dir, cabinet ? "wilde_starter_storage" : "wilde_dossier_icon_heart",
+                WildeText.Get(id + "_name"), WildeText.Get(id + "_desc"), WildeText.Get(id + "_flavor"),
+                Math.Max(1, cabinet ? cfg.CabinetPrice : cfg.BeaconPrice), cabinet ? "MACHINE" : "TOOL", id);
+            int side = cabinet ? 2 : 1;
+            item.SetShape(new GridShapeBuilder().SetDataFill(side, side));
+            if (cabinet) WildeLifeSupportService.InitCabinet(item);
+            return item;
         }
 
         private static GameItem CreateBaseItem(
@@ -484,6 +500,13 @@ namespace WildeHumanMod.Items
                 RestoreEquipmentFootprint(it, it.identifier);
                 switch (it.identifier)
                 {
+                    case WildeItemIds.AutoCareCabinet:
+                    case WildeItemIds.EvacBeacon:
+                        it.name = WildeText.Get(it.identifier + "_name");
+                        it.shortDescription = WildeText.Get(it.identifier + "_desc");
+                        it.flavorText = WildeText.Get(it.identifier + "_flavor");
+                        if (it.identifier == WildeItemIds.AutoCareCabinet) WildeLifeSupportService.ResizeCabinet(it);
+                        break;
                     case WildeItemIds.NutrientDispenser:
                         WildeLifeSupportService.RestoreDispenserFootprint(it);
                         it.name = WildeText.Get("wilde_item_nutrient_dispenser_name");

@@ -67,7 +67,7 @@ namespace WildeHumanMod.Operations
             float term = employee.ContractDaysRemaining < 0 ? config.RecruitLifetimeCostMultiplier :
                 employee.ContractDaysRemaining >= 14 ? config.RecruitTerm14CostMultiplier : config.RecruitTerm7CostMultiplier;
             float discount = Mathf.Clamp((float)bargainFactor, config.RecruitMinBargainFactor, 1f);
-            return Math.Max(1, Mathf.RoundToInt(employee.EntryDailyPrice * term * ContractDifficulty * discount));
+            return Math.Max(1, Mathf.RoundToInt(employee.EntryDailyPrice * term * ContractDifficulty * discount * WildeLaborMarket.Signing));
         }
 
         internal static float GetRenewalBase(EmployeeContainerData employee)
@@ -107,7 +107,7 @@ namespace WildeHumanMod.Operations
             }
             float multiplier = operations.BuyerFactionBudgetMultipliers.TryGetValue(faction ?? "", out float factor) ? factor : 1f;
             return Math.Max(operations.BuyerBudgetMinimum, Mathf.RoundToInt(anchor * multiplier * (1f + RetailMarkup) *
-                Math.Max(1, days) * Math.Max(1, maxEmployees) * operations.BuyerBudgetMargin));
+                Math.Max(1, days) * Math.Max(1, maxEmployees) * operations.BuyerBudgetMargin * WildeLaborMarket.Premium));
         }
 
         private static bool CanDispatch(EmployeeContainerData employee) =>

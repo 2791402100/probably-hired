@@ -47,6 +47,8 @@ namespace WildeHumanMod.Employees
             if (item == null) return false;
             var id = item.identifier ?? string.Empty;
             if (string.IsNullOrWhiteSpace(id)) return false;
+            if (WildeEmployeeGrowthService.Forbidden(id)) return false;
+            if (WildeEmployeeGrowthService.IsCultivationItem(item)) return true;
             if (WildeBalanceConfig.Current != null && WildeBalanceConfig.Current.IsItemInEmployeeUseWhitelist(id))
                 return true;
 
@@ -61,6 +63,8 @@ namespace WildeHumanMod.Employees
             if (item == null) return false;
             var id = item.identifier ?? string.Empty;
             if (string.IsNullOrWhiteSpace(id)) return false;
+            if (id == WildeItemIds.EvacBeacon) return true;
+            if (WildeEmployeeGrowthService.Forbidden(id)) return false;
             if (string.Equals(id, WildeItemIds.AntiFatigueLite, StringComparison.OrdinalIgnoreCase))
                 return false;
 
@@ -118,6 +122,21 @@ namespace WildeHumanMod.Employees
                 return false;
             }
 
+            if (WildeEmployeeGrowthService.Forbidden(id))
+            {
+                feedback = WildeText.Get("wilde_feedback_unusable");
+                return false;
+            }
+            if (WildeEmployeeGrowthService.IsCultivationItem(consumable))
+            {
+                bool applied = WildeEmployeeGrowthService.Cultivate(emp, consumable, Api.VanillaSecurityBridge.GetCurrentDay(), out feedback);
+                if (applied)
+                {
+                    try { if (WildeEmployeeManualUI.IsOpen()) WildeEmployeeManualUI.RebuildTabletWindow(); }
+                    catch (Exception ex) { Debug.LogWarning($"[Wilde] Manual refresh failed: {ex.Message}"); }
+                }
+                return applied;
+            }
             var bal = WildeBalanceConfig.Current;
 
             // 1. 强效清疲惫剂（v1.1 防永动机规则，按 identifier 精准匹配）
@@ -138,14 +157,13 @@ namespace WildeHumanMod.Employees
             // 3. 绷带/外伤药：治疗受伤、药物过量内伤或 L1-3 水质身体不适
             if (id.IndexOf("bandage", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 id.IndexOf("salve", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                id.IndexOf("blood_bag", StringComparison.OrdinalIgnoreCase) >= 0)
+                id.Equals("blood_bag", StringComparison.OrdinalIgnoreCase))
             {
                 return ApplyInjuryCare(emp, containerItem, out feedback);
             }
 
             // 4. 奢侈护理品（香水/护肤霜等，受每日限次约束）
-            if (id.IndexOf("perfume", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                id.IndexOf("skincare", StringComparison.OrdinalIgnoreCase) >= 0)
+            if (id.IndexOf("skincare", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 return ApplyLuxuryCare(emp, containerItem, bal, out feedback);
             }

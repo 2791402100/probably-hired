@@ -5,6 +5,18 @@ using WildeHumanMod.Data;
 
 namespace WildeHumanMod.Api
 {
+    public interface IAutoCareCabinetHook
+    {
+        void OnAutoCareCabinetNightly(EmployeeContainerData emp, GameItem containerItem, IList<GameItem> cabinetItems,
+            Action<GameItem> consumeItem, AutoCareNightSummary summary);
+    }
+
+    public sealed class AutoCareNightSummary
+    {
+        public readonly HashSet<string> TreatedEmployeeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        public readonly Dictionary<string, int> Consumed = new Dictionary<string, int>();
+    }
+
     public enum MaintenanceChannelType
     {
         BiologicalLifeSupport = 0,
@@ -251,6 +263,7 @@ namespace WildeHumanMod.Api
         void RegisterSlotProvider(IUnitModSlotProvider provider);
         void RegisterTradeBridge(ITradeAndTagBridge bridge);
         void RegisterLifeCycleHook(ILifeCycleHook hook);
+        void RegisterAutoCareCabinetHook(IAutoCareCabinetHook hook);
 
         // 四大内容池：Tag / 台词 / 商人货架 / 手册页签
         void RegisterTag(string ownerModId, DispatchTagDefinition tag);
@@ -367,6 +380,12 @@ namespace WildeHumanMod.Api
         public void RegisterTradeBridge(ITradeAndTagBridge bridge)
         {
             if (bridge != null && !_tradeBridges.Contains(bridge)) _tradeBridges.Add(bridge);
+        }
+
+        internal readonly List<IAutoCareCabinetHook> AutoCareHooks = new List<IAutoCareCabinetHook>();
+        public void RegisterAutoCareCabinetHook(IAutoCareCabinetHook hook)
+        {
+            if (hook != null && !AutoCareHooks.Contains(hook)) AutoCareHooks.Add(hook);
         }
 
         public void RegisterLifeCycleHook(ILifeCycleHook hook)

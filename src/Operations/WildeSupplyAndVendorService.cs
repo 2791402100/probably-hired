@@ -201,6 +201,11 @@ namespace WildeHumanMod.Operations
 
             try
             {
+                bool ownsCabinet = allOwnedItems?.Exists(it => it?.identifier == WildeItemIds.AutoCareCabinet) == true ||
+                    WildeLifeSupportService.FindAllStoreItemsWithTag(WildeItemIds.AutoCareCabinet).Count > 0;
+                if (!ownsCabinet)
+                    PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.AutoCareCabinet, false, false, true, 0);
+                PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.EvacBeacon, false, false, true, 0);
                 bool alreadyOwnsDispenser = false;
                 if (allOwnedItems != null)
                 {
@@ -334,6 +339,8 @@ namespace WildeHumanMod.Operations
 
             try
             {
+                if (UnityEngine.Random.value < Mathf.Clamp01(WildeGrowthConfig.Current.PeerBeaconChance))
+                    PlayerStore.Instance.TryAddDirectSellingItemToTable(WildeItemIds.EvacBeacon, false, false, true, 0);
                 var stockList = WildeBalanceConfig.Current.Operations.PeerMerchantStock;
                 if (stockList != null)
                 {

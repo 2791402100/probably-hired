@@ -22,12 +22,10 @@
     "paper_towel",
     "shampoo",
     "box_tampon",
-    "skincare_cream",
-    "neuroactive_perfume",
-    "self_refilling_neuroactive_perfume",
-    "pheromone_perfume"
+    "skincare_cream"
   ],
   "employee_carry_whitelist": [
+    "wilde_evac_beacon",
     "birth_control_pill",
     "pack_condom"
   ],

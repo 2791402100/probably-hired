@@ -26,6 +26,8 @@ namespace WildeHumanMod.Items
         public const string EmployeeContainer = "wilde_employee_container";
         public const string ColorSign = "wilde_color_sign";
         public const string StarterStorage = "wilde_starter_storage";
+        public const string EvacBeacon = "wilde_evac_beacon";
+        public const string AutoCareCabinet = "wilde_auto_care_cabinet";
         public const string NutrientDispenser = "wilde_nutrient_dispenser";
         public const string EmployeeManual = "wilde_employee_manual";
 
@@ -74,6 +76,8 @@ namespace WildeHumanMod.Items
             ColorSign,
             StarterStorage,
             NutrientDispenser,
+            EvacBeacon,
+            AutoCareCabinet,
             EmployeeManual,
             HighEnergyPack,
             AntiFatigueDrug,

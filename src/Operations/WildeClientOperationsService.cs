@@ -387,6 +387,7 @@ namespace WildeHumanMod.Operations
             bool hasLocal = activeSigns.Count > 0;
             bool hasExtension = extensionSigns != null && extensionSigns.Count > 0 && QueueExtensionSignVisitor != null;
             int visits = SelectSignVisits(hasLocal, hasExtension);
+            if (WildeLaborMarket.ExtraApplicant) manager.AddClient(CreateRecruitCandidateClient());
             if ((visits & 1) != 0)
             {
                 var sign = activeSigns[UnityEngine.Random.Range(0, activeSigns.Count)];

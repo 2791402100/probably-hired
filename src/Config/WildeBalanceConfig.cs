@@ -203,7 +203,10 @@ namespace WildeHumanMod.Config
                 ? new Dictionary<string, string>(StatusCauseTips, StringComparer.OrdinalIgnoreCase)
                 : CreateDefaultStatusCauseTips();
             EmployeeUseWhitelist ??= CreateDefaultEmployeeUseWhitelist();
+            EmployeeUseWhitelist.RemoveAll(id => Employees.WildeEmployeeGrowthService.Forbidden(id));
             EmployeeCarryWhitelist ??= new List<string>();
+            if (!IsItemInEmployeeCarryWhitelist(Items.WildeItemIds.EvacBeacon))
+                EmployeeCarryWhitelist.Add(Items.WildeItemIds.EvacBeacon);
             LifeSupport ??= new LifeSupportBalance();
             if (LifeSupport.DispenserMaxEnergyKcalByLevel == null || LifeSupport.DispenserMaxEnergyKcalByLevel.Length == 0)
             {
@@ -291,15 +294,13 @@ namespace WildeHumanMod.Config
                 "paper_towel",
                 "shampoo",
                 "box_tampon",
-                "skincare_cream",
-                "neuroactive_perfume",
-                "self_refilling_neuroactive_perfume",
-                "pheromone_perfume"
+                "skincare_cream"
             };
 
         public static List<string> CreateDefaultEmployeeCarryWhitelist() =>
             new List<string>
             {
+                "wilde_evac_beacon",
                 "birth_control_pill",
                 "pack_condom"
             };

@@ -1,0 +1,156 @@
+{
+  "Version": "1.0.0",
+  "NaturalGrowthCap": 90,
+  "ExcludedDimensions": [
+    "appearance"
+  ],
+  "NaturalRanges": [
+    [
+      5,
+      8
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      2,
+      3
+    ]
+  ],
+  "DayFactors": [
+    1,
+    1,
+    1
+  ],
+  "BeaconPrice": 180,
+  "CabinetPrice": 360,
+  "PeerBeaconChance": 0.35,
+  "CareBelow": 70,
+  "EventChance": 0.12,
+  "EventDuration": [
+    2,
+    3
+  ],
+  "Cooldown": [
+    5,
+    7
+  ],
+  "UnemploymentSigning": 0.6,
+  "ExtraApplicantChance": 0.35,
+  "ShortageSigning": 1.35,
+  "ShortagePremium": 1.18,
+  "WineMinQualityTier": 3,
+  "Cultivation": {
+    "skincare_cream": {
+      "Dimension": "appearance",
+      "Gains": [
+        19,
+        12,
+        5
+      ],
+      "Cap": 100,
+      "PhysiqueBonus": 0
+    },
+    "shampoo": {
+      "Dimension": "appearance",
+      "Gains": [
+        3,
+        3,
+        3
+      ],
+      "Cap": 70,
+      "PhysiqueBonus": 0
+    },
+    "blue_blood_bag": {
+      "Dimension": "physique",
+      "Gains": [
+        14,
+        10,
+        5
+      ],
+      "Cap": 100,
+      "PhysiqueBonus": 0
+    },
+    "bottled_water_premium": {
+      "Dimension": "physique",
+      "Gains": [
+        14,
+        12,
+        5
+      ],
+      "Cap": 100,
+      "PhysiqueBonus": 0
+    },
+    "caviar": {
+      "Dimension": "physique",
+      "Gains": [
+        14,
+        12,
+        5
+      ],
+      "Cap": 100,
+      "PhysiqueBonus": 0
+    },
+    "sturgeon_roe": {
+      "Dimension": "physique",
+      "Gains": [
+        10,
+        8,
+        4
+      ],
+      "Cap": 100,
+      "PhysiqueBonus": 0
+    },
+    "large_fish_fillet": {
+      "Dimension": "physique",
+      "Gains": [
+        10,
+        8,
+        4
+      ],
+      "Cap": 100,
+      "PhysiqueBonus": 0
+    },
+    "eel_fillet": {
+      "Dimension": "physique",
+      "Gains": [
+        10,
+        8,
+        4
+      ],
+      "Cap": 100,
+      "PhysiqueBonus": 0
+    },
+    "black_injector": {
+      "Dimension": "dexterity",
+      "Gains": [
+        16,
+        12,
+        5
+      ],
+      "Cap": 100,
+      "PhysiqueBonus": 6
+    },
+    "intact_art": {
+      "Dimension": "presentability",
+      "Gains": [
+        12,
+        10,
+        4
+      ],
+      "Cap": 100,
+      "PhysiqueBonus": 0
+    },
+    "aged_wine": {
+      "Dimension": "eloquence",
+      "Gains": [
+        8,
+        12,
+        16
+      ],
+      "Cap": 100,
+      "PhysiqueBonus": 0
+    }
+  }
+}

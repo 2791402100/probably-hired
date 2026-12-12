@@ -89,6 +89,7 @@ namespace WildeHumanMod
             WildeBalanceConfig.LoadOrInitialize(ModId);
             WildeTagPoolConfig.LoadOrInitialize(ModId);
             WildeDimensionConfig.LoadOrInitialize(ModId);
+            WildeGrowthConfig.Load(ModId);
             WildeEquipmentConfig.LoadOrInitialize(ModId);
             WildeOccupationConfig.LoadOrInitialize(ModId);
             WildePortraitAnchorConfig.LoadOptional(ModId);
