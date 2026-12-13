@@ -50,6 +50,7 @@ namespace WildeHumanMod
         public static ModEntry Instance { get; private set; }
         public static WildeExtensionRegistry ExtensionRegistry { get; private set; }
         public static LaborDispatchRegistry DispatchRegistry { get; private set; }
+        internal static UnitDispatchHookRegistry UnitDispatchHooks { get; private set; }
 
         private ModManifest _manifest;
         private bool _hooksRegistered;
@@ -66,9 +67,11 @@ namespace WildeHumanMod
             WildeModSettings.Initialize(ModId);
             ExtensionRegistry = new WildeExtensionRegistry();
             DispatchRegistry = new LaborDispatchRegistry();
+            UnitDispatchHooks = new UnitDispatchHookRegistry();
             WildeEquipmentPage.Register(DispatchRegistry);
             ModHelper.Expose(ModId, WildeExtensionRegistry.ExposedServiceKey, ExtensionRegistry);
             ModHelper.Expose(ModId, LaborDispatchRegistry.ExposedServiceKey, DispatchRegistry);
+            ModHelper.Expose(ModId, UnitDispatchHookRegistry.ExposedServiceKey, UnitDispatchHooks);
 
             // On cold startup the loader has not added our folder to ModLoader.Mods yet.
             if (ModHelper.GetModFolder(ModId) != null) LoadConfiguration();
@@ -317,11 +320,13 @@ namespace WildeHumanMod
 
         private void HandleGameLoadedInit()
         {
+            WildeUnitDeploymentService.Clear();
             WildeTechTree.RegisterAll();
         }
 
-        private void HandleGameLoaded()
+        private static void ResetRuntimeSessionCaches()
         {
+            WildeUnitDeploymentService.Clear();
             WildeEmployeeContainerService.ClearSessionCaches();
             WildeLifeSupportService.ClearSessionCaches();
             WildeClientOperationsService.ClearSessionCaches();
@@ -329,7 +334,11 @@ namespace WildeHumanMod
             WildeNativeTradePatches.PurgeCorruptedSoldElementEntries();
             WildePortraitAnchorConfig.LoadOptional(ModId);
             WildeDossierPanel.ClearPortraitAnchorCache();
+        }
 
+        private void HandleGameLoaded()
+        {
+            ResetRuntimeSessionCaches();
             WildeStarterAndSanyeService.EnsureSanyePortraitRegistered();
             WildeTechTree.RegisterAll();
             WildeSaveRepository.LoadForCurrentSave(ModId, "OnGameLoadedNormal");
@@ -363,14 +372,7 @@ namespace WildeHumanMod
 
         private void HandleNewGameStarted(string scenarioId)
         {
-            WildeEmployeeContainerService.ClearSessionCaches();
-            WildeLifeSupportService.ClearSessionCaches();
-            WildeClientOperationsService.ClearSessionCaches();
-            WildeCompanionVisualService.ClearAndRestoreSecSlots();
-            WildeNativeTradePatches.PurgeCorruptedSoldElementEntries();
-            WildePortraitAnchorConfig.LoadOptional(ModId);
-            WildeDossierPanel.ClearPortraitAnchorCache();
-
+            ResetRuntimeSessionCaches();
             WildeStarterAndSanyeService.EnsureSanyePortraitRegistered();
             WildeTechTree.RegisterAll();
             WildeSaveRepository.ResetForNewGame(scenarioId);

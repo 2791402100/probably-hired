@@ -93,6 +93,13 @@ namespace WildeHumanMod.Operations
                 {
                     _harmony.Patch(mSoldCheck, prefix: new HarmonyMethod(typeof(WildeNativeTradePatches), nameof(PerformOnSoldCheck_Prefix)));
                 }
+                var mSellItem = AccessTools.Method(typeof(PlayerStore), nameof(PlayerStore.SellItem), new[] { typeof(GameItem) });
+                if (mSellItem != null)
+                {
+                    _harmony.Patch(mSellItem,
+                        prefix: new HarmonyMethod(typeof(WildeNativeTradePatches), nameof(SellUnit_Prefix)),
+                        postfix: new HarmonyMethod(typeof(WildeNativeTradePatches), nameof(SellUnit_Postfix)));
+                }
                 PatchIfFound(
                     AccessTools.Method(typeof(PlayerStore), "AddedItemToClientArea", new[] { typeof(GameItem) }),
                     nameof(AddedItemToClientArea_Postfix)
@@ -448,6 +455,11 @@ namespace WildeHumanMod.Operations
         /// 外派租借并非真正出售子物品（内槽物资会存入快照并在归还时原样带回），
         /// 仅执行标准关窗，豁免原版 PerformOnSoldCheck 遍历 FindAllChildItems 将随身携带的违禁品/已用套液体误计入售脏水或贩毒罪证。
         /// </summary>
+        private static bool SellUnit_Prefix(GameItem __0) =>
+            WildeClientOperationsService.TryPrepareNativeUnitSale(GetActiveClient(), __0);
+
+        private static void SellUnit_Postfix(GameItem __0) => WildeUnitDeploymentService.Forget(__0);
+
         private static bool PerformOnSoldCheck_Prefix(GameItem __0, StoreClient __1)
         {
             if (__0 == null || !__0.IsTag(WildeItemIds.TagEmployeeContainer)) return true;
@@ -711,7 +723,7 @@ namespace WildeHumanMod.Operations
                     {
                         WildeClientOperationsService.EvaluateBuyerMandatoryFlags(
                             order, focusEmp,
-                            out raceOk, out aliveOk, out fatigueOk, out injuryOk, out vitalsOk, out contractOk
+                            out raceOk, out aliveOk, out fatigueOk, out injuryOk, out vitalsOk, out contractOk, focusItem
                         );
                         accepted = focusItem != null &&
                                    WildeClientOperationsService.EvaluateBuyerAcceptanceFast(__0, focusItem, out rejectReason, out _);

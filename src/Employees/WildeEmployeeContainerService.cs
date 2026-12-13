@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using WildeHumanMod.Api;
 using WildeHumanMod.Config;
 using WildeHumanMod.Data;
 using WildeHumanMod.Items;
@@ -275,34 +276,75 @@ namespace WildeHumanMod.Employees
         /// </summary>
         public static GameItem SpawnEmployeeContainer(EmployeeContainerData data, bool moveToFrontCounter = true)
         {
-            if (data == null || string.IsNullOrEmpty(data.EmployeeId)) return null;
-
-            EnsurePortraitKey(data);
-            WildeEmployeeProfileService.EnsureEmployeeProfileInitialized(data);
-            WildeDispatchEconomy.CaptureEntryDailyPrice(data);
-            RefreshVisualTier(data);
-            WildeSaveRepository.Current.Employees[data.EmployeeId] = data;
-            if (!WildeSaveRepository.Current.PriorityList.Contains(data.EmployeeId))
+            GameItem item;
+            try
             {
-                WildeSaveRepository.Current.PriorityList.Add(data.EmployeeId);
+                item = CreateAndRegisterEmployeeContainer(data,
+                    () => ModHelper.SpawnItem(WildeItemIds.EmployeeContainer),
+                    (container, employee) =>
+                    {
+                        WriteEmployeeId(container, employee.EmployeeId);
+                        if (GetEmployeeId(container) != employee.EmployeeId) return false;
+                        AttachMachineryWindow(container, strict: true);
+                        ModHelper.SetItemOwnerShip(container, true);
+                        if (moveToFrontCounter) ModHelper.MoveItemToFrontCounter(container);
+                        return !IsContainerElementDestroyed(container) &&
+                            UiBindings.ContainsKey(container) &&
+                            (!moveToFrontCounter || container.parentInventory != null);
+                    },
+                    UnbindAndSafeDestroyContainer);
             }
-            WildeSaveRepository.MarkDirty();
-
-            var item = ModHelper.SpawnItem(WildeItemIds.EmployeeContainer);
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[{ModEntry.ModDisplayName}] Dossier creation failed: {ex}");
+                return null;
+            }
             if (item == null) return null;
 
-            BindEmployeeToItem(item, data);
-            ModHelper.SetItemOwnerShip(item, true);
-
-            if (moveToFrontCounter)
+            try
             {
-                ModHelper.MoveItemToFrontCounter(item);
+                EnsurePortraitKey(data);
+                WildeEmployeeProfileService.EnsureEmployeeProfileInitialized(data);
+                WildeDispatchEconomy.CaptureEntryDailyPrice(data);
+                RefreshContainerLayoutAndVisuals(item);
+                WildeLifeSupportService.RefreshAllDispenserVisuals();
             }
-
-            try { WildeLifeSupportService.RefreshAllDispenserVisuals(); }
-            catch (Exception ex) { Debug.LogWarning($"[{ModEntry.ModDisplayName}] Dispenser refresh after dossier creation failed: {ex}"); }
+            catch (Exception ex) { Debug.LogWarning($"[{ModEntry.ModDisplayName}] Refresh after dossier creation failed: {ex}"); }
 
             return item;
+        }
+
+        internal static GameItem CreateAndRegisterEmployeeContainer(EmployeeContainerData data, Func<GameItem> spawn,
+            Func<GameItem, EmployeeContainerData, bool> bind, Action<GameItem> discard)
+        {
+            if (data == null || string.IsNullOrEmpty(data.EmployeeId) || EmployeeUnitAvailability.IsSuspended(data))
+                return null;
+
+            var save = WildeSaveRepository.Current;
+            var item = spawn();
+            if (item == null) return null;
+
+            bool registered = false;
+            try
+            {
+                if (!bind(item, data)) return null;
+                if (!ReferenceEquals(save, WildeSaveRepository.Current)) return null;
+
+                if ((string.IsNullOrWhiteSpace(data.SourceModId) ||
+                     string.Equals(data.SourceModId, ModEntry.ModId, StringComparison.OrdinalIgnoreCase)) &&
+                    ModEntry.DispatchRegistry.TryGetExactUnitType(data.UnitTypeId, out var definition))
+                    data.SourceModId = definition.SourceModId;
+
+                save.Employees[data.EmployeeId] = data;
+                if (!save.PriorityList.Contains(data.EmployeeId)) save.PriorityList.Add(data.EmployeeId);
+                WildeSaveRepository.MarkDirty();
+                registered = true;
+                return item;
+            }
+            finally
+            {
+                if (!registered) discard(item);
+            }
         }
 
         /// <summary>
@@ -361,15 +403,19 @@ namespace WildeHumanMod.Employees
         {
             if (item == null || data == null) return;
 
+            WriteEmployeeId(item, data.EmployeeId);
+            BuildAndAttachMachineryWindow(item);
+            RefreshContainerLayoutAndVisuals(item);
+        }
+
+        private static void WriteEmployeeId(GameItem item, string employeeId)
+        {
             // 严格参照原版 ModHelper.SetSource：skipValidate=false 以便提交 ValidateShapeState
             item.ModifyTag(WildeItemIds.TagEmployeeIdKey, t =>
             {
                 t.SetEnabled(true);
-                t.SetString(data.EmployeeId);
+                t.SetString(employeeId);
             }, false);
-
-            BuildAndAttachMachineryWindow(item);
-            RefreshContainerLayoutAndVisuals(item);
         }
 
         /// <summary>
@@ -383,8 +429,9 @@ namespace WildeHumanMod.Employees
                 if (allItems == null) return;
                 foreach (var it in allItems)
                 {
-                    BuildAndAttachMachineryWindow(it);
                     var emp = GetEmployeeData(it);
+                    if (EmployeeUnitAvailability.IsSuspended(emp)) continue;
+                    BuildAndAttachMachineryWindow(it);
                     if (emp != null)
                     {
                         WildeEmployeeProfileService.EnsureEmployeeProfileInitialized(emp);

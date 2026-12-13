@@ -690,7 +690,7 @@ namespace WildeHumanMod.Story
             foreach (var kv in save.Employees)
             {
                 var emp = kv.Value;
-                if (emp == null || !emp.HasSentinelSyndrome) continue;
+                if (emp == null || !emp.HasSentinelSyndrome || Api.EmployeeUnitAvailability.IsSuspended(emp)) continue;
                 if (emp.VisualTier == EmployeeVisualTier.Grey_Dead) continue;
                 // 外派中员工的哨兵综合征已在阶段一外派结算中处理，此处跳过避免双倍扣减安全期
                 if (emp.IsDeployed && !forceOverdueForDebug) continue;

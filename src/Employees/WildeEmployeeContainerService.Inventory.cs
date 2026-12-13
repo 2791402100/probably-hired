@@ -27,7 +27,8 @@ namespace WildeHumanMod.Employees
         {
             if (candidate == null) return false;
             var emp = GetEmployeeData(containerItem);
-            if (emp != null && emp.VisualTier == EmployeeVisualTier.Grey_Dead) return false;
+            if (emp != null && (emp.VisualTier == EmployeeVisualTier.Grey_Dead ||
+                Api.EmployeeUnitAvailability.IsSuspended(emp))) return false;
             if (WildeEquipmentConfig.CanEquipInSlot(candidate, slotKey)) return true;
 
             if (string.Equals(slotKey?.Trim(), WildeItemIds.EquipSlotGeneral, StringComparison.OrdinalIgnoreCase) &&
@@ -186,7 +187,8 @@ namespace WildeHumanMod.Employees
             if (candidate.IsTag(WildeItemIds.TagEmployeeContainer)) return false;
 
             var emp = GetEmployeeData(containerItem);
-            if (emp != null && emp.VisualTier == EmployeeVisualTier.Grey_Dead) return false;
+            if (emp != null && (emp.VisualTier == EmployeeVisualTier.Grey_Dead ||
+                !Api.EmployeeUnitAvailability.CanReceiveBiologicalCare(emp))) return false;
 
             if (candidate.IsTag(WildeItemIds.TagForgeryItem))
                 return WildeTechTree.IsDoctor2Unlocked;
@@ -200,7 +202,8 @@ namespace WildeHumanMod.Employees
             if (candidate.IsTag(WildeItemIds.TagEmployeeContainer)) return false;
 
             var emp = GetEmployeeData(containerItem);
-            if (emp != null && emp.VisualTier == EmployeeVisualTier.Grey_Dead) return false;
+            if (emp != null && (emp.VisualTier == EmployeeVisualTier.Grey_Dead ||
+                Api.EmployeeUnitAvailability.IsSuspended(emp))) return false;
 
             // 先询问 L2/L3 挂载的 IUnitModSlotProvider
             if (ModEntry.DispatchRegistry != null)
@@ -225,7 +228,8 @@ namespace WildeHumanMod.Employees
             if (candidate.IsTag(WildeItemIds.TagEmployeeContainer)) return false;
 
             var emp = GetEmployeeData(containerItem);
-            if (emp != null && emp.VisualTier == EmployeeVisualTier.Grey_Dead) return false;
+            if (emp != null && (emp.VisualTier == EmployeeVisualTier.Grey_Dead ||
+                Api.EmployeeUnitAvailability.IsSuspended(emp))) return false;
 
             if (candidate.IsTag(WildeItemIds.TagForgeryItem) && !WildeTechTree.IsDoctor2Unlocked)
                 return false;

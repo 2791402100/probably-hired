@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using WildeHumanMod.Api;
 using WildeHumanMod.Config;
 using WildeHumanMod.Data;
 using WildeHumanMod.Items;
@@ -19,7 +20,10 @@ namespace WildeHumanMod.Employees
         /// <summary>
         /// 构建 192×256 像素档案夹窗口（WildeDossierPanel）并绑定各专属槽位规则与原生「使用」按钮
         /// </summary>
-        public static void BuildAndAttachMachineryWindow(GameItem containerItem)
+        public static void BuildAndAttachMachineryWindow(GameItem containerItem) =>
+            AttachMachineryWindow(containerItem, strict: false);
+
+        private static void AttachMachineryWindow(GameItem containerItem, bool strict)
         {
             if (containerItem == null) return;
 
@@ -28,7 +32,7 @@ namespace WildeHumanMod.Employees
             // 若当前会话已绑定过 UI，直接刷新避免覆盖丢失引用
             if (UiBindings.TryGetValue(containerItem, out var existingBinding) && existingBinding != null)
             {
-                RefreshContainerLayoutAndVisuals(containerItem);
+                if (!strict) RefreshContainerLayoutAndVisuals(containerItem);
                 return;
             }
 
@@ -53,7 +57,7 @@ namespace WildeHumanMod.Employees
                     UiBindings[containerItem] = reused;
                     existingDossier.RepositionBriefcaseGrid();
                     WireSlotValidatorsAndItemHooks(containerItem, reused);
-                    RefreshContainerLayoutAndVisuals(containerItem);
+                    if (!strict) RefreshContainerLayoutAndVisuals(containerItem);
                     return;
                 }
 
@@ -126,10 +130,12 @@ namespace WildeHumanMod.Employees
 
                 UiBindings[containerItem] = binding;
                 WireSlotValidatorsAndItemHooks(containerItem, binding);
-                RefreshContainerLayoutAndVisuals(containerItem);
+                if (!strict) RefreshContainerLayoutAndVisuals(containerItem);
             }
             catch (Exception ex)
             {
+                UiBindings.Remove(containerItem);
+                if (strict) throw;
                 Debug.LogError($"[{ModEntry.ModDisplayName}] 构建员工档案箱窗口失败: {ex}");
             }
         }
@@ -201,6 +207,7 @@ namespace WildeHumanMod.Employees
             }
 
             var emp = GetEmployeeData(containerItem);
+            if (EmployeeUnitAvailability.IsSuspended(emp)) return;
             if (emp != null)
             {
                 SyncItemVisualDisplay(containerItem, emp);

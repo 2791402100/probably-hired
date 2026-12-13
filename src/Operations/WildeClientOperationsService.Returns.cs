@@ -198,11 +198,16 @@ namespace WildeHumanMod.Operations
                 QueuedReturnEmployeeIds.Remove(id);
                 if (!save.PendingReturns.Contains(id)) continue;
                 if (!save.Employees.TryGetValue(id, out var emp) || emp == null) continue;
+                if (EmployeeUnitAvailability.IsSuspended(emp)) continue;
+                bool providerReturn = save.PendingUnitDispatchReturns.TryGetValue(id, out var deployment);
+                var handler = providerReturn ? ModEntry.UnitDispatchHooks?.Get(emp) : null;
+                if (providerReturn && handler == null) continue;
 
                 GameItem container = null;
                 try
                 {
-                    container = WildeEmployeeContainerService.SpawnEmployeeContainer(emp, moveToFrontCounter: false);
+                    container = providerReturn ? handler.RestoreReturn(emp, deployment) :
+                        WildeEmployeeContainerService.SpawnEmployeeContainer(emp, moveToFrontCounter: false);
                     if (container != null)
                     {
                         ModHelper.MoveItemToFrontCounter(container);
@@ -214,7 +219,7 @@ namespace WildeHumanMod.Operations
                 {
                     Debug.LogError($"[{ModEntry.ModDisplayName}] Return placement failed for {id}: {ex}");
                 }
-                if (container?.parentInventory == null)
+                if (!WildeUnitDeploymentService.CompletePlacedReturn(save, emp, container))
                 {
                     if (container is GameItemElement element && element.IsDestroyed())
                         WildeEmployeeContainerService.ForgetContainerBinding(container);
@@ -224,9 +229,6 @@ namespace WildeHumanMod.Operations
                     continue;
                 }
 
-                save.PendingReturns.Remove(id);
-                emp.IsDeployed = false;
-                WildeSaveRepository.MarkDirty();
                 handedCount++;
                 try
                 {
@@ -391,6 +393,7 @@ namespace WildeHumanMod.Operations
                     !curSave.PendingRenewals.Contains(empId) ||
                     !curSave.Employees.TryGetValue(empId, out var curEmp) ||
                     curEmp == null ||
+                    EmployeeUnitAvailability.IsSuspended(curEmp) ||
                     curEmp.VisualTier == EmployeeVisualTier.Grey_Dead ||
                     curEmp.IsDeployed)
                 {
@@ -454,7 +457,8 @@ namespace WildeHumanMod.Operations
             {
                 return;
             }
-            if (mgr == null || !save.PendingRenewals.Contains(empId) || !save.Employees.TryGetValue(empId, out var emp) || emp == null)
+            if (mgr == null || !save.PendingRenewals.Contains(empId) || !save.Employees.TryGetValue(empId, out var emp) ||
+                emp == null || EmployeeUnitAvailability.IsSuspended(emp))
             {
                 DismissClientSafely(activeClient);
                 return;
@@ -541,6 +545,7 @@ namespace WildeHumanMod.Operations
             return client != null && ReferenceEquals(client, _activeRenewalClient) && PlayerStore.HasInstance &&
                 ReferenceEquals(client, PlayerStore.Instance.currentClientInstance?.GetClientBlueprint()) &&
                 emp != null && emp.ContractDaysRemaining == 0 && !emp.IsDeployed &&
+                !EmployeeUnitAvailability.IsSuspended(emp) &&
                 emp.VisualTier != EmployeeVisualTier.Grey_Dead && save.PendingRenewals.Contains(emp.EmployeeId) &&
                 save.Employees.TryGetValue(emp.EmployeeId, out var current) && ReferenceEquals(current, emp);
         }
@@ -597,7 +602,7 @@ namespace WildeHumanMod.Operations
         /// </summary>
         private static void HandleEmployeeClientShotDead(EmployeeContainerData emp)
         {
-            if (emp == null) return;
+            if (emp == null || EmployeeUnitAvailability.IsSuspended(emp)) return;
             emp.VisualTier = EmployeeVisualTier.Grey_Dead;
             emp.IsDeployed = false;
 

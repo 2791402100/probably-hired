@@ -87,6 +87,7 @@ namespace WildeHumanMod.Employees
             if (containerItem == null || consumable == null) return false;
             if (!containerItem.IsTag(WildeItemIds.TagEmployeeContainer)) return false;
             if (consumable.IsTag(WildeItemIds.TagEmployeeContainer)) return false;
+            if (!Api.EmployeeUnitAvailability.CanReceiveBiologicalCare(GetEmployeeData(containerItem))) return false;
             return IsUsableCareItem(consumable);
         }
 
@@ -184,6 +185,11 @@ namespace WildeHumanMod.Employees
             if (emp == null || consumable == null)
             {
                 return WildeText.Get("wilde_feedback_invalid");
+            }
+
+            if (!Api.EmployeeUnitAvailability.CanReceiveBiologicalCare(emp))
+            {
+                return WildeText.Get("wilde_reason_unavailable");
             }
 
             if (!WildeTechTree.IsDoctor1Unlocked)

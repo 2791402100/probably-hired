@@ -22,6 +22,7 @@ namespace WildeHumanMod.Employees
         public static EmployeeVisualTier RefreshVisualTier(EmployeeContainerData emp)
         {
             if (emp == null) return EmployeeVisualTier.Black_Normal;
+            if (Api.EmployeeUnitAvailability.IsSuspended(emp)) return emp.VisualTier;
 
             if (emp.VisualTier == EmployeeVisualTier.Grey_Dead)
             {

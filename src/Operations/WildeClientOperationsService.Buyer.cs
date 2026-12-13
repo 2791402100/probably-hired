@@ -213,9 +213,10 @@ namespace WildeHumanMod.Operations
             out bool fatigueOk,
             out bool injuryOk,
             out bool vitalsOk,
-            out bool contractOk)
+            out bool contractOk,
+            GameItem container = null)
         {
-            if (emp == null)
+            if (emp == null || EmployeeUnitAvailability.IsSuspended(emp))
             {
                 raceOk = aliveOk = fatigueOk = injuryOk = vitalsOk = contractOk = false;
                 return;
@@ -225,15 +226,12 @@ namespace WildeHumanMod.Operations
             string empRace = string.IsNullOrWhiteSpace(emp.UnitTypeId) ? "human" : emp.UnitTypeId.Trim();
             raceOk = order == null ||
                      string.IsNullOrWhiteSpace(order.RequiredUnitTypeId) ||
-                     string.Equals(empRace, order.RequiredUnitTypeId, StringComparison.OrdinalIgnoreCase);
+                     string.Equals(empRace, order.RequiredUnitTypeId, StringComparison.OrdinalIgnoreCase) ||
+                     order.UseL1OrderTemplate && string.Equals(order.RequiredUnitTypeId, "human", StringComparison.OrdinalIgnoreCase) &&
+                     EmployeeUnitAvailability.IsNonBiological(emp);
 
             aliveOk = emp.VisualTier != EmployeeVisualTier.Grey_Dead;
-            fatigueOk = emp.FatigueDaysRemaining <= 0;
-            injuryOk = !emp.HasDrugOverdoseInjury &&
-                       (emp.HealthConditions == null ||
-                        (!emp.HealthConditions.Contains(HealthConditionType.Injured) &&
-                         !emp.HealthConditions.Contains(HealthConditionType.DrugOverdoseInjury)));
-            vitalsOk = emp.HungerValue > 0 && emp.HydrationValue > 0;
+            WildeDispatchEconomy.GetDispatchHealth(emp, container, out fatigueOk, out injuryOk, out vitalsOk);
             contractOk = emp.ContractDaysRemaining != 0;
         }
 
@@ -422,7 +420,14 @@ namespace WildeHumanMod.Operations
                 return false;
             }
 
-            EvaluateBuyerMandatoryFlags(order, emp, out bool raceOk, out bool aliveOk, out bool fatigueOk, out bool injuryOk, out bool vitalsOk, out bool contractOk);
+            if (EmployeeUnitAvailability.IsSuspended(emp))
+            {
+                rejectCode = BuyerRejectCode.Invalid;
+                rejectReason = WildeText.Get("wilde_reason_unavailable");
+                return false;
+            }
+
+            EvaluateBuyerMandatoryFlags(order, emp, out bool raceOk, out bool aliveOk, out bool fatigueOk, out bool injuryOk, out bool vitalsOk, out bool contractOk, item);
 
             if (!raceOk)
             {
@@ -462,7 +467,7 @@ namespace WildeHumanMod.Operations
             if (!vitalsOk)
             {
                 rejectCode = BuyerRejectCode.Starving;
-                rejectReason = WildeText.Get("wilde_reason_starving");
+                rejectReason = WildeText.Get(EmployeeUnitAvailability.IsNonBiological(emp) ? "wilde_reason_unavailable" : "wilde_reason_starving");
                 return false;
             }
 
@@ -798,6 +803,21 @@ namespace WildeHumanMod.Operations
         /// <summary>
         /// 原版成交登记（由 onItemBought 与 PlayerStore.OnItemsSold 双重保障，幂等防重）
         /// </summary>
+        internal static bool TryPrepareNativeUnitSale(StoreClient client, GameItem item)
+        {
+            if (item == null || !item.IsTag(WildeItemIds.TagEmployeeContainer)) return true;
+            var employee = WildeEmployeeContainerService.GetEmployeeData(item);
+            if (EmployeeUnitAvailability.IsSuspended(employee)) return false;
+            if (!EmployeeUnitAvailability.IsNonBiological(employee)) return true;
+            // Ordinary disposals of a destroyed unit still use the existing salvage route.
+            if (employee.VisualTier == EmployeeVisualTier.Grey_Dead) return true;
+            if (!TryGetBuyerOrder(client, out var order) || order == null || !order.UseL1OrderTemplate) return false;
+            int slots = order.MaxEmployees - order.SoldCount;
+            int budget = GetLiveClientBudget(client, order);
+            return TrySelectBuyerItem(client, order, item, ref slots, ref budget, out _, out _, out var quote) &&
+                WildeUnitDeploymentService.PrepareNative(employee, item, quote);
+        }
+
         public static void HandleSoldItemToActiveBuyer(StoreClient client, GameItem item, int finalPrice)
         {
             if (client == null || item == null || !item.IsTag(WildeItemIds.TagEmployeeContainer)) return;
@@ -806,17 +826,14 @@ namespace WildeHumanMod.Operations
             var emp = WildeEmployeeContainerService.GetEmployeeData(item);
             if (emp == null || emp.IsDeployed) return;
 
-            var q = WildePricingAndDeploymentService.EvaluateDeploymentOffer(
-                emp,
-                item,
-                order.RequestedDays,
-                GetEffectiveOrderLikedTags(order),
-                new List<string> { order.DislikedTag }
-            );
-
-            if (order.MaxEmployees > 1 && order.GroupPremiumMultiplier > 1.0001f)
+            var q = WildeUnitDeploymentService.PreparedQuote(item);
+            if (q == null)
             {
-                q.TotalPrice = Math.Max(1, Mathf.RoundToInt(q.TotalPrice * order.GroupPremiumMultiplier));
+                if (EmployeeUnitAvailability.IsNonBiological(emp)) return;
+                q = WildePricingAndDeploymentService.EvaluateDeploymentOffer(emp, item, order.RequestedDays,
+                    GetEffectiveOrderLikedTags(order), new List<string> { order.DislikedTag });
+                if (order.MaxEmployees > 1 && order.GroupPremiumMultiplier > 1.0001f)
+                    q.TotalPrice = Math.Max(1, Mathf.RoundToInt(q.TotalPrice * order.GroupPremiumMultiplier));
             }
             int paid = finalPrice > 0 ? finalPrice : q.TotalPrice;
             if (!WildePricingAndDeploymentService.StartDeployment(

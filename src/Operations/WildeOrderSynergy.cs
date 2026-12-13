@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using WildeHumanMod.Api;
 using WildeHumanMod.Config;
 using WildeHumanMod.Data;
 using WildeHumanMod.Text;
@@ -21,7 +22,7 @@ namespace WildeHumanMod.Operations
             foreach (var kv in emps)
             {
                 var e = kv.Value;
-                if (e != null && e.VisualTier != EmployeeVisualTier.Grey_Dead) count++;
+                if (WildeDispatchEconomy.CountsForOrders(e)) count++;
             }
             return count;
         }

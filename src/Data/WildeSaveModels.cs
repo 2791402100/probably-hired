@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
@@ -77,6 +78,10 @@ namespace WildeHumanMod.Data
         [JsonProperty("pending_returns")]
         public List<string> PendingReturns { get; set; } = new List<string>();
 
+        [JsonProperty("pending_unit_dispatch_returns")]
+        public Dictionary<string, DeploymentRecord> PendingUnitDispatchReturns { get; set; } =
+            new Dictionary<string, DeploymentRecord>(StringComparer.OrdinalIgnoreCase);
+
         /// <summary>
         /// 明日队尾续约待办队列（employee_id）
         /// </summary>
@@ -110,6 +115,7 @@ namespace WildeHumanMod.Data
             Employees ??= new Dictionary<string, EmployeeContainerData>();
             Deployments ??= new List<DeploymentRecord>();
             PendingReturns ??= new List<string>();
+            PendingUnitDispatchReturns ??= new Dictionary<string, DeploymentRecord>(StringComparer.OrdinalIgnoreCase);
             PendingRenewals ??= new List<string>();
             LifeSupportWaterBatches ??= new List<WaterBufferBatch>();
         }
@@ -323,6 +329,12 @@ namespace WildeHumanMod.Data
 
         [JsonProperty("container_snapshot_json")]
         public string ContainerSnapshotJson { get; set; } = string.Empty;
+
+        [JsonProperty("unit_dispatch_payload")]
+        public string UnitDispatchPayload { get; set; } = string.Empty;
+
+        [JsonProperty("last_unit_dispatch_night")]
+        public int LastUnitDispatchNight { get; set; } = -1;
 
         [JsonProperty("days_total")]
         public int DaysTotal { get; set; }

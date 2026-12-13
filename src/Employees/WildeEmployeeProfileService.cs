@@ -56,7 +56,7 @@ namespace WildeHumanMod.Employees
 
         public static bool EnsureEmployeeProfileInitialized(EmployeeContainerData emp)
         {
-            if (emp == null) return false;
+            if (emp == null || Api.EmployeeUnitAvailability.IsSuspended(emp)) return false;
 
             emp.ExtensionData ??= new Dictionary<string, string>();
             emp.Tags ??= new List<string>();

@@ -58,7 +58,8 @@ namespace WildeHumanMod.Employees
 
         internal static void Grow(EmployeeContainerData emp, DeploymentRecord rec, Func<int,int,int> roll)
         {
-            if (emp == null || emp.VisualTier == EmployeeVisualTier.Grey_Dead || rec?.MatchedDimensionIds == null) return;
+            if (!Api.EmployeeUnitAvailability.CanReceiveBiologicalCare(emp) ||
+                emp.VisualTier == EmployeeVisualTier.Grey_Dead || rec?.MatchedDimensionIds == null) return;
             bool changed = false;
             int cap = Mathf.Clamp(Rules.NaturalGrowthCap, 1, 90);
             foreach (var id in new HashSet<string>(rec.MatchedDimensionIds))
@@ -96,6 +97,7 @@ namespace WildeHumanMod.Employees
         internal static bool Cultivate(EmployeeContainerData emp, GameItem item, int day, out string feedback)
         {
             feedback = WildeText.Get("wilde_feedback_unusable");
+            if (!Api.EmployeeUnitAvailability.CanReceiveBiologicalCare(emp)) return false;
             var rule = Rule(item);
             if (rule == null || emp == null || emp.IsDeployed || emp.VisualTier == EmployeeVisualTier.Grey_Dead || day < 0) return false;
             if (emp.LastCultivationDay == day)

@@ -76,6 +76,13 @@ namespace WildeHumanMod.Operations
                 return res;
             }
 
+            if (EmployeeUnitAvailability.IsSuspended(emp))
+            {
+                res.IsRejected = true;
+                res.RejectReason = WildeText.Get("wilde_reason_unavailable");
+                return res;
+            }
+
             WildeEmployeeContainerService.RefreshVisualTier(emp);
             var bal = WildeBalanceConfig.Current;
 
@@ -97,24 +104,24 @@ namespace WildeHumanMod.Operations
                 res.RejectReason = WildeText.Get("wilde_reason_expired");
                 return res;
             }
-            if (emp.FatigueDaysRemaining > 0)
+            WildeDispatchEconomy.GetDispatchHealth(emp, containerItem, out bool fatigueOk, out bool injuryOk, out bool vitalsOk);
+            bool mechanical = EmployeeUnitAvailability.IsNonBiological(emp);
+            if (!fatigueOk)
             {
                 res.IsRejected = true;
                 res.RejectReason = WildeText.Get("wilde_reason_fatigued", emp.FatigueDaysRemaining);
                 return res;
             }
-            if (emp.HasDrugOverdoseInjury ||
-                emp.HealthConditions.Contains(HealthConditionType.Injured) ||
-                emp.HealthConditions.Contains(HealthConditionType.DrugOverdoseInjury))
+            if (!injuryOk)
             {
                 res.IsRejected = true;
                 res.RejectReason = WildeText.Get("wilde_reason_injury");
                 return res;
             }
-            if (emp.HungerValue <= 0 || emp.HydrationValue <= 0)
+            if (!vitalsOk)
             {
                 res.IsRejected = true;
-                res.RejectReason = WildeText.Get("wilde_reason_starving");
+                res.RejectReason = WildeText.Get(mechanical ? "wilde_reason_unavailable" : "wilde_reason_starving");
                 return res;
             }
 
@@ -158,29 +165,29 @@ namespace WildeHumanMod.Operations
                 }
             }
 
-            if (emp.VisualTier == EmployeeVisualTier.Green_Comfort)
+            if (!mechanical && emp.VisualTier == EmployeeVisualTier.Green_Comfort)
             {
                 mult += bal.PricingAndEconomy.ComfortPriceBonus;
                 notes.Add(WildeText.Get("wilde_quote_comfort", bal.PricingAndEconomy.ComfortPriceBonus));
             }
-            if (emp.HasInsomniaDebuff)
+            if (!mechanical && emp.HasInsomniaDebuff)
             {
                 mult += bal.LifeSupport.InsomniaPricePenalty;
                 notes.Add(WildeText.Get("wilde_quote_insomnia", bal.LifeSupport.InsomniaPricePenalty));
             }
-            if (emp.HealthConditions != null && emp.HealthConditions.Contains(HealthConditionType.BodyDiscomfort))
+            if (!mechanical && emp.HealthConditions != null && emp.HealthConditions.Contains(HealthConditionType.BodyDiscomfort))
             {
                 float waterPen = -Mathf.Abs(bal.LifeSupport.BodyDiscomfortPricePenalty);
                 mult += waterPen;
                 notes.Add($"{WildeText.Get("wilde_dossier_body_discomfort")}{waterPen:P0}");
             }
             int hungerThirstThreshold = Mathf.Clamp(bal.LifeSupport.HungerThirstDiscomfortThresholdPct, 1, 100);
-            if (emp.HungerValue < hungerThirstThreshold || emp.HydrationValue < hungerThirstThreshold)
+            if (!mechanical && (emp.HungerValue < hungerThirstThreshold || emp.HydrationValue < hungerThirstThreshold))
             {
                 mult += bal.PricingAndEconomy.MildHungerOrThirstPricePenalty;
                 notes.Add(WildeText.Get("wilde_quote_hunger", bal.PricingAndEconomy.MildHungerOrThirstPricePenalty));
             }
-            if (emp.HasSentinelSyndrome && emp.SentinelSafeDaysRemaining <= 0)
+            if (!mechanical && emp.HasSentinelSyndrome && emp.SentinelSafeDaysRemaining <= 0)
             {
                 mult += bal.PricingAndEconomy.SentinelOverduePricePenalty;
                 notes.Add(WildeText.Get("wilde_quote_sentinel", bal.PricingAndEconomy.SentinelOverduePricePenalty));
@@ -191,7 +198,7 @@ namespace WildeHumanMod.Operations
 
             // 四段式计价：L1 统一基础日薪 × 单位倍率 × 客群与 Tag 乘区 + 外部子 Mod 附加费
             int baseDaily = WildeDispatchEconomy.GetPermanentDailyPrice(emp);
-            float unitMult = emp.UnitPriceMultiplier > 0f ? emp.UnitPriceMultiplier : 1.0f;
+            float unitMult = WildeDispatchEconomy.GetDispatchPriceMultiplier(emp);
 
             // 预留 ITradeAndTagBridge 外部乘区与附加费接口（如 L2 处女首日/玩具携带加成）
             int externalFlat = 0;
@@ -230,15 +237,23 @@ namespace WildeHumanMod.Operations
             int nativeFinalPrice = -1,
             string buyerFaction = "FACTION_LOWER_LEVEL")
         {
-            if (emp == null || quote == null || quote.IsRejected)
+            if (emp == null || quote == null || quote.IsRejected || emp.IsDeployed || EmployeeUnitAvailability.IsSuspended(emp))
             {
                 feedback = quote?.RejectReason ?? WildeText.Get("wilde_reason_unavailable");
                 return false;
             }
 
+            bool mechanical = EmployeeUnitAvailability.IsNonBiological(emp);
+            DeploymentRecord record = null;
+            if (mechanical && !WildeUnitDeploymentService.Begin(emp, containerItem, handledByNativeTrade, out record))
+            {
+                feedback = WildeText.Get("wilde_reason_unavailable");
+                return false;
+            }
+
             var snapshots = new List<InternalSlotItemSnapshot>();
             bool hasForgery = false;
-            if (containerItem != null)
+            if (!mechanical && containerItem != null)
             {
                 foreach (var it in WildeEmployeeContainerService.GetAllInnerItems(containerItem))
                 {
@@ -264,21 +279,17 @@ namespace WildeHumanMod.Operations
             string resolvedFaction = string.IsNullOrEmpty(buyerFaction) ? "FACTION_LOWER_LEVEL" : buyerFaction;
             emp.LastDeploymentFaction = resolvedFaction;
 
-            var record = new DeploymentRecord
-            {
-                DeploymentId = $"dep_{Guid.NewGuid().ToString("N").Substring(0, 8)}",
-                EmployeeId = emp.EmployeeId,
-                ContainerSnapshotJson = JsonConvert.SerializeObject(snapshots),
-                DaysTotal = quote.ActualDays,
-                DaysRemaining = quote.ActualDays,
-                DailyAgreedPrice = quote.DailyPrice,
-                TotalPaidAmount = paidTotal,
-                BuyerRiskFlag = buyerRiskFlag,
-                MatchedDimensionIds = new List<string>(quote.MatchedDimensionIds),
-                BuyerFaction = resolvedFaction,
-                HasForgeryItems = hasForgery,
-                VirginFirstDayApplied = quote.VirginFirstDayBonus > 0
-            };
+            record ??= new DeploymentRecord { DeploymentId = WildeUnitDeploymentService.NewId(), EmployeeId = emp.EmployeeId };
+            record.ContainerSnapshotJson = JsonConvert.SerializeObject(snapshots);
+            record.DaysTotal = quote.ActualDays;
+            record.DaysRemaining = quote.ActualDays;
+            record.DailyAgreedPrice = quote.DailyPrice;
+            record.TotalPaidAmount = paidTotal;
+            record.BuyerRiskFlag = buyerRiskFlag;
+            record.MatchedDimensionIds = new List<string>(quote.MatchedDimensionIds);
+            record.BuyerFaction = resolvedFaction;
+            record.HasForgeryItems = hasForgery;
+            record.VirginFirstDayApplied = quote.VirginFirstDayBonus > 0;
 
             WildeSaveRepository.Current.Deployments.Add(record);
 
@@ -316,12 +327,15 @@ namespace WildeHumanMod.Operations
             emp.PendingReturnTip = 0;
             emp.LastDeploymentFaction = rec.BuyerFaction;
             rec.DaysRemaining = 0;
-            if (!save.PendingReturns.Contains(emp.EmployeeId)) save.PendingReturns.Add(emp.EmployeeId);
+            WildeUnitDeploymentService.QueueReturn(save, emp, rec);
             WildeDailyBriefing.AddLine(WildeText.Get("wilde_beacon_rescued", emp.DisplayName));
             return true;
         }
 
-        public static string RunPhase1DeployedSettlement()
+        public static string RunPhase1DeployedSettlement() =>
+            RunPhase1DeployedSettlementForDay(VanillaSecurityBridge.GetCurrentDay());
+
+        internal static string RunPhase1DeployedSettlementForDay(int day)
         {
             var save = WildeSaveRepository.Current;
             if (save.Deployments.Count == 0) return string.Empty;
@@ -340,6 +354,16 @@ namespace WildeHumanMod.Operations
                     continue;
                 }
 
+                if (EmployeeUnitAvailability.IsSuspended(emp)) continue;
+                var decision = WildeUnitDeploymentService.BeforeNight(emp, rec, day);
+                if (decision == UnitDispatchNightDecision.Defer) continue;
+                if (decision == UnitDispatchNightDecision.ReturnEarly)
+                {
+                    WildeUnitDeploymentService.QueueEarlyReturn(save, emp, rec);
+                    returnedNames.Add(emp.DisplayName);
+                    toRemove.Add(rec);
+                    continue;
+                }
                 rec.DaysRemaining--;
 
                 // L1-1：持久型穿戴装备外派每夜消耗 1 点耐久（归零触发 PendingBreak，不中断当次外派）
@@ -393,7 +417,7 @@ namespace WildeHumanMod.Operations
                     // 保持 IsDeployed=true 直到归还交接完成，避免未到店前计入在库
                     WildeStarterAndSanyeService.DropSanyeRelicIfEligible(emp);
                     returnedNames.Add(WildeText.Get("wilde_roster_deceased", emp.DisplayName));
-                    if (!save.PendingReturns.Contains(emp.EmployeeId)) save.PendingReturns.Add(emp.EmployeeId);
+                    WildeUnitDeploymentService.QueueReturn(save, emp, rec);
                     toRemove.Add(rec);
                     continue;
                 }
@@ -456,7 +480,7 @@ namespace WildeHumanMod.Operations
                         }
                     }
 
-                    if (!save.PendingReturns.Contains(emp.EmployeeId)) save.PendingReturns.Add(emp.EmployeeId);
+                    WildeUnitDeploymentService.QueueReturn(save, emp, rec);
                     toRemove.Add(rec);
                 }
             }
@@ -581,7 +605,8 @@ namespace WildeHumanMod.Operations
                     foreach (var kv in save.Employees)
                     {
                         var emp = kv.Value;
-                        if (emp == null || emp.VisualTier == WildeHumanMod.Data.EmployeeVisualTier.Grey_Dead) continue;
+                        if (emp == null || emp.VisualTier == WildeHumanMod.Data.EmployeeVisualTier.Grey_Dead ||
+                            EmployeeUnitAvailability.IsSuspended(emp)) continue;
                         if (ModEntry.DispatchRegistry != null)
                         {
                             ModEntry.DispatchRegistry.TryGetUnitType(emp.UnitTypeId, out var typeDef);
@@ -648,6 +673,7 @@ namespace WildeHumanMod.Operations
         {
             var save = WildeSaveRepository.Current;
             if (!save.Employees.TryGetValue(empId, out var emp) || emp == null) return WildeText.Get("wilde_reason_not_found");
+            if (EmployeeUnitAvailability.IsSuspended(emp)) return WildeText.Get("wilde_reason_unavailable");
 
             if (repPenalty > 0) ApplyReputationPenalty(repPenalty, $"{exitType}({emp.DisplayName})");
 
@@ -684,6 +710,7 @@ namespace WildeHumanMod.Operations
                 save.Employees.Remove(empId);
                 save.PriorityList.Remove(empId);
                 save.PendingReturns.Remove(empId);
+                save.PendingUnitDispatchReturns.Remove(empId);
                 save.PendingRenewals.Remove(empId);
                 save.Deployments.RemoveAll(d => d != null && string.Equals(d.EmployeeId, empId, StringComparison.OrdinalIgnoreCase));
             }
@@ -772,7 +799,7 @@ namespace WildeHumanMod.Operations
             foreach (var kv in save.Employees)
             {
                 var emp = kv.Value;
-                if (emp == null || !emp.IsDeployed) continue;
+                if (emp == null || !emp.IsDeployed || EmployeeUnitAvailability.IsSuspended(emp)) continue;
                 if (activeIds.Contains(emp.EmployeeId)) continue;
                 if (!save.PendingReturns.Contains(emp.EmployeeId))
                 {
@@ -803,7 +830,7 @@ namespace WildeHumanMod.Operations
             foreach (var empId in new List<string>(save.PriorityList))
             {
                 if (!save.Employees.TryGetValue(empId, out var emp) || emp == null) continue;
-                if (emp.VisualTier == EmployeeVisualTier.Grey_Dead) continue;
+                if (emp.VisualTier == EmployeeVisualTier.Grey_Dead || EmployeeUnitAvailability.IsSuspended(emp)) continue;
 
                 inStoreContainers.TryGetValue(empId, out var containerItem);
 
@@ -975,7 +1002,7 @@ namespace WildeHumanMod.Operations
             foreach (var kv in save.Employees)
             {
                 var emp = kv.Value;
-                if (emp == null) continue;
+                if (emp == null || EmployeeUnitAvailability.IsSuspended(emp)) continue;
                 if (!string.IsNullOrEmpty(emp.UnitTypeId) && !registry.IsUnitTypeLive(emp.UnitTypeId))
                 {
                     emp.UnitTypeId = "human";

@@ -65,7 +65,7 @@ namespace WildeHumanMod.Items
 
         public static bool SyncEquipmentTags(EmployeeContainerData emp, GameItem containerItem)
         {
-            if (emp == null) return false;
+            if (emp == null || EmployeeUnitAvailability.IsSuspended(emp)) return false;
             emp.ExtensionData ??= new Dictionary<string, string>();
             emp.Tags ??= new List<string>();
 

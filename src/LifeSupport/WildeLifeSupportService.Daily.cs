@@ -36,11 +36,13 @@ namespace WildeHumanMod.LifeSupport
             foreach (var empId in save.PriorityList)
             {
                 if (!save.Employees.TryGetValue(empId, out var emp) || emp == null) continue;
+                if (Api.EmployeeUnitAvailability.IsSuspended(emp)) continue;
                 if (emp.IsDeployed || emp.VisualTier == EmployeeVisualTier.Grey_Dead) continue;
 
                 WildeHumanMod.Api.UnitTypeDefinition typeDef = null;
                 ModEntry.DispatchRegistry?.TryGetUnitType(emp.UnitTypeId, out typeDef);
-                bool biological = typeDef == null || typeDef.MaintenanceChannel == WildeHumanMod.Api.MaintenanceChannelType.BiologicalLifeSupport;
+                bool biological = typeDef == null || typeDef.IsBiological &&
+                    typeDef.MaintenanceChannel == WildeHumanMod.Api.MaintenanceChannelType.BiologicalLifeSupport;
                 if (!biological) continue;
 
                 if (emp.HungerValue < 100 || emp.HydrationValue < 100)
@@ -218,7 +220,8 @@ namespace WildeHumanMod.LifeSupport
             foreach (var c in containers)
             {
                 var emp = WildeEmployeeContainerService.GetEmployeeData(c);
-                if (emp == null || emp.IsDeployed || emp.VisualTier == EmployeeVisualTier.Grey_Dead)
+                if (emp == null || emp.IsDeployed || emp.VisualTier == EmployeeVisualTier.Grey_Dead ||
+                    Api.EmployeeUnitAvailability.IsSuspended(emp))
                     continue;
                 map[emp.EmployeeId] = c;
             }
@@ -232,7 +235,8 @@ namespace WildeHumanMod.LifeSupport
             foreach (var kv in WildeSaveRepository.Current.Employees)
             {
                 var e = kv.Value;
-                if (e != null && !e.IsDeployed && e.VisualTier != EmployeeVisualTier.Grey_Dead)
+                if (e != null && !e.IsDeployed && e.VisualTier != EmployeeVisualTier.Grey_Dead &&
+                    !Api.EmployeeUnitAvailability.IsSuspended(e))
                 {
                     count++;
                 }
@@ -287,13 +291,15 @@ namespace WildeHumanMod.LifeSupport
             foreach (var empId in save.PriorityList)
             {
                 if (!save.Employees.TryGetValue(empId, out var emp) || emp == null) continue;
+                if (Api.EmployeeUnitAvailability.IsSuspended(emp)) continue;
                 if (emp.VisualTier == EmployeeVisualTier.Grey_Dead) continue;
 
                 // 查询 IUnitRegistry 判断该单位是否占用人类床位及是否走生物食水通道
                 WildeHumanMod.Api.UnitTypeDefinition typeDef = null;
                 ModEntry.DispatchRegistry?.TryGetUnitType(emp.UnitTypeId, out typeDef);
                 bool occupiesBed = !emp.BypassBedLimit && (typeDef == null || typeDef.OccupiesBed);
-                bool biologicalMaintenance = typeDef == null || typeDef.MaintenanceChannel == WildeHumanMod.Api.MaintenanceChannelType.BiologicalLifeSupport;
+                bool biologicalMaintenance = typeDef == null || typeDef.IsBiological &&
+                    typeDef.MaintenanceChannel == WildeHumanMod.Api.MaintenanceChannelType.BiologicalLifeSupport;
 
                 // 1. 住宿床位按签约在册顺位锁死（v1.1：含外派中；非占用床位单位自动跳过）
                 bool countsForBed = occupiesBed && (ls.BedAllocationCountsDeployed || !emp.IsDeployed);
@@ -443,7 +449,7 @@ namespace WildeHumanMod.LifeSupport
             foreach (var kv in save.Employees)
             {
                 var emp = kv.Value;
-                if (emp == null) continue;
+                if (emp == null || Api.EmployeeUnitAvailability.IsSuspended(emp)) continue;
 
                 emp.CareItemsUsedToday = 0;
 

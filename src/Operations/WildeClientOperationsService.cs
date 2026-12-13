@@ -305,7 +305,8 @@ namespace WildeHumanMod.Operations
             foreach (var id in save.PendingReturns)
             {
                 if (!string.IsNullOrEmpty(id) &&
-                    save.Employees.ContainsKey(id) &&
+                    save.Employees.TryGetValue(id, out var employee) && employee != null &&
+                    !EmployeeUnitAvailability.IsSuspended(employee) &&
                     !validIds.Contains(id) &&
                     !IsEmployeeReturnAlreadyQueued(manager, id))
                 {
@@ -490,7 +491,7 @@ namespace WildeHumanMod.Operations
             foreach (var empId in new List<string>(save.PendingRenewals))
             {
                 if (!save.Employees.TryGetValue(empId, out var emp) || emp == null) continue;
-                if (emp.VisualTier == EmployeeVisualTier.Grey_Dead || emp.IsDeployed) continue;
+                if (emp.VisualTier == EmployeeVisualTier.Grey_Dead || emp.IsDeployed || EmployeeUnitAvailability.IsSuspended(emp)) continue;
                 // 续约客挂在当日队尾（AddClient），符合「早归还 → 中段业务 → 队尾续约」顺序
                 manager.AddClient(CreateRenewalClient(empId));
             }
@@ -541,7 +542,8 @@ namespace WildeHumanMod.Operations
                 foreach (var id in save.PendingReturns)
                 {
                     if (!string.IsNullOrEmpty(id) &&
-                        save.Employees.ContainsKey(id) &&
+                        save.Employees.TryGetValue(id, out var employee) && employee != null &&
+                        !EmployeeUnitAvailability.IsSuspended(employee) &&
                         !batch.Contains(id) &&
                         !IsEmployeeReturnAlreadyQueued(mgr, id))
                     {
@@ -559,7 +561,7 @@ namespace WildeHumanMod.Operations
                 foreach (var kv in save.Employees)
                 {
                     var emp = kv.Value;
-                    if (emp == null || !emp.IsDeployed) continue;
+                    if (emp == null || !emp.IsDeployed || EmployeeUnitAvailability.IsSuspended(emp)) continue;
                     if (IsEmployeeReturnAlreadyQueued(mgr, kv.Key)) continue;
 
                     var rec = save.Deployments.Find(d => d != null && string.Equals(d.EmployeeId, kv.Key, StringComparison.OrdinalIgnoreCase));
@@ -571,7 +573,7 @@ namespace WildeHumanMod.Operations
                     }
 
                     batch.Add(kv.Key);
-                    if (!save.PendingReturns.Contains(kv.Key)) save.PendingReturns.Add(kv.Key);
+                    WildeUnitDeploymentService.QueueReturn(save, emp, rec);
                 }
                 WildeSaveRepository.MarkDirty();
             }

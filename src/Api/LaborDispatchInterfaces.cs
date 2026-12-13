@@ -5,6 +5,39 @@ using WildeHumanMod.Data;
 
 namespace WildeHumanMod.Api
 {
+    public static class UnitRegistryExtensions
+    {
+        public static bool TryGetExactUnitType(this IUnitRegistry registry, string unitTypeId, out UnitTypeDefinition definition)
+        {
+            definition = null;
+            return registry != null && registry.IsUnitTypeLive(unitTypeId) &&
+                registry.TryGetUnitType(unitTypeId, out definition);
+        }
+    }
+
+    internal static class EmployeeUnitAvailability
+    {
+        internal static bool IsSuspended(EmployeeContainerData employee)
+        {
+            if (employee == null || string.IsNullOrWhiteSpace(employee.UnitTypeId) ||
+                string.Equals(employee.UnitTypeId, "human", StringComparison.OrdinalIgnoreCase) ||
+                string.IsNullOrWhiteSpace(employee.SourceModId) ||
+                string.Equals(employee.SourceModId, ModEntry.ModId, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            return !ModEntry.DispatchRegistry.TryGetExactUnitType(employee.UnitTypeId, out var definition) ||
+                !string.Equals(definition.SourceModId, employee.SourceModId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        internal static bool CanReceiveBiologicalCare(EmployeeContainerData employee) =>
+            employee != null && !IsSuspended(employee) &&
+            !IsNonBiological(employee);
+
+        internal static bool IsNonBiological(EmployeeContainerData employee) =>
+            employee != null && ModEntry.DispatchRegistry.TryGetExactUnitType(employee.UnitTypeId, out var definition) &&
+            !definition.IsBiological;
+    }
+
     public interface IAutoCareCabinetHook
     {
         void OnAutoCareCabinetNightly(EmployeeContainerData emp, GameItem containerItem, IList<GameItem> cabinetItems,

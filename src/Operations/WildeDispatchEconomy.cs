@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using WildeHumanMod.Api;
 using WildeHumanMod.Config;
 using WildeHumanMod.Data;
 using WildeHumanMod.Employees;
@@ -41,7 +42,12 @@ namespace WildeHumanMod.Operations
             var economy = WildeBalanceConfig.Current.PricingAndEconomy;
             if (employee == null) return economy.UnifiedHumanDailyPrice;
             if (!string.Equals(employee.UnitTypeId, "human", StringComparison.OrdinalIgnoreCase))
-                return Math.Max(1, employee.AppearanceBasePrice);
+            {
+                int basePrice = employee.AppearanceBasePrice;
+                if (basePrice <= 0 && ModEntry.DispatchRegistry.TryGetExactUnitType(employee.UnitTypeId, out var type))
+                    basePrice = type.UnifiedBaseDailyPrice;
+                return Math.Max(1, basePrice);
+            }
 
             int daily = economy.UnifiedHumanDailyPrice;
             foreach (string id in SalaryDimensions)
@@ -87,8 +93,10 @@ namespace WildeHumanMod.Operations
             int livingCount = 0;
             foreach (var employee in WildeSaveRepository.Current.Employees.Values)
             {
-                if (employee == null || employee.VisualTier == EmployeeVisualTier.Grey_Dead) continue;
+                if (!CountsForOrders(employee)) continue;
                 int daily = GetPermanentDailyPrice(employee);
+                if (EmployeeUnitAvailability.IsNonBiological(employee))
+                    daily = Math.Max(1, Mathf.RoundToInt(daily * GetDispatchPriceMultiplier(employee)));
                 total += daily;
                 livingCount++;
                 if (CanDispatch(employee)) ready.Add(daily);
@@ -110,14 +118,51 @@ namespace WildeHumanMod.Operations
                 Math.Max(1, days) * Math.Max(1, maxEmployees) * operations.BuyerBudgetMargin * WildeLaborMarket.Premium));
         }
 
-        internal static bool CanDispatch(EmployeeContainerData employee) =>
-            !employee.IsDeployed && employee.FatigueDaysRemaining <= 0 && employee.ContractDaysRemaining != 0 &&
-            !employee.HasDrugOverdoseInjury && employee.HungerValue > 0 && employee.HydrationValue > 0 &&
-            employee.HealthConditions?.Contains(HealthConditionType.Injured) != true &&
-            employee.HealthConditions?.Contains(HealthConditionType.DrugOverdoseInjury) != true;
+        internal static float GetDispatchPriceMultiplier(EmployeeContainerData employee) =>
+            employee.UnitPriceMultiplier > 0f && !float.IsInfinity(employee.UnitPriceMultiplier)
+                ? employee.UnitPriceMultiplier
+                : ModEntry.DispatchRegistry.TryGetExactUnitType(employee.UnitTypeId, out var type) &&
+                  type.DefaultUnitPriceMultiplier > 0f && !float.IsInfinity(type.DefaultUnitPriceMultiplier)
+                    ? type.DefaultUnitPriceMultiplier : 1f;
+
+        private static bool BypassesFatigue(EmployeeContainerData employee) =>
+            employee != null && ModEntry.DispatchRegistry.TryGetExactUnitType(employee.UnitTypeId, out var type) &&
+            type.BypassFatigue;
+
+        internal static void GetDispatchHealth(EmployeeContainerData employee, GameItem container,
+            out bool fatigueOk, out bool injuryOk, out bool vitalsOk)
+        {
+            fatigueOk = BypassesFatigue(employee) || employee.FatigueDaysRemaining <= 0;
+            if (EmployeeUnitAvailability.IsNonBiological(employee))
+            {
+                injuryOk = true;
+                vitalsOk = ModEntry.UnitDispatchHooks?.CanDispatch(employee, container) == true;
+                return;
+            }
+            injuryOk = !employee.HasDrugOverdoseInjury &&
+                employee.HealthConditions?.Contains(HealthConditionType.Injured) != true &&
+                employee.HealthConditions?.Contains(HealthConditionType.DrugOverdoseInjury) != true;
+            vitalsOk = employee.HungerValue > 0 && employee.HydrationValue > 0;
+        }
+
+        internal static bool CountsForOrders(EmployeeContainerData employee) =>
+            employee != null && employee.VisualTier != EmployeeVisualTier.Grey_Dead &&
+            !EmployeeUnitAvailability.IsSuspended(employee) &&
+            (!EmployeeUnitAvailability.IsNonBiological(employee) || CanDispatch(employee));
+
+        internal static bool CanDispatch(EmployeeContainerData employee) => CanDispatchFrom(employee, null);
+
+        internal static bool CanDispatchFrom(EmployeeContainerData employee, GameItem container)
+        {
+            if (employee == null || EmployeeUnitAvailability.IsSuspended(employee) || employee.IsDeployed ||
+                employee.VisualTier == EmployeeVisualTier.Grey_Dead || employee.ContractDaysRemaining == 0) return false;
+            GetDispatchHealth(employee, container, out bool fatigueOk, out bool injuryOk, out bool vitalsOk);
+            return fatigueOk && injuryOk && vitalsOk;
+        }
 
         internal static int GetReturnFatigue(EmployeeContainerData employee, int days)
         {
+            if (BypassesFatigue(employee)) return 0;
             var config = WildeBalanceConfig.Current.Operations;
             int fatigue = days <= 1 ? config.FatigueShortOrderDays : config.FatigueLongOrderDays;
             if (WildeDimensionConfig.TryGetDimension("physique", out var physique) &&

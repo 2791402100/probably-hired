@@ -119,7 +119,8 @@ namespace WildeHumanMod.LifeSupport
         internal static void CareForEmployee(EmployeeContainerData emp, GameItem container, List<GameItem> stock,
             HashSet<string> treated, AutoCareNightSummary summary)
         {
-            if (emp == null || emp.IsDeployed || emp.VisualTier == EmployeeVisualTier.Grey_Dead) return;
+            if (!EmployeeUnitAvailability.CanReceiveBiologicalCare(emp) ||
+                emp.IsDeployed || emp.VisualTier == EmployeeVisualTier.Grey_Dead) return;
             bool Consume(GameItem item)
             {
                 if (!CabinetSupply(item) || !stock.Contains(item)) return false;
