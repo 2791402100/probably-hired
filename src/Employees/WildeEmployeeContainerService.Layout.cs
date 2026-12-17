@@ -23,23 +23,61 @@ namespace WildeHumanMod.Employees
         public static void BuildAndAttachMachineryWindow(GameItem containerItem) =>
             AttachMachineryWindow(containerItem, strict: false);
 
+        private static bool CompletePanel(WildeDossierPanel panel) =>
+            panel != null && panel.SlotSupply1 != null && panel.SlotSupply2 != null &&
+            panel.SlotToy != null && panel.BriefcaseGrid != null && panel.SlotEquipHead != null &&
+            panel.SlotEquipTorso != null && panel.SlotEquipArms != null && panel.SlotEquipLegs != null &&
+            panel.SlotEquipGeneral != null;
+
+        private static bool MatchesPanel(ContainerUiBinding b, WildeDossierPanel panel) =>
+            b != null && CompletePanel(panel) && b.Dossier == panel &&
+            b.SlotSupply1 == panel.SlotSupply1 && b.SlotSupply2 == panel.SlotSupply2 &&
+            b.SlotToy == panel.SlotToy && b.BriefcaseGrid == panel.BriefcaseGrid &&
+            b.SlotEquipHead == panel.SlotEquipHead && b.SlotEquipTorso == panel.SlotEquipTorso &&
+            b.SlotEquipArms == panel.SlotEquipArms && b.SlotEquipLegs == panel.SlotEquipLegs &&
+            b.SlotEquipGeneral == panel.SlotEquipGeneral;
+
+        private static bool CanReplaceDossierWindow(GameItem item)
+        {
+            var window = item.contentWindow;
+            if (window == null) return true;
+            if (window.childElement != null && window.childElement is not GraphNodeStorage &&
+                window.childElement is not MachineryContainer) return false;
+            // Traverse each storage once. A malformed graph must never be interpreted as empty.
+            var seen = new HashSet<GraphNodeStorage> { item };
+            var pending = new Stack<GraphNodeStorage>();
+            pending.Push(window);
+            while (pending.Count > 0)
+            {
+                var node = pending.Pop();
+                if (node == null || !seen.Add(node)) continue;
+                if (node is GameItem) return false;
+                var children = node.children;
+                if (children == null) return false;
+                foreach (var child in children) pending.Push(child);
+            }
+            return true;
+        }
+
         private static void AttachMachineryWindow(GameItem containerItem, bool strict)
         {
             if (containerItem == null) return;
 
             containerItem.EnableTag(ContainerHelper.STORABLE_PACKAGE_TAG, true);
 
-            // 若当前会话已绑定过 UI，直接刷新避免覆盖丢失引用
-            if (UiBindings.TryGetValue(containerItem, out var existingBinding) && existingBinding != null)
+            var existingDossier = containerItem.contentWindow?.childElement as WildeDossierPanel;
+            if (UiBindings.TryGetValue(containerItem, out var existingBinding) &&
+                MatchesPanel(existingBinding, existingDossier))
             {
                 if (!strict) RefreshContainerLayoutAndVisuals(containerItem);
                 return;
             }
 
+            UiBindings.Remove(containerItem);
             try
             {
                 // 1. 若读档已通过工厂创建了 WildeDossierPanel 并由 SaveManager 回填了老存档槽位物品，直接复用
-                if (containerItem.contentWindow?.childElement is WildeDossierPanel existingDossier)
+                if (CompletePanel(existingDossier))
                 {
                     var reused = new ContainerUiBinding
                     {
@@ -60,6 +98,9 @@ namespace WildeHumanMod.Employees
                     if (!strict) RefreshContainerLayoutAndVisuals(containerItem);
                     return;
                 }
+
+                if (!CanReplaceDossierWindow(containerItem))
+                    throw new InvalidOperationException($"Preserved non-empty or unreadable legacy dossier window for {GetEmployeeId(containerItem)}.");
 
                 // 2. 创建 4 个原生持久化槽位（严格固定顺序 1/2/Toy/Briefcase，保证 SaveManager BFS 节点号与旧版 100% 一致）
                 var slotSupply1 = new GameSlotInventory(2, 2);
@@ -128,6 +169,8 @@ namespace WildeHumanMod.Employees
                     SlotEquipGeneral = slotEquipGeneral
                 };
 
+                if (!MatchesPanel(binding, containerItem.contentWindow?.childElement as WildeDossierPanel))
+                    throw new InvalidOperationException("Incomplete dossier layout");
                 UiBindings[containerItem] = binding;
                 WireSlotValidatorsAndItemHooks(containerItem, binding);
                 if (!strict) RefreshContainerLayoutAndVisuals(containerItem);

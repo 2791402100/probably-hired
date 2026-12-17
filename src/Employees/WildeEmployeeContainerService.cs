@@ -199,10 +199,11 @@ namespace WildeHumanMod.Employees
         public static string GetEmployeeId(GameItem containerItem)
         {
             if (containerItem == null) return null;
-            var tag = containerItem.GetTagReadonly(WildeItemIds.TagEmployeeIdKey);
-            if (tag == null) return null;
-            var val = tag.GetString();
-            return string.IsNullOrEmpty(val) ? null : val;
+            string Read(TagSystem tags) =>
+                tags != null && tags.TryGetTag(WildeItemIds.TagEmployeeIdKey, out var tag) ? tag?.GetString() : null;
+            string id = Read(containerItem.modifiedState);
+            if (string.IsNullOrWhiteSpace(id)) id = Read(containerItem.state);
+            return string.IsNullOrWhiteSpace(id) ? null : id;
         }
 
         public static EmployeeContainerData GetEmployeeData(GameItem containerItem)
@@ -429,6 +430,7 @@ namespace WildeHumanMod.Employees
                 if (allItems == null) return;
                 foreach (var it in allItems)
                 {
+                    WildeLifeSupportService.RepairLoadedKind(it);
                     var emp = GetEmployeeData(it);
                     if (EmployeeUnitAvailability.IsSuspended(emp)) continue;
                     BuildAndAttachMachineryWindow(it);

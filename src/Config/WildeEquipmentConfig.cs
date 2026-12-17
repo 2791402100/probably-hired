@@ -51,19 +51,9 @@ namespace WildeHumanMod.Config
         {
             try
             {
-                var upgraded = ReadLegacyEquipmentConfig(modId);
-                if (upgraded != null)
-                {
-                    upgraded.EnsureNonNullAndRebuildLookups();
-                    Current = upgraded;
-                    LoadedSource = "MigratedModDataFolder";
-                    try { WildeConfigFiles.WriteDefault(modId, RelativeConfigPath, Current); }
-                    catch (Exception ex) { Debug.LogWarning(ex.Message); }
-                    return Current;
-                }
-
                 string rawJson = WildeConfigFiles.ReadVersioned<WildeEquipmentConfig>(
-                    modId, RelativeConfigPath, CurrentSchemaVersion, config => config.Version, out var source);
+                    modId, RelativeConfigPath, CurrentSchemaVersion, config => config.Version, out var source,
+                    ReadLegacyEquipmentConfig);
                 if (source != null) LoadedSource = source;
 
                 if (!string.IsNullOrWhiteSpace(rawJson))
@@ -97,11 +87,8 @@ namespace WildeHumanMod.Config
             return Current;
         }
 
-        private static WildeEquipmentConfig ReadLegacyEquipmentConfig(string modId)
+        private static string ReadLegacyEquipmentConfig(string raw)
         {
-            if (!ModHelper.ModDataFileExists(modId, RelativeConfigPath)) return null;
-            string raw = ModHelper.ReadModDataFileText(modId, RelativeConfigPath);
-            if (string.IsNullOrWhiteSpace(raw)) return null;
             var legacy = JsonConvert.DeserializeObject<WildeEquipmentConfig>(raw);
             if (legacy == null || legacy.Equipment == null || legacy.Equipment.Count == 0) return null;
             bool isV10 = string.Equals(legacy.Version, "1.0.0", StringComparison.OrdinalIgnoreCase);
@@ -138,7 +125,8 @@ namespace WildeHumanMod.Config
                 }
             }
             legacy.Version = CurrentSchemaVersion;
-            return legacy;
+            legacy.EnsureNonNullAndRebuildLookups();
+            return JsonConvert.SerializeObject(legacy, Formatting.Indented);
         }
 
         public static bool TryGetEquipment(string itemId, out EquipmentItemEntry entry)

@@ -205,7 +205,7 @@ namespace WildeHumanMod.Employees
         /// </summary>
         public static void AppendEmployeeTooltip(RichTextBuilder builder, GameItem item)
         {
-            if (builder == null || item == null || !item.IsTag(WildeItemIds.TagEmployeeContainer))
+            if (builder == null || !WildeLifeSupportService.IsDossier(item))
                 return;
 
             var emp = GetEmployeeData(item);

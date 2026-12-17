@@ -32,25 +32,49 @@ namespace WildeHumanMod.LifeSupport
             }
         }
 
-        public static int GetEffectiveNetworkUpgradeLevel(GameItem hintDispenser = null)
+        private static HashSet<GameItem> NetworkMachines(GameItem hint)
         {
-            int best = hintDispenser != null ? GetDispenserUpgradeLevel(hintDispenser) : 0;
-            foreach (var kv in DispenserBindings)
+            bool live = PlayerStore.HasInstance;
+            var store = live ? FindAllStoreItemsWithTag(WildeItemIds.TagNutrientDispenser) : null;
+            store?.RemoveAll(item => item is GameItemElement elem && elem.IsDestroyed());
+            return SelectNetworkMachines(store, hint);
+        }
+
+        // Null means no live store. An empty live store must never inherit a cached upgrade.
+        private static HashSet<GameItem> SelectNetworkMachines(List<GameItem> store, GameItem hint)
+        {
+            var machines = new HashSet<GameItem>();
+            if (store != null)
             {
-                if (kv.Key != null)
+                foreach (var item in store)
+                    if (IsNutrientDispenserItem(item) && GeneralHelper.IsItemOwned(item)) machines.Add(item);
+            }
+            else
+            {
+                if (hint != null) machines.Add(hint);
+                foreach (var pair in DispenserBindings)
+                    if (pair.Value != null && IsNutrientDispenserItem(pair.Key))
+                        machines.Add(pair.Key);
+            }
+
+            foreach (var key in new List<GameItem>(DispenserBindings.Keys))
+                if (!machines.Contains(key))
                 {
-                    int lv = GetDispenserUpgradeLevel(kv.Key);
-                    if (lv > best) best = lv;
+                    DispenserBindings.Remove(key);
+                    PendingAutoConverts.Remove(key);
                 }
-            }
-            var all = FindAllStoreItemsWithTag(WildeItemIds.TagNutrientDispenser);
-            for (int i = 0; i < all.Count; i++)
-            {
-                int lv = GetDispenserUpgradeLevel(all[i]);
-                if (lv > best) best = lv;
-            }
+            return machines;
+        }
+
+        private static int NetworkLevel(IEnumerable<GameItem> machines)
+        {
+            int best = 0;
+            foreach (var machine in machines) best = Math.Max(best, GetDispenserUpgradeLevel(machine));
             return best;
         }
+
+        public static int GetEffectiveNetworkUpgradeLevel(GameItem hintDispenser = null) =>
+            NetworkLevel(NetworkMachines(hintDispenser));
 
         public static int GetMaxEnergyKcalForLevel(int level)
         {
@@ -102,7 +126,7 @@ namespace WildeHumanMod.LifeSupport
 
         public static bool CanUpgradeDispenser(GameItem target, GameItem electronicPart = null)
         {
-            if (target?.identifier == WildeItemIds.AutoCareCabinet)
+            if (IsCabinet(target))
                 return CanUpgradeCabinet(target, electronicPart);
             if (!IsNutrientDispenserItem(target)) return false;
             try
@@ -134,7 +158,7 @@ namespace WildeHumanMod.LifeSupport
         public static bool TryUpgradeDispenser(GameItem target, GameItem electronicPart)
         {
             if (electronicPart == null || !CanUpgradeDispenser(target, electronicPart)) return false;
-            if (target.identifier == WildeItemIds.AutoCareCabinet) return UpgradeCabinet(target, electronicPart);
+            if (IsCabinet(target)) return UpgradeCabinet(target, electronicPart);
 
             int level = GetDispenserUpgradeLevel(target);
             int required = GetDispenserUpgradePartsRequired(level);
@@ -164,8 +188,8 @@ namespace WildeHumanMod.LifeSupport
             }
 
             BuildAndAttachDispenserWindow(target);
-            int newKcal = GetMaxEnergyKcalForLevel(nextLv);
-            int newWater = GetMaxWaterMlForLevel(nextLv);
+            int newKcal = GetCurrentMaxEnergyKcal(target);
+            int newWater = GetCurrentMaxWaterMl(target);
             string note = WildeText.Get("wilde_ui_dispenser_expanded", nextLv, GetMaxUpgradeLevel());
             RefreshDispenserVisual(target, note);
             RefreshAllDispenserVisuals();
@@ -334,6 +358,26 @@ namespace WildeHumanMod.LifeSupport
             }
         }
 
+        private static void OnBatteryChanged(GameItem item, GameInventory inventory, SlotMarker marker)
+        {
+            var machine = inventory?.GetParentItem();
+            if (machine != null) RefreshDispenserVisual(machine);
+        }
+
+        private static void BindBatteryEvents(GameSlotInventory slot, GameItem machine,
+            Action<GameSlotInventory, GameItem> setup)
+        {
+            Action<GameItem, GameInventory, SlotMarker> changed = OnBatteryChanged;
+            // Native setup also appends audio callbacks. Run it only on first attachment.
+            if (slot.onSlotAddItemEndFunc == null ||
+                Array.IndexOf(slot.onSlotAddItemEndFunc.GetInvocationList(), changed) < 0)
+                setup(slot, machine);
+            slot.onSlotAddItemEndFunc -= changed;
+            slot.onSlotRemoveItemEndFunc -= changed;
+            slot.onSlotAddItemEndFunc += changed;
+            slot.onSlotRemoveItemEndFunc += changed;
+        }
+
         private static void BindExistingDispenserRow(GameItem dispenserItem, MachineryPanelRow row,
             GameSlotInventory power, GameGridInventory hopper, int? networkLevel)
         {
@@ -343,21 +387,6 @@ namespace WildeHumanMod.LifeSupport
             };
             if (binding.PanelControl == null || power == null || hopper == null)
                 throw new InvalidOperationException("Incomplete dispenser window");
-
-            if (binding.SlotPower != null)
-            {
-                MachineHelper.SetupBatterySlot(binding.SlotPower, dispenserItem);
-                binding.SlotPower.onSlotAddItemEndFunc += (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
-                binding.SlotPower.onSlotRemoveItemEndFunc += (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
-            }
-
-            if (binding.HopperGrid != null)
-            {
-                binding.HopperGrid.mayInventoryAddItemFunc = (candidate, inv) =>
-                    IsConvertibleFood(candidate) || IsWaterContainerOrDrink(candidate);
-                binding.HopperGrid.onSlotAddItemEndFunc = (it, inv, slot) => OnHopperItemInserted(dispenserItem, binding.HopperGrid, it);
-                binding.HopperGrid.onSlotRemoveItemEndFunc = (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
-            }
 
             if (binding.PanelControl != null)
             {
@@ -411,9 +440,14 @@ namespace WildeHumanMod.LifeSupport
             }
 
             if (!CompleteDispenserBinding(binding, row)) throw new InvalidOperationException("Invalid dispenser binding");
+            ResizeDispenserHopper(dispenserItem, hopper);
+            BindBatteryEvents(power, dispenserItem, MachineHelper.SetupBatterySlot);
+            hopper.mayInventoryAddItemFunc = (candidate, inv) =>
+                IsConvertibleFood(candidate) || IsWaterContainerOrDrink(candidate);
+            hopper.onSlotAddItemEndFunc = (it, inv, slot) => OnHopperItemInserted(dispenserItem, hopper, it);
+            hopper.onSlotRemoveItemEndFunc = (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
             DispenserBindings[dispenserItem] = binding;
             dispenserItem.onCycleEndLateSlotItemFunc = ConvertLateDispenserFood;
-            ResizeDispenserHopper(dispenserItem, binding.HopperGrid);
             if (dispenserItem.contentWindow is PixelWindow window)
                 window.openCallback += () => RefreshDispenserVisual(dispenserItem);
             RefreshDispenserStatus(dispenserItem, null, networkLevel);
@@ -662,14 +696,13 @@ namespace WildeHumanMod.LifeSupport
 
         public static void RefreshAllDispenserVisuals()
         {
-            var machines = new HashSet<GameItem>(DispenserBindings.Keys);
-            machines.UnionWith(FindAllStoreItemsWithTag(WildeItemIds.TagNutrientDispenser));
-            int level = 0;
-            foreach (var machine in machines)
-                if (machine != null) level = Math.Max(level, GetDispenserUpgradeLevel(machine));
+            var machines = NetworkMachines(null);
+            int level = NetworkLevel(machines);
             foreach (var machine in machines)
             {
                 if (machine == null) continue;
+                // Outside a loaded store, existing bindings may supply capacity but there is no UI to build.
+                if (!PlayerStore.HasInstance && machine.contentWindow == null) continue;
                 try { BuildDispenserWindow(machine, level); }
                 catch (Exception ex)
                 {

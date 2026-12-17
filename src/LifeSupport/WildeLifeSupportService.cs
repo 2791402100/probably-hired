@@ -206,17 +206,65 @@ namespace WildeHumanMod.LifeSupport
         }
 
 
-        /// <summary>
-        /// 高性能全店扫描：直接复用原版 PlayerStore.FindAllItem(true) 单次遍历（已覆盖前后台、展示柜与全部嵌套容器），
-        /// 消除多重冗余 GraphUtils 树递归带来的性能开销。
-        /// </summary>
+        internal static bool HasKind(GameItem item, string tag, string id) =>
+            item != null && (item.identifier == id || item.modifiedState?.IsTag(tag) == true || item.state?.IsTag(tag) == true);
+
+        internal static void RestoreKind(GameItem item, string family, string kind)
+        {
+            void Repair(TagSystem tags)
+            {
+                if (tags == null) return;
+                if (!tags.IsTag(family)) tags.EnableTag(family);
+                if (kind != null && !tags.IsTag(kind)) tags.EnableTag(kind);
+            }
+            Repair(item.state);
+            if (!ReferenceEquals(item.state, item.modifiedState)) Repair(item.modifiedState);
+        }
+
+        internal static bool IsDossier(GameItem item) =>
+            HasKind(item, WildeItemIds.TagEmployeeContainer, WildeItemIds.EmployeeContainer) &&
+            !string.IsNullOrWhiteSpace(WildeEmployeeContainerService.GetEmployeeId(item));
+
+        internal static bool IsCabinet(GameItem item) =>
+            HasKind(item, WildeItemIds.AutoCareCabinet, WildeItemIds.AutoCareCabinet);
+
+        internal static bool IsColorSign(GameItem item) =>
+            HasKind(item, WildeItemIds.TagColorSign, WildeItemIds.ColorSign);
+
+        internal static bool IsEquipment(GameItem item) =>
+            item.identifier is WildeItemIds.Exoskeleton or WildeItemIds.DisguiseSticker or
+                WildeItemIds.PostureCorrector or WildeItemIds.HeadBeautifier or WildeItemIds.TeleprompterGoggles ||
+            item.IsTag(WildeItemIds.TagEquipmentItem);
+
+        internal static void RepairLoadedKind(GameItem item)
+        {
+            if (HasKind(item, WildeItemIds.TagEmployeeContainer, WildeItemIds.EmployeeContainer) && !IsDossier(item)) return;
+            string kind = IsDossier(item) ? WildeItemIds.TagEmployeeContainer :
+                IsColorSign(item) ? WildeItemIds.TagColorSign :
+                IsCabinet(item) ? WildeItemIds.AutoCareCabinet :
+                IsEquipment(item) ? WildeItemIds.TagEquipmentItem : null;
+            RestoreKind(item, WildeItemIds.TagWildeItem, kind);
+        }
+
         private static bool MatchesStoreTag(GameItem item, string tag)
         {
             if (tag == WildeItemIds.TagNutrientDispenser) return IsNutrientDispenserItem(item);
-            return item.IsTag(tag) || (tag == WildeItemIds.TagWildeItem && IsNutrientDispenserItem(item));
+            if (tag == WildeItemIds.TagEmployeeContainer) return IsDossier(item);
+            if (tag == WildeItemIds.TagColorSign) return IsColorSign(item);
+            if (tag == WildeItemIds.AutoCareCabinet) return IsCabinet(item);
+            if (tag == WildeItemIds.TagWildeItem)
+            {
+                if (HasKind(item, WildeItemIds.TagEmployeeContainer, WildeItemIds.EmployeeContainer)) return IsDossier(item);
+                return item.IsTag(tag) || IsNutrientDispenserItem(item) || IsCabinet(item) || IsColorSign(item) ||
+                    IsEquipment(item) || Array.IndexOf(WildeItemIds.AllModItemIds, item.identifier) >= 0;
+            }
+            return item.IsTag(tag);
         }
 
-        public static List<GameItem> FindAllStoreItemsWithTag(string tag)
+        public static List<GameItem> FindAllStoreItemsWithTag(string tag) =>
+            FindStoreItems(tag, item => MatchesStoreTag(item, tag));
+
+        internal static List<GameItem> FindStoreItems(string tag, Func<GameItem, bool> matches)
         {
             var result = new List<GameItem>();
             if (string.IsNullOrEmpty(tag)) return result;
@@ -232,7 +280,7 @@ namespace WildeHumanMod.LifeSupport
                         for (int i = 0; i < allOwned.Count; i++)
                         {
                             var it = allOwned[i];
-                            if (it != null && MatchesStoreTag(it, tag) && seen.Add(it))
+                            if (it != null && matches(it) && seen.Add(it))
                             {
                                 result.Add(it);
                             }
@@ -243,7 +291,7 @@ namespace WildeHumanMod.LifeSupport
 
                 foreach (var item in HiddenStashHelper.GetParkedItems())
                 {
-                    if (item != null && GeneralHelper.IsItemOwned(item) && MatchesStoreTag(item, tag) && seen.Add(item))
+                    if (item != null && GeneralHelper.IsItemOwned(item) && matches(item) && seen.Add(item))
                         result.Add(item);
                 }
             }
@@ -255,7 +303,7 @@ namespace WildeHumanMod.LifeSupport
                 for (int i = 0; i < cachedList.Count; i++)
                 {
                     var cached = cachedList[i];
-                    if (cached != null && cached.parentInventory != null && cached.IsTag(tag) && seen.Add(cached))
+                    if (cached != null && cached.parentInventory != null && matches(cached) && seen.Add(cached))
                     {
                         result.Add(cached);
                     }

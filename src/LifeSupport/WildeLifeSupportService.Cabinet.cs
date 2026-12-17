@@ -33,9 +33,13 @@ namespace WildeHumanMod.LifeSupport
             return rows?.Count > 0 ? FindPanelGrid(rows[0].GetPanel(CabinetPanel)) : null;
         }
 
+        internal static int GetCabinetLevel(GameItem item) =>
+            Mathf.Clamp(item.ReadTagInt(CabinetLevel), 0, 2);
+
         internal static void ResizeCabinet(GameItem item)
         {
-            if (item == null || SaveManager.IsDecoding) return;
+            if (!IsCabinet(item) || SaveManager.IsDecoding) return;
+            RepairLoadedKind(item);
             var grid = CabinetGrid(item);
             if (grid == null) return;
             GrowCabinetGrid(grid, item.ReadTagInt(CabinetLevel));
@@ -52,7 +56,7 @@ namespace WildeHumanMod.LifeSupport
         }
 
         private static bool CanUpgradeCabinet(GameItem item, GameItem part) =>
-            GeneralHelper.IsItemOwned(item) && (part == null || GeneralHelper.IsItemOwned(part)) &&
+            IsCabinet(item) && GeneralHelper.IsItemOwned(item) && (part == null || GeneralHelper.IsItemOwned(part)) &&
             item.ReadTagInt(CabinetLevel) < 2 && CabinetGrid(item) != null;
 
         private static bool UpgradeCabinet(GameItem item, GameItem part)
@@ -94,6 +98,7 @@ namespace WildeHumanMod.LifeSupport
             foreach (var cabinet in cabinets)
             {
                 if (!GeneralHelper.IsItemOwned(cabinet)) continue;
+                RepairLoadedKind(cabinet);
                 var grid = CabinetGrid(cabinet);
                 if (grid?.childItems == null) continue;
                 foreach (var item in grid.childItems)

@@ -67,18 +67,25 @@ namespace WildeHumanMod.Items
         /// </summary>
         public static void AppendCustomTooltip(RichTextBuilder builder, GameItem item)
         {
-            if (builder == null || item == null || string.IsNullOrEmpty(item.identifier)) return;
+            if (builder == null || item == null) return;
 
-            if (item.IsTag(WildeItemIds.TagEmployeeContainer))
+            if (WildeLifeSupportService.IsDossier(item))
             {
                 WildeEmployeeContainerService.AppendEmployeeTooltip(builder, item);
                 return;
             }
 
-            if (item.IsTag(WildeItemIds.TagColorSign))
+            if (WildeLifeSupportService.IsColorSign(item))
             {
                 AppendColorSignTooltip(builder, item);
                 builder.AddLine(Operations.WildeLaborMarket.Status, ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
+                return;
+            }
+
+            if (WildeLifeSupportService.IsCabinet(item))
+            {
+                builder.AddLine(WildeText.Get("wilde_tip_dispenser_level", WildeLifeSupportService.GetCabinetLevel(item), 2),
+                    ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
                 return;
             }
 
@@ -134,7 +141,7 @@ namespace WildeHumanMod.Items
                 return;
             }
 
-            if (item.IsTag(WildeItemIds.TagEquipmentItem) &&
+            if (WildeLifeSupportService.IsEquipment(item) &&
                 WildeEquipmentConfig.TryGetEquipment(item.identifier, out var eqCfg) &&
                 eqCfg != null)
             {
@@ -448,8 +455,7 @@ namespace WildeHumanMod.Items
         public static List<GameItem> GetActiveShowcaseColorSigns() =>
             GetActiveShowcaseSigns(WildeItemIds.ColorSign, WildeItemIds.TagColorSign);
 
-        // PawnshopBillboards exposes its active count through the native showcase query
-        // and its hanging instances through the native owned-item query.
+        // ID-only showcase counts cannot rule out a tag-only hanging sign.
         public static List<GameItem> GetActiveShowcaseSigns(string itemId, string signTag)
         {
             var active = new List<GameItem>();
@@ -459,20 +465,16 @@ namespace WildeHumanMod.Items
             var showcase = store.showcaseElement?.childItems;
             if (showcase != null)
             {
-                int displayed = 0;
                 foreach (var item in showcase)
                 {
                     if (item == null) continue;
-                    if (string.Equals(item.identifier, itemId, StringComparison.Ordinal)) displayed++;
-                    if (item.IsTag(signTag) && seen.Add(item)) active.Add(item);
+                    if (WildeLifeSupportService.HasKind(item, signTag, itemId) && seen.Add(item)) active.Add(item);
                 }
-                if (ShowcaseHelper.GetShowCaseContainItemCount(itemId) <= displayed) return active;
             }
 
             foreach (var item in store.GetAllOwnedItems())
             {
-                if (item == null || !string.Equals(item.identifier, itemId, StringComparison.Ordinal) ||
-                    !item.IsTag(signTag) || item.unitCount <= 0 ||
+                if (item == null || !WildeLifeSupportService.HasKind(item, signTag, itemId) || item.unitCount <= 0 ||
                     !string.Equals(item.parentInventory?.identifier, "billboards.hanging.inventory", StringComparison.Ordinal) ||
                     !GeneralHelper.IsItemOwned(item)) continue;
 
@@ -485,13 +487,27 @@ namespace WildeHumanMod.Items
             return active;
         }
 
+        internal static List<GameItem> LoadedSigns(string itemId, string signTag)
+        {
+            var signs = WildeLifeSupportService.FindStoreItems(signTag,
+                item => WildeLifeSupportService.HasKind(item, signTag, itemId));
+            // Hanging slots can be exposed only by the owned-item query, even when switched off.
+            if (PlayerStore.HasInstance && EmporiumEntry.Instance != null)
+                foreach (var item in EmporiumEntry.Instance.GetAllOwnedItems())
+                    if (item?.parentInventory?.identifier == "billboards.hanging.inventory" &&
+                        WildeLifeSupportService.HasKind(item, signTag, itemId) &&
+                        GeneralHelper.IsItemOwned(item) && !signs.Contains(item)) signs.Add(item);
+            return signs;
+        }
+
         public static void RebindAllLoadedColorSigns()
         {
-            var signs = WildeLifeSupportService.FindAllStoreItemsWithTag(WildeItemIds.TagColorSign);
+            var signs = LoadedSigns(WildeItemIds.ColorSign, WildeItemIds.TagColorSign);
             for (int i = 0; i < signs.Count; i++)
             {
                 var s = signs[i];
                 if (s == null) continue;
+                WildeLifeSupportService.RepairLoadedKind(s);
                 BindColorSignInteractions(s);
                 RefreshColorSignVisual(s);
             }
@@ -508,17 +524,20 @@ namespace WildeHumanMod.Items
             for (int i = 0; i < allModItems.Count; i++)
             {
                 var it = allModItems[i];
-                if (it == null || string.IsNullOrEmpty(it.identifier)) continue;
+                if (it == null) continue;
 
+                WildeLifeSupportService.RepairLoadedKind(it);
                 RestoreEquipmentFootprint(it, it.identifier);
-                switch (it.identifier)
+                var id = WildeLifeSupportService.IsCabinet(it) ? WildeItemIds.AutoCareCabinet :
+                    WildeLifeSupportService.IsColorSign(it) ? WildeItemIds.ColorSign : it.identifier;
+                switch (id)
                 {
                     case WildeItemIds.AutoCareCabinet:
                     case WildeItemIds.EvacBeacon:
-                        it.name = WildeText.Get(it.identifier + "_name");
-                        it.shortDescription = WildeText.Get(it.identifier + "_desc");
-                        it.flavorText = WildeText.Get(it.identifier + "_flavor");
-                        if (it.identifier == WildeItemIds.AutoCareCabinet)
+                        it.name = WildeText.Get(id + "_name");
+                        it.shortDescription = WildeText.Get(id + "_desc");
+                        it.flavorText = WildeText.Get(id + "_flavor");
+                        if (id == WildeItemIds.AutoCareCabinet)
                         {
                             WildeLifeSupportService.ResizeCabinet(it);
                             if (string.Equals(it.spritePath, "wilde_starter_storage", StringComparison.OrdinalIgnoreCase))
@@ -871,7 +890,8 @@ namespace WildeHumanMod.Items
                     return;
             }
 
-            if (item.shape.width == 2 && item.shape.height == height) return;
+            if (item.shape == null || item.modifiedShape == null ||
+                (item.shape.width == 2 && item.shape.height == height)) return;
             var footprint = new GridShapeBuilder().SetDataFill(2, height);
             var placement = new GridShapeBuilder(footprint).SetTransform(item.modifiedShape);
             if (item.parentInventory is GameGridInventory grid &&
