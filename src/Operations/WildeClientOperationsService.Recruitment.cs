@@ -46,6 +46,7 @@ namespace WildeHumanMod.Operations
             };
 
             var client = new StoreClient();
+            AssignUniqueClientIdentifier(client, "wilde_recruit");
             client.AddTag("wilde_client_recruit");
             client.clientFaction = "FACTION_LOWER_LEVEL";
             client.displayName = WildeText.Get("wilde_recruit_title", candidate.DisplayName);

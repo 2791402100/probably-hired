@@ -107,6 +107,7 @@ namespace WildeHumanMod.Operations
             };
 
             var client = new StoreClient();
+            AssignUniqueClientIdentifier(client, "wilde_buyer");
             client.AddTag("wilde_client_deployment_buyer");
             client.clientFaction = buyerFaction;
             string clientTitle = (useL1OrderTemplate && maxEmps > 1)

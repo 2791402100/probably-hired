@@ -400,6 +400,28 @@ namespace WildeHumanMod.Operations
 
         }
 
+        /// <summary>
+        /// 为动态生成的客户分配当日队列内唯一且有界的 identifier（避免撞车原版默认 "NO_ID" 被 ClientGenCheck 去重，
+        /// 同时复用 1..N 固定序号防止持久化 clientTracker/permanentClientTracker 字典随存档无限膨胀）。
+        /// </summary>
+        public static string AssignUniqueClientIdentifier(StoreClient client, string prefix, StoreClientManager manager = null)
+        {
+            if (client == null) return string.Empty;
+            string safePrefix = string.IsNullOrWhiteSpace(prefix) ? "wilde_client" : prefix.Trim();
+            var stack = manager?.clientStack ?? (PlayerStore.HasInstance ? PlayerStore.Instance?.storeClientManager?.clientStack : null);
+            int slot = 1;
+            string id = $"{safePrefix}_{slot}";
+            while (stack != null && stack.Exists(c => c != null && !ReferenceEquals(c, client) &&
+                string.Equals(c.identifier, id, StringComparison.Ordinal)))
+            {
+                slot++;
+                id = $"{safePrefix}_{slot}";
+            }
+            client.identifier = id;
+            client.cooldown = 0;
+            return id;
+        }
+
         private static void QueueExtensionVisitors(StoreClientManager manager, List<GameItem> extRecruit,
             List<GameItem> extSolicit, int extBuyers)
         {
@@ -457,12 +479,19 @@ namespace WildeHumanMod.Operations
                 out bool spawnL1Recruit,
                 out _);
 
-            if (WildeLaborMarket.ExtraApplicant) manager.AddClient(CreateRecruitCandidateClient());
-            if (spawnL1Recruit) manager.AddClient(CreateRecruitCandidateClient());
+            void QueueUnique(StoreClient client, string prefix)
+            {
+                if (client == null) return;
+                AssignUniqueClientIdentifier(client, prefix, manager);
+                manager.AddClient(client);
+            }
+
+            if (WildeLaborMarket.ExtraApplicant) QueueUnique(CreateRecruitCandidateClient(), "wilde_recruit");
+            if (spawnL1Recruit) QueueUnique(CreateRecruitCandidateClient(), "wilde_recruit");
             QueueExtensionVisitors(manager, extRecruit, extSolicit, extBuyers);
             for (int i = 0; i < l1Buyers; i++)
             {
-                manager.AddClient(CreateNativeDeploymentBuyerClient());
+                QueueUnique(CreateNativeDeploymentBuyerClient(), "wilde_buyer");
             }
 
             // 2. 同行商人（职业补给 + 灰字回收）：解锁人脉 1 后每周一（day % 7 == 1）固定来访一次
