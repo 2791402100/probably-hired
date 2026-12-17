@@ -2,7 +2,7 @@
 # 100% key-aligned with zh.csv (258 dialogue corpus + B1 items + vanilla-style tooltip templates)
 # Format: UTF-8; first comma splits key/value; quote commas/quotes; \n newline; | page break; {0} indexed placeholders
 
-# === 槽位拼凑对话语料库（258 键：Tag名 / 首句池 / 三主语锚 / 尾刺 / 反应 / 四阵营通用 / 六档 Persona） ===
+# === Составные реплики (258 ключей): название тега, начало, три варианта подлежащего, концовка, реакция, четыре фракции, шесть типов личности ===
 wilde_tag_strong,Крепкое сложение
 wilde_tag_enduring,Выносливость
 wilde_tag_presentable,Пристойный вид
@@ -262,7 +262,7 @@ wilde_persona_poser_likpre_1,Соответствует стандартам С�
 wilde_persona_poser_dispre_1,Не соответствует стандартам. Отклонено.
 wilde_persona_poser_close_1,На этом всё.
 
-# === B1 物品语料（五件冻结定稿 v3 + 四件 L1 补齐；灯牌对齐原版无 flavor 键） ===
+# === Предметы B1 (пять утверждённых в v3 и четыре дополнительных L1, у вывески нет ключа flavor, как в основной игре) ===
 wilde_item_nutrient_dispenser_name,Раздатчик пасты
 wilde_item_nutrient_dispenser_desc,Электрический кормилец для персонала: каждую ночь автоматически выдаёт пайки всем в штате.
 wilde_item_nutrient_dispenser_flavor,"Один заменяет троих поваров. Повара устают, сбегают и клянчат прибавку."
@@ -293,7 +293,7 @@ wilde_item_sanye_clover_hairpin_name,Заколка-клевер без лист
 wilde_item_sanye_clover_hairpin_desc,"Старая металлическая заколка Сань-Е. Пока она в лавке, у всего персонала крепче нервы."
 wilde_item_sanye_clover_hairpin_flavor,"Не хватает одного листка, и краска облезла наполовину. Она не просила вернуть, а ты не выбросил."
 
-# === 物品悬浮窗原版风格动态行模板（wilde_tip_* / wilde_tier_*） ===
+# === Динамические строки подсказок предметов в стиле основной игры (wilde_tip_* / wilde_tier_*) ===
 wilde_tip_sign_mode_recruit,Сигнал: соискатели (синий)
 wilde_tip_sign_mode_solicit,Сигнал: заказчики (розовый)
 wilde_tip_sign_active,Статус: работает в витрине
@@ -1159,3 +1159,10 @@ wilde_tip_dispenser_auto_convert_label,"Автопереработка: "
 wilde_tip_dispenser_hopper_size,Размер бункера: {0}×{1}
 wilde_tip_dispenser_upgrade_grid,После расширения бункер станет {0}×{1}
 wilde_tip_sign_synergy_shared_cap1,"Общие вывески (в штате {0}) | Лимит: 1 заказ/день, по 50% шанса каждой стороне"
+wilde_sign_displayed,"На витрине"
+wilde_sign_inactive,"Не на витрине — не действует"
+wilde_sign_applicants,"Соискатели по вывескам: {0} | В штате: {1}"
+wilde_sign_buyers,"Заказы работодателей: минимум {0} / лимит {1}\nОт 2 заказов: {2}% | 3 заказа: {3}%"
+wilde_sign_split_one,"Один общий заказ, шанс каждой стороны — 50%"
+wilde_sign_split,"Общий лимит, каждой стороне гарантирован один заказ"
+wilde_sign_rules,"Одинаковые вывески в одном режиме не суммируются. Размер группы считается отдельно.\nВступает в силу при следующем формировании очереди на день."

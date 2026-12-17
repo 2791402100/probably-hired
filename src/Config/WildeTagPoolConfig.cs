@@ -164,7 +164,7 @@ namespace WildeHumanMod.Config
                 : def.DescriptionKey;
             if (string.IsNullOrWhiteSpace(key)) return string.Empty;
 
-            if (string.Equals(def.OwnerModId, ModEntry.ModId, StringComparison.OrdinalIgnoreCase) && !WildeText.HasKey(key))
+            if (!WildeText.HasKey(key, def.OwnerModId))
             {
                 return string.Empty;
             }

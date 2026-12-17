@@ -82,7 +82,7 @@ namespace WildeHumanMod.Items
                 return;
             }
 
-            if (item.IsTag(WildeItemIds.TagNutrientDispenser))
+            if (WildeLifeSupportService.IsNutrientDispenserItem(item))
             {
                 AppendNutrientDispenserTooltip(builder, item);
                 return;
@@ -535,6 +535,7 @@ namespace WildeHumanMod.Items
                         }
                         break;
                     case WildeItemIds.NutrientDispenser:
+                        WildeLifeSupportService.RestoreDispenserTags(it);
                         WildeLifeSupportService.RestoreDispenserFootprint(it);
                         it.name = WildeText.Get("wilde_item_nutrient_dispenser_name");
                         it.shortDescription = WildeText.Get("wilde_item_nutrient_dispenser_desc");
@@ -603,29 +604,17 @@ namespace WildeHumanMod.Items
             var signs = GetActiveShowcaseColorSigns();
             bool inShowcase = signs.Contains(sign);
             var extensions = Operations.WildeClientOperationsService.GetExtensionShowcaseSigns?.Invoke();
-            Operations.WildeClientOperationsService.GetSignModes(signs, extensions, out bool solicit,
-                out bool recruit, out var extSolicit, out var extRecruit);
-            Operations.WildeOrderSynergy.GetBuyerModes(solicit, extSolicit.Count > 0, recruit,
-                extRecruit.Count > 0 && Operations.WildeClientOperationsService.QueueExtensionSignVisitorTyped != null,
-                Operations.WildeOrderSynergy.CountLivingEmployees(), out bool localBuyer, out bool extBuyer);
-
             var modeColor = isRecruit ? RenderHandler.ColorPalette.LightBlue : RenderHandler.ColorPalette.LightRed;
             string modeLabel = WildeText.Get(isRecruit ? "wilde_tip_sign_mode_recruit" : "wilde_tip_sign_mode_solicit");
 
             builder.Add(modeLabel, modeColor, "", bold: true);
             builder.AddLine("");
 
-            builder.AddLine(
-                WildeText.Get(inShowcase ? "wilde_tip_sign_active" : "wilde_tip_sign_inactive"),
-                ignoreEmpty: true,
-                inShowcase ? RenderHandler.ColorPalette.LightGreen : RenderHandler.ColorPalette.LightOrange
-            );
-
-            if (inShowcase && localBuyer) builder.AddLine(
-                Operations.WildeOrderSynergy.FormatSignSynergyTooltip(extBuyer, isRecruit && !solicit),
-                ignoreEmpty: true,
-                RenderHandler.ColorPalette.LightCyan
-            );
+            builder.AddLine(WildeHumanMod.Text.WildeText.Get(inShowcase ? "wilde_sign_displayed" : "wilde_sign_inactive"),
+                ignoreEmpty: true, inShowcase ? RenderHandler.ColorPalette.LightGreen : RenderHandler.ColorPalette.LightOrange);
+            if (inShowcase) builder.AddLine(
+                Operations.WildeOrderSynergy.FormatSignOverview(signs, extensions),
+                ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
 
             builder.AddLine(
                 WildeText.Get("wilde_tip_sign_hint"),

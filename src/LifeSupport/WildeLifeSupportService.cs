@@ -210,6 +210,12 @@ namespace WildeHumanMod.LifeSupport
         /// 高性能全店扫描：直接复用原版 PlayerStore.FindAllItem(true) 单次遍历（已覆盖前后台、展示柜与全部嵌套容器），
         /// 消除多重冗余 GraphUtils 树递归带来的性能开销。
         /// </summary>
+        private static bool MatchesStoreTag(GameItem item, string tag)
+        {
+            if (tag == WildeItemIds.TagNutrientDispenser) return IsNutrientDispenserItem(item);
+            return item.IsTag(tag) || (tag == WildeItemIds.TagWildeItem && IsNutrientDispenserItem(item));
+        }
+
         public static List<GameItem> FindAllStoreItemsWithTag(string tag)
         {
             var result = new List<GameItem>();
@@ -226,7 +232,7 @@ namespace WildeHumanMod.LifeSupport
                         for (int i = 0; i < allOwned.Count; i++)
                         {
                             var it = allOwned[i];
-                            if (it != null && it.IsTag(tag) && seen.Add(it))
+                            if (it != null && MatchesStoreTag(it, tag) && seen.Add(it))
                             {
                                 result.Add(it);
                             }
@@ -237,7 +243,7 @@ namespace WildeHumanMod.LifeSupport
 
                 foreach (var item in HiddenStashHelper.GetParkedItems())
                 {
-                    if (item != null && GeneralHelper.IsItemOwned(item) && item.IsTag(tag) && seen.Add(item))
+                    if (item != null && GeneralHelper.IsItemOwned(item) && MatchesStoreTag(item, tag) && seen.Add(item))
                         result.Add(item);
                 }
             }

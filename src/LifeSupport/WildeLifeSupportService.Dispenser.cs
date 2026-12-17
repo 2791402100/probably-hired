@@ -74,11 +74,37 @@ namespace WildeHumanMod.LifeSupport
         public static int GetCurrentMaxWaterMl(GameItem hintDispenser = null) =>
             GetMaxWaterMlForLevel(GetEffectiveNetworkUpgradeLevel(hintDispenser));
 
+        internal static bool IsNutrientDispenserItem(GameItem item) =>
+            item != null && (string.Equals(item.identifier, WildeItemIds.NutrientDispenser, StringComparison.OrdinalIgnoreCase)
+                || item.modifiedState?.IsTag(WildeItemIds.TagNutrientDispenser) == true
+                || item.state?.IsTag(WildeItemIds.TagNutrientDispenser) == true);
+
+        internal static void RestoreDispenserTags(GameItem item)
+        {
+            if (!IsNutrientDispenserItem(item) || item.state == null) return;
+            // Repair both the saved state and its current view without resetting upgrade counters.
+            int level = item.state.IsTag(TagDispenserUpgradeLevel) || item.modifiedState == null
+                ? item.state.GetTag(TagDispenserUpgradeLevel).GetInt()
+                : item.ReadTagInt(TagDispenserUpgradeLevel);
+            void Restore(TagSystem tags)
+            {
+                if (tags == null) return;
+                tags.EnableTag(WildeItemIds.TagWildeItem);
+                tags.EnableTag(WildeItemIds.TagNutrientDispenser);
+                if (!tags.IsTag(TagDispenserUpgradeLevel))
+                    tags.GetTag(TagDispenserUpgradeLevel).Enable().SetInt(level);
+                if (!tags.IsTag("machinery_drawn_power"))
+                    tags.GetTag("machinery_drawn_power").Enable().SetInt(DailyPowerCost);
+            }
+            Restore(item.state);
+            if (!ReferenceEquals(item.state, item.modifiedState)) Restore(item.modifiedState);
+        }
+
         public static bool CanUpgradeDispenser(GameItem target, GameItem electronicPart = null)
         {
             if (target?.identifier == WildeItemIds.AutoCareCabinet)
                 return CanUpgradeCabinet(target, electronicPart);
-            if (target == null || !target.IsTag(WildeItemIds.TagNutrientDispenser)) return false;
+            if (!IsNutrientDispenserItem(target)) return false;
             try
             {
                 if (!GeneralHelper.IsItemOwned(target)) return false;
@@ -208,132 +234,115 @@ namespace WildeHumanMod.LifeSupport
 
         public static void BuildAndAttachDispenserWindow(GameItem dispenserItem) => BuildDispenserWindow(dispenserItem, null);
 
+        private static bool CompleteDispenserBinding(DispenserUiBinding b, MachineryPanelRow row) =>
+            row != null && b != null && b.Row == row && b.SlotPower != null && b.HopperGrid != null &&
+            b.PanelControl != null && b.StatusText != null && row.GetPanel(RoleControl) == b.PanelControl &&
+            b.SlotPower.parent == row && b.HopperGrid.parent == row &&
+            row.GetStorage(0) == b.SlotPower && FindPanelGrid(row.GetPanel(RoleHopper)) == b.HopperGrid;
+
+        // Keep entire inventories, including rotated items, slot markers and container ports.
+        private static (GameSlotInventory Power, GameGridInventory Hopper) SnapshotDispenserStorage(
+            GameItem machine, DispenserUiBinding cached)
+        {
+            GameSlotInventory power = null;
+            GameGridInventory hopper = null;
+            foreach (var storage in GraphUtils.FindChildrenType<GameInventory>(machine.contentWindow ?? (GraphNodeStorage)machine))
+            {
+                if (storage is GameSlotInventory slot)
+                {
+                    if (power != null && power != slot) throw new InvalidOperationException("Ambiguous dispenser power slots");
+                    power = slot;
+                }
+                if (storage is GameGridInventory grid)
+                {
+                    if (hopper != null && hopper != grid) throw new InvalidOperationException("Ambiguous dispenser hoppers");
+                    hopper = grid;
+                }
+            }
+            return (power ?? cached?.SlotPower, hopper ?? cached?.HopperGrid);
+        }
+
+        private static void TransferDispenserStorage(GameInventory inventory, GraphNodeStorage owner)
+        {
+            if (inventory == null || inventory.parent == owner) return;
+            if (inventory.parent != null) inventory.RemoveParent(inventory.parent);
+            if (owner != null && !inventory.AddParent(owner))
+                throw new InvalidOperationException("Dispenser inventory could not be relinked");
+        }
+
         private static void BuildDispenserWindow(GameItem dispenserItem, int? networkLevel)
         {
             if (dispenserItem == null) return;
-
-            if (DispenserBindings.TryGetValue(dispenserItem, out var cached) && cached != null)
+            RestoreDispenserTags(dispenserItem);
+            var previous = dispenserItem.contentWindow;
+            var row = previous?.childElement as MachineryPanelRow;
+            DispenserBindings.TryGetValue(dispenserItem, out var cached);
+            if (CompleteDispenserBinding(cached, row))
             {
                 ResizeDispenserHopper(dispenserItem, cached.HopperGrid);
                 RefreshDispenserStatus(dispenserItem, null, networkLevel);
                 return;
             }
 
+            DispenserBindings.Remove(dispenserItem);
             try
             {
-                var existingRows = GraphUtils.FindAllChildrenType<MachineryPanelRow>(dispenserItem, null, null);
-                if (existingRows != null && existingRows.Count > 0)
+                var (power, hopper) = SnapshotDispenserStorage(dispenserItem, cached);
+                if (cached == null && row?.GetPanel(RoleControl) != null && power != null && hopper != null &&
+                    MachineHelper.GetBatterySlot(dispenserItem) == power && FindPanelGrid(row.GetPanel(RoleHopper)) == hopper)
                 {
-                    BindExistingDispenserRow(dispenserItem, existingRows[0], networkLevel);
+                    BindExistingDispenserRow(dispenserItem, row, power, hopper, networkLevel);
                     return;
                 }
 
-                // 1. 最左侧：原版标准电源插槽（仅接受电池或电流转换器）
-                var slotPower = new GameSlotInventory();
-                MachineHelper.SetupBatterySlot(slotPower, dispenserItem);
-                var panelPower = MachineHelper.PowerPanel(slotPower);
-
-                // 2. 中间：5×4 补给储料仓（一次囤满多日高能营养包、原版食物与水桶/水瓶）
                 var (width, height) = GetDispenserHopperSize(GetDispenserUpgradeLevel(dispenserItem));
-                var hopperGrid = new GameGridInventory(width, height);
-                hopperGrid.mayInventoryAddItemFunc = (candidate, inv) =>
-                    IsConvertibleFood(candidate) || IsWaterContainerOrDrink(candidate);
-                hopperGrid.onSlotAddItemEndFunc = (it, inv, slot) => OnHopperItemInserted(dispenserItem, hopperGrid, it);
-                hopperGrid.onSlotRemoveItemEndFunc = (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
-                var panelHopper = new MachineryPanel(WildeText.Get("wilde_ui_dispenser_panel_hopper"), hopperGrid, RoleHopper);
-
-                // 3. 右侧：养殖投喂机同款控制与供能监控栏
-                var statusText = new MachineryText(WildeText.Get("wilde_ui_dispenser_ready"), 10, HorizontalAlignmentOptions.Left, false);
-                statusText.SetFillWidth(true);
-                statusText.SetMinHeight(92);
-
-                var btnToggleAuto = new MachineryButton(
-                    WildeText.Get("wilde_ui_dispenser_auto_convert_on"),
-                    () => ToggleAutoFeed(dispenserItem),
-                    104,
-                    16
-                );
-                btnToggleAuto.SetDescription(WildeText.Get("wilde_ui_dispenser_tip_auto_convert"));
-
-                var btnConvertAll = new MachineryButton(
-                    WildeText.Get("wilde_ui_dispenser_btn_convert"),
-                    () => ConvertAllInHopper(dispenserItem, hopperGrid),
-                    104,
-                    16
-                );
-                btnConvertAll.SetDescription(WildeText.Get("wilde_ui_dispenser_tip_convert"));
-
-                var btnFeedAllNow = new MachineryButton(
-                    WildeText.Get("wilde_ui_dispenser_btn_feed_all"),
-                    () => FeedAllInStoreEmployeesNow(dispenserItem),
-                    104,
-                    16
-                );
-                btnFeedAllNow.SetDescription(WildeText.Get("wilde_ui_dispenser_tip_feed_all"));
-
-                var btnDrainToContainer = new MachineryButton(
-                    WildeText.Get("wilde_ui_dispenser_btn_drain"),
-                    () => DrainWaterToContainer(dispenserItem, hopperGrid),
-                    104,
-                    16
-                );
-                btnDrainToContainer.SetDescription(WildeText.Get("wilde_ui_dispenser_tip_drain"));
-
-                var btnDiscardWater = new MachineryButton(
-                    WildeText.Get("wilde_ui_dispenser_btn_discard_water"),
-                    () => ConfirmDiscardWaterBuffer(dispenserItem),
-                    104,
-                    16
-                );
-                btnDiscardWater.SetDescription(WildeText.Get("wilde_ui_dispenser_tip_discard_water"));
-
-                var controlStack = MachineryStack.Vertical(statusText, btnToggleAuto, btnConvertAll, btnFeedAllNow, btnDrainToContainer, btnDiscardWater);
-                var panelControl = new MachineryPanel(WildeText.Get("wilde_ui_dispenser_panel_control"), controlStack, RoleControl);
-                panelControl.SetMinWidth(160);
-
-                var window = MachineHelper.CreateMachineryWindow(true, panelPower, panelHopper, panelControl);
-                dispenserItem.SetContentWindow(window);
-                ContainerHelper.InitContainerItemTagOnly(dispenserItem);
-
-                var binding = new DispenserUiBinding
+                power ??= new GameSlotInventory();
+                hopper ??= new GameGridInventory(width, height);
+                var powerOwner = power.parent;
+                var gridOwner = hopper.parent;
+                var oldPowerParent = power.handler?.parent;
+                var oldGridParent = hopper.handler?.parent;
+                PixelWindow replacement = null;
+                try
                 {
-                    Row = window.childElement as MachineryPanelRow,
-                    PanelControl = panelControl,
-                    StatusText = statusText,
-                    BtnToggleAuto = btnToggleAuto,
-                    BtnConvertAll = btnConvertAll,
-                    BtnFeedAllNow = btnFeedAllNow,
-                    BtnDrainToContainer = btnDrainToContainer,
-                    BtnDiscardWater = btnDiscardWater,
-                    SlotPower = slotPower,
-                    HopperGrid = hopperGrid
-                };
-
-                slotPower.onSlotAddItemEndFunc += (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
-                slotPower.onSlotRemoveItemEndFunc += (it, inv, slot) => RefreshDispenserVisual(dispenserItem);
-
-                DispenserBindings[dispenserItem] = binding;
-                dispenserItem.onCycleEndLateSlotItemFunc = ConvertLateDispenserFood;
-                window.openCallback += () => RefreshDispenserVisual(dispenserItem);
-                RefreshDispenserStatus(dispenserItem, null, networkLevel);
+                    var powerPanel = MachineHelper.PowerPanel(power);
+                    var hopperPanel = new MachineryPanel(WildeText.Get("wilde_ui_dispenser_panel_hopper"), hopper, RoleHopper);
+                    var controls = new MachineryPanel(WildeText.Get("wilde_ui_dispenser_panel_control"), null, RoleControl);
+                    replacement = MachineHelper.CreateMachineryWindow(true, powerPanel, hopperPanel, controls);
+                    var next = (MachineryPanelRow)replacement.childElement;
+                    TransferDispenserStorage(power, next);
+                    TransferDispenserStorage(hopper, next);
+                    dispenserItem.SetContentWindow(replacement);
+                    ContainerHelper.InitContainerItemTagOnly(dispenserItem);
+                    BindExistingDispenserRow(dispenserItem, next, power, hopper, networkLevel);
+                }
+                catch
+                {
+                    DispenserBindings.Remove(dispenserItem);
+                    TransferDispenserStorage(power, powerOwner);
+                    TransferDispenserStorage(hopper, gridOwner);
+                    if (oldPowerParent != null) power.handler.SetParent(oldPowerParent);
+                    if (oldGridParent != null) hopper.handler.SetParent(oldGridParent);
+                    if (dispenserItem.contentWindow != previous) dispenserItem.SetContentWindow(previous);
+                    throw;
+                }
+                previous?.Destroy();
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[{ModEntry.ModDisplayName}] 构建营养膏发放机窗口失败: {ex}");
+                Debug.LogError($"[{ModEntry.ModDisplayName}] Dispenser window repair failed: {ex}");
             }
         }
 
-        private static void BindExistingDispenserRow(GameItem dispenserItem, MachineryPanelRow row, int? networkLevel)
+        private static void BindExistingDispenserRow(GameItem dispenserItem, MachineryPanelRow row,
+            GameSlotInventory power, GameGridInventory hopper, int? networkLevel)
         {
             var binding = new DispenserUiBinding
             {
-                Row = row,
-                PanelControl = row.GetPanel(RoleControl)
+                Row = row, PanelControl = row.GetPanel(RoleControl), SlotPower = power, HopperGrid = hopper
             };
-
-            binding.SlotPower = MachineHelper.GetBatterySlot(dispenserItem);
-            var pHopper = row.GetPanel(RoleHopper);
-            binding.HopperGrid = FindPanelGrid(pHopper);
+            if (binding.PanelControl == null || power == null || hopper == null)
+                throw new InvalidOperationException("Incomplete dispenser window");
 
             if (binding.SlotPower != null)
             {
@@ -401,6 +410,7 @@ namespace WildeHumanMod.LifeSupport
                 binding.BtnDiscardWater = btnDiscardWater;
             }
 
+            if (!CompleteDispenserBinding(binding, row)) throw new InvalidOperationException("Invalid dispenser binding");
             DispenserBindings[dispenserItem] = binding;
             dispenserItem.onCycleEndLateSlotItemFunc = ConvertLateDispenserFood;
             ResizeDispenserHopper(dispenserItem, binding.HopperGrid);

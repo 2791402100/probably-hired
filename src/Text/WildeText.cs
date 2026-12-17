@@ -21,52 +21,66 @@ namespace WildeHumanMod.Text
             return GetForMod(ModEntry.ModId, key, args);
         }
 
+        private static Func<string> currentLocale = LocHelper.GetCurrentLocaleCode;
+
+        private static bool Usable(string text, string key) =>
+            !string.IsNullOrWhiteSpace(text) && text != key && text != KeyPrefix + key;
+
         public static string GetForMod(string modId, string key, params object[] args)
         {
             if (string.IsNullOrEmpty(key)) return string.Empty;
-            string targetModId = string.IsNullOrEmpty(modId) ? ModEntry.ModId : modId;
+            string owner = string.IsNullOrWhiteSpace(modId) ? ModEntry.ModId : modId;
+            string locale = "en";
+            try { locale = currentLocale() ?? "en"; } catch { }
+            string result = Lookup(owner, locale, key, args);
+            if (!Usable(result, key) && !string.Equals(owner, ModEntry.ModId, StringComparison.OrdinalIgnoreCase))
+                result = Lookup(ModEntry.ModId, locale, key, args);
+            return Usable(result, key) ? result : key;
+        }
 
+        private static string Lookup(string id, string locale, string key, object[] args)
+        {
             try
             {
-                // 3 行 zh 变体防御兜底：若当前 locale 为 zh-Hans / zh-Hant 等变体且 Mod 仅提供了官方标准 zh.csv，优先命中 zh
-                string localeCode = LocHelper.GetCurrentLocaleCode() ?? string.Empty;
-                if (!string.IsNullOrEmpty(localeCode) &&
-                    localeCode.StartsWith("zh", StringComparison.OrdinalIgnoreCase) &&
-                    !string.Equals(localeCode, "zh", StringComparison.OrdinalIgnoreCase) &&
-                    TryGetDirectLocaleEntry(targetModId, "zh", key, out string zhRaw))
+                if (locale.StartsWith("zh", StringComparison.OrdinalIgnoreCase) &&
+                    !locale.Equals("zh", StringComparison.OrdinalIgnoreCase) &&
+                    TryGetDirectLocaleEntry(id, "zh", key, out string zh) && Usable(zh, key))
+                    return SafeFormat(zh, args);
+                // Avoid a missing-mod warning for logical owners embedded in the host.
+                if (id != ModEntry.ModId && !HasLocalKey(id, key)) return null;
+                try { return ModHelper.GetLocalized(id, key, args); }
+                catch
                 {
-                    return SafeFormat(zhRaw, args);
+                    if (TryGetDirectLocaleEntry(id, locale, key, out string raw) ||
+                        TryGetDirectLocaleEntry(id, "en", key, out raw))
+                        return SafeFormat(raw, args);
                 }
-
-                return ModHelper.GetLocalized(targetModId, key, args);
             }
-            catch
-            {
-                return key;
-            }
+            catch { }
+            return null;
         }
 
         public static bool HasKey(string key, string modId = null)
         {
             if (string.IsNullOrEmpty(key)) return false;
-            string targetModId = string.IsNullOrEmpty(modId) ? ModEntry.ModId : modId;
+            return (!string.IsNullOrEmpty(modId) && modId != ModEntry.ModId && HasLocalKey(modId, key))
+                || HasLocalKey(ModEntry.ModId, key);
+        }
+
+        private static bool HasLocalKey(string id, string key)
+        {
             try
             {
-                var loadedMod = ModLoader.Mods.Find(m => m?.Manifest != null &&
-                    string.Equals(m.Manifest.ID, targetModId, StringComparison.OrdinalIgnoreCase));
-                if (loadedMod?.Localization == null) return false;
-                foreach (var kv in loadedMod.Localization)
-                {
-                    if (kv.Value != null && kv.Value.ContainsKey(key)) return true;
-                }
+                var mod = ModLoader.Mods.Find(m => m?.Manifest != null &&
+                    string.Equals(m.Manifest.ID, id, StringComparison.OrdinalIgnoreCase));
+                if (mod?.Localization != null)
+                    foreach (var table in mod.Localization.Values)
+                        if (table != null && table.TryGetValue(key, out string text) && Usable(text, key)) return true;
             }
             catch { }
             return false;
         }
 
-        /// <summary>
-        /// 高频台词随机变体：在 {keyPrefix}_1 .. {keyPrefix}_{count} 中随机选取一条并格式化
-        /// </summary>
         public static string Pick(string keyPrefix, int count, params object[] args)
         {
             return PickForMod(ModEntry.ModId, keyPrefix, count, args);
@@ -107,7 +121,7 @@ namespace WildeHumanMod.Text
                     return resolved;
                 }
 
-                return !string.IsNullOrEmpty(fallback) ? SafeFormat(fallback, args) : resolved;
+                return SafeFormat(fallback ?? string.Empty, args);
             }
 
             return SafeFormat(trimmed, args);

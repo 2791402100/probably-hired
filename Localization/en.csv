@@ -1159,3 +1159,10 @@ wilde_tip_dispenser_auto_convert_label,Auto-Convert on Drop:
 wilde_tip_dispenser_hopper_size,Hopper Size: {0}x{1}
 wilde_tip_dispenser_upgrade_grid,Next upgrade expands hopper to {0}x{1}
 wilde_tip_sign_synergy_shared_cap1,Shared signs ({0} staff) | Daily cap: 1 order / 50% chance per side
+wilde_sign_displayed,"On display"
+wilde_sign_inactive,"Inactive until displayed"
+wilde_sign_applicants,"Applicants from signs: {0} | Staff: {1}"
+wilde_sign_buyers,"Employer orders: min {0} / cap {1}\n2+ orders: {2}% | 3 orders: {3}%"
+wilde_sign_split_one,"One shared order / 50% per side"
+wilde_sign_split,"Shared cap / one guaranteed per side"
+wilde_sign_rules,"Same side and mode do not stack. Group sizes count separately.\nApplies at the next daily visitor roll."

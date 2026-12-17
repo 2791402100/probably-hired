@@ -183,18 +183,32 @@ namespace WildeHumanMod.Operations
             three = p2 * p3;
         }
 
-        public static string FormatSignSynergyTooltip(bool dualSignActive, bool isRecruitMode)
+        internal static string FormatSignOverview(System.Collections.Generic.List<GameItem> local,
+            System.Collections.Generic.List<GameItem> extensions)
         {
-            int n = CountLivingEmployees();
-            if (isRecruitMode && n == 0) return string.Empty;
-            GetOrderProbabilitiesForMode(n, dualSignActive, out double twoPlus, out double three);
-            string key = !dualSignActive ? "wilde_tip_sign_synergy" :
-                Rules.MaxDailyDispatchBuyers < 2 ? "wilde_tip_sign_synergy_shared_cap1" : "wilde_tip_sign_synergy_shared";
-            string baseLine = WildeText.Get(key,
-                n, Math.Round(twoPlus * 100, 2), Math.Round(three * 100, 2));
-            if (isRecruitMode)
-                return baseLine + "\n" + WildeText.Get("wilde_tip_sign_recruit_keep_buyer");
-            return baseLine;
+            WildeClientOperationsService.GetSignModes(local, extensions, out bool solicit, out bool recruit,
+                out var extSolicit, out var extRecruit);
+            return FormatSignForecast(CountLivingEmployees(), solicit, recruit, extSolicit.Count > 0,
+                extRecruit.Count > 0, WildeClientOperationsService.QueueExtensionSignVisitorTyped != null);
         }
+
+        internal static string FormatSignForecast(int n, bool solicit, bool recruit, bool extSolicit,
+            bool extRecruit, bool typed)
+        {
+            GetBuyerModes(solicit, extSolicit, recruit, extRecruit && typed, n, out bool local, out bool ext);
+            int applicants = (recruit ? 1 : 0) + (extRecruit ? 1 : 0);
+            bool shared = local && ext;
+            int cap = local || ext ? Mathf.Clamp(Rules.MaxDailyDispatchBuyers, 1, 3) : 0;
+            int minimum = Math.Min(cap, shared ? 2 : 1);
+            GetOrderProbabilitiesForMode(n, shared, out double two, out double three);
+            if (cap == 0) two = three = 0;
+            var summary = WildeText.Get("wilde_sign_applicants", applicants, n) + "\n" +
+                WildeText.Get("wilde_sign_buyers", minimum, cap, Math.Round(two * 100, 2), Math.Round(three * 100, 2));
+            if (shared) summary += "\n" + WildeText.Get(cap == 1 ? "wilde_sign_split_one" : "wilde_sign_split");
+            return summary + "\n" + WildeText.Get("wilde_sign_rules");
+        }
+
+        public static string FormatSignSynergyTooltip(bool dualSignActive, bool isRecruitMode) =>
+            FormatSignForecast(CountLivingEmployees(), !isRecruitMode, isRecruitMode, dualSignActive, false, true);
     }
 }
